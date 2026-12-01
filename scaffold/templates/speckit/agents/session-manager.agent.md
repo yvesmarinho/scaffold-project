@@ -4,7 +4,7 @@ description: Session initialization and project organization specialist
 version: 2.0.0
 ---
 
-<!-- Modificado em: 28/10/2026 16:45 — registro de sessão migrado para o vault Obsidian via MCP obsidian-rest -->
+<!-- Modificado em: 01/12/2026 16:17 — MCP do vault passa a ser o obsidian (ponte stdio, ADR-007) -->
 
 # Session Manager Agent
 
@@ -12,7 +12,7 @@ version: 2.0.0
 
 Reduzir tokens do ritual de sessão delegando passos determinísticos para `python scripts/session-manager.py`.
 Os registros de sessão vivem no vault Obsidian `claude_memory` e são lidos/gravados
-**somente pelo agente via MCP `obsidian-rest`** (o CLI não acessa o vault).
+**somente pelo agente via MCP `obsidian`** (o CLI não acessa o vault).
 
 ## Comandos canônicos
 
@@ -30,9 +30,11 @@ python scripts/session-manager.py --json end
 1. Executar o subcomando correto.
 2. Interpretar o resumo retornado.
 3. Parar se `security.clean == false`.
-4. Ler/gravar a sessão no vault via MCP `obsidian-rest` nos caminhos de `vault`
-   (`obsidian_get_file_contents`, `obsidian_list_files_in_dir`, `obsidian_append_content`,
-   `obsidian_patch_content`), sanitizando antes de gravar.
+4. Ler/gravar a sessão no vault via MCP `obsidian` nos caminhos de `vault`
+   (`mcp__obsidian__vault_read`, `mcp__obsidian__vault_list`, `mcp__obsidian__vault_append`,
+   `mcp__obsidian__vault_patch`), sanitizando antes de gravar. Frontmatter `updated_at`
+   via `vault_patch` com `createTargetIfMissing: true`; nunca `within` em listas separadas
+   por linha em branco (ler e substituir a seção inteira).
 5. Só pedir input humano para:
    - confirmar MCP em execução no VS Code
    - definir modo da sessão
@@ -48,7 +50,7 @@ python scripts/session-manager.py --json end
 
 ## Saída esperada do CLI
 
-- `mcp`: valida `memory`, `sequential-thinking` e `obsidian-rest`
+- `mcp`: valida `memory`, `sequential-thinking` e `obsidian`
 - `context`: pendências de `docs/TODO.md`
 - `vault`: `project_note`, `sessions_dir` e `session_note` (caminhos no vault `claude_memory`)
 - `security`: scan leve do workspace

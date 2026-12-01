@@ -231,16 +231,23 @@ _ALL_MCP_SERVERS: dict[str, dict] = {
             "BRAVE_API_KEY": "${env:BRAVE_API_KEY}",
         },
     },
-    # Vault Obsidian (claude_memory) — registro de sessão via Local REST API.
-    # Credenciais só por variável de ambiente; nunca valores no arquivo.
-    "obsidian-rest": {
-        "command": "uvx",
-        "args": ["--with", "mcp==1.1.0", "mcp-obsidian"],
+    # Vault Obsidian (claude_memory) — registro de sessão via ponte stdio local
+    # (~/.claude/mcp/mcp_obsidian_bridge.py) para o MCP nativo do plugin Local
+    # REST API, com TLS verificado pela CA do plugin (ADR-007). Porta padrão
+    # 27124 (opcional via OBSIDIAN_PORT no ambiente). Credenciais só por
+    # variável de ambiente; nunca valores no arquivo.
+    "obsidian": {
+        "command": "uv",
+        "args": [
+            "run",
+            "--quiet",
+            "--script",
+            "${userHome}/.claude/mcp/mcp_obsidian_bridge.py",
+        ],
         "env": {
             "OBSIDIAN_API_KEY": "${env:OBSIDIAN_API_KEY}",
             "OBSIDIAN_HOST": "${env:OBSIDIAN_HOST}",
-            "OBSIDIAN_PROTOCOL": "https",
-            "OBSIDIAN_PORT": "27124",
+            "OBSIDIAN_CA_CERT": "${env:OBSIDIAN_CA_CERT}",
         },
     },
 }
@@ -249,14 +256,14 @@ _MCP_BY_DOMAIN: dict[str, list[str]] = {
     "programming": [
         "memory",
         "sequential-thinking",
-        "obsidian-rest",
+        "obsidian",
         "filesystem",
         "github",
     ],
     "infrastructure": [
         "memory",
         "sequential-thinking",
-        "obsidian-rest",
+        "obsidian",
         "filesystem",
         "github",
         "sqlite",
@@ -264,7 +271,7 @@ _MCP_BY_DOMAIN: dict[str, list[str]] = {
     "analysis": [
         "memory",
         "sequential-thinking",
-        "obsidian-rest",
+        "obsidian",
         "filesystem",
         "sqlite",
         "brave-search",
@@ -435,7 +442,7 @@ def generate_mcp(config: ProjectConfig) -> CreatedItem:
 
     server_names = _MCP_BY_DOMAIN.get(
         config.domain,
-        ["memory", "sequential-thinking", "obsidian-rest", "filesystem", "github"],
+        ["memory", "sequential-thinking", "obsidian", "filesystem", "github"],
     )
     servers = {
         name: _ALL_MCP_SERVERS[name]
@@ -695,7 +702,7 @@ def generate_workspace(config: ProjectConfig) -> CreatedItem:
     # Get MCP servers for this domain
     server_names = _MCP_BY_DOMAIN.get(
         config.domain,
-        ["memory", "sequential-thinking", "obsidian-rest", "filesystem", "github"],
+        ["memory", "sequential-thinking", "obsidian", "filesystem", "github"],
     )
     mcp_servers = {
         name: _ALL_MCP_SERVERS[name]

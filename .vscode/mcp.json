@@ -16,19 +16,19 @@
 			],
 			"type": "stdio"
 		},
-		"obsidian-rest": {
+		"obsidian": {
 			"type": "stdio",
-			"command": "uvx",
+			"command": "uv",
 			"args": [
-				"--with",
-				"mcp==1.1.0",
-				"mcp-obsidian"
+				"run",
+				"--quiet",
+				"--script",
+				"${userHome}/.claude/mcp/mcp_obsidian_bridge.py"
 			],
 			"env": {
 				"OBSIDIAN_API_KEY": "${env:OBSIDIAN_API_KEY}",
 				"OBSIDIAN_HOST": "${env:OBSIDIAN_HOST}",
-				"OBSIDIAN_PROTOCOL": "https",
-				"OBSIDIAN_PORT": "27124"
+				"OBSIDIAN_CA_CERT": "${env:OBSIDIAN_CA_CERT}"
 			}
 		},
 		"filesystem": {

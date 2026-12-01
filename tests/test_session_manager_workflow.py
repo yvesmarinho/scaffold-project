@@ -2,7 +2,7 @@
 tests/test_session_manager_workflow.py — Testes do CLI unificado de sessão.
 
 Os docs de sessão vivem no vault Obsidian (claude_memory) e são lidos/gravados
-pelo agente via MCP ``obsidian-rest``; o CLI apenas informa os caminhos no vault
+pelo agente via MCP ``obsidian``; o CLI apenas informa os caminhos no vault
 e nunca cria ``docs/SESSIONS/`` no projeto.
 """
 
@@ -40,7 +40,7 @@ def _create_workspace(tmp_path: Path, name: str = "workspace") -> Path:
     root = tmp_path / name
     _write(
         root / ".vscode" / "mcp.json",
-        _mcp_servers("memory", "sequential-thinking", "obsidian-rest"),
+        _mcp_servers("memory", "sequential-thinking", "obsidian"),
     )
     _write(root / ".gitignore", ".secrets/\n")
     _write(root / ".copilot-rules.md", "# rules\n")
@@ -61,14 +61,14 @@ def test_validate_mcp_config_detects_required_servers(tmp_path: Path) -> None:
     assert status.missing_servers == ()
 
 
-def test_validate_mcp_config_requires_obsidian_rest(tmp_path: Path) -> None:
+def test_validate_mcp_config_requires_obsidian(tmp_path: Path) -> None:
     root = _create_workspace(tmp_path)
     _write(root / ".vscode" / "mcp.json", _mcp_servers("memory", "sequential-thinking"))
 
     status = validate_mcp_config(SessionPaths.from_root(root))
 
     assert status.ok is False
-    assert status.missing_servers == ("obsidian-rest",)
+    assert status.missing_servers == ("obsidian",)
 
 
 def test_build_vault_targets_uses_project_folder_name(tmp_path: Path) -> None:
@@ -77,7 +77,7 @@ def test_build_vault_targets_uses_project_folder_name(tmp_path: Path) -> None:
     targets = build_vault_targets(SessionPaths.from_root(root), "2026-07-07")
 
     assert targets == {
-        "mcp_server": "obsidian-rest",
+        "mcp_server": "obsidian",
         "project": "meu-projeto",
         "project_note": "projects/meu-projeto.md",
         "sessions_dir": "projects/meu-projeto/sessions/",
@@ -93,13 +93,17 @@ def test_recover_context_reads_todos_without_local_sessions(tmp_path: Path) -> N
     assert "latest_session_date" not in context
 
 
-def test_run_start_returns_vault_targets_and_creates_no_local_docs(tmp_path: Path) -> None:
+def test_run_start_returns_vault_targets_and_creates_no_local_docs(
+    tmp_path: Path,
+) -> None:
     root = _create_workspace(tmp_path)
 
     result = run_start(root, today="2026-07-07")
 
     assert result["ready"] is True
-    assert result["vault"]["session_note"] == "projects/workspace/sessions/2026-07-07.md"
+    assert (
+        result["vault"]["session_note"] == "projects/workspace/sessions/2026-07-07.md"
+    )
     assert "docs" not in result
     assert not (root / "docs" / "SESSIONS").exists()
 
@@ -186,4 +190,4 @@ def test_session_manager_cli_outputs_json(tmp_path: Path) -> None:
     payload = json.loads(completed.stdout)
     assert payload["command"] == "start"
     assert payload["ready"] is True
-    assert payload["vault"]["mcp_server"] == "obsidian-rest"
+    assert payload["vault"]["mcp_server"] == "obsidian"

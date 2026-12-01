@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-VAULT_MCP_SERVER = "obsidian-rest"
+VAULT_MCP_SERVER = "obsidian"
 REQUIRED_MCP_SERVERS = ("memory", "sequential-thinking", VAULT_MCP_SERVER)
 PENDING_TODO_RE = re.compile(r"^\s*-\s*\[ \]\s+(.*)$")
 

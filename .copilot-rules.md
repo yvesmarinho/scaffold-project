@@ -3,7 +3,7 @@
 > Este arquivo é genérico — compartilhado via `.copilot-shared/`. Para regras específicas do projeto ativo, ver `.copilot-rules-[projeto].md`.
 
 **Status:** ATIVO — Aplicar em todas as sessões
-**Última atualização:** 2026-11-25
+**Última atualização:** 2026-12-01
 
 > **Rituais de sessão**: `python scripts/session-manager.py start --json` (início) | `python scripts/session-manager.py start-first --json` (1ª vez) | `python scripts/session-manager.py end --json` (encerramento)
 > **Domain Profiles** (skills): `.github/skills/devops-programming/SKILL.md` | `.github/skills/devops-infrastructure/SKILL.md` | `.github/skills/devops-analysis/SKILL.md`
@@ -192,7 +192,7 @@ Related: docs/arquivo.md
 
 | Tipo de arquivo | Localização |
 |-----------------|-------------|
-| Registro de sessão | vault Obsidian `claude_memory` → `projects/<projeto>/sessions/YYYY-MM-DD.md` (via MCP `obsidian-rest`) |
+| Registro de sessão | vault Obsidian `claude_memory` → `projects/<projeto>/sessions/YYYY-MM-DD.md` (via MCP `obsidian`) |
 | Documentação técnica | `docs/` |
 | Código fonte Python | `src/` |
 | Scripts Python/Shell | `scripts/` |
@@ -216,8 +216,8 @@ Os arquivos abaixo são **registros históricos acumulativos**. Sempre **acresce
 | `README.md` | Atualizar seções existentes; nunca apagar seções anteriores |
 | `docs/INDEX.md` | Adicionar entradas novas; manter histórico de sessões |
 | `docs/TODO.md` | Marcar itens como `[x]`; adicionar novos itens; nunca remover itens concluídos |
-| Vault `projects/<projeto>/sessions/YYYY-MM-DD.md` | Append de blocos `---` por atividade via `obsidian_append_content`; nunca reescrever do zero |
-| Vault `projects/<projeto>.md` | Edição pontual via `obsidian_patch_content`; nunca sobrescrever a nota inteira |
+| Vault `projects/<projeto>/sessions/YYYY-MM-DD.md` | Append de blocos `---` por atividade via `mcp__obsidian__vault_append`; nunca reescrever do zero |
+| Vault `projects/<projeto>.md` | Edição pontual via `mcp__obsidian__vault_patch`; nunca sobrescrever a nota inteira |
 
 **Regra prática**: ao editar com `replace_string_in_file`, sempre substituir um trecho **específico e localizado** — nunca o documento inteiro. Ao adicionar conteúdo novo, usar append no final da seção correspondente.
 
@@ -242,7 +242,7 @@ Os arquivos abaixo são **registros históricos acumulativos**. Sempre **acresce
 ### 🎯 Objetivo
 
 Registrar atividades significativas da sessão de forma incremental, estruturada e segura
-no **vault Obsidian `claude_memory`**, usando **exclusivamente o MCP `obsidian-rest`**.
+no **vault Obsidian `claude_memory`**, usando **exclusivamente o MCP `obsidian`** (tools `mcp__obsidian__vault_*`).
 Nada de documentação de sessão dentro do repositório.
 
 ### ✅ OBRIGATÓRIO — Documentar Atividades Significativas
@@ -253,9 +253,9 @@ de `python scripts/session-manager.py --json start|status|end`:
 
 | Campo | Exemplo | Uso |
 |-------|---------|-----|
-| `vault.project_note` | `projects/<projeto>.md` | fatos duráveis (decisões, pendências) — `obsidian_patch_content` |
-| `vault.sessions_dir` | `projects/<projeto>/sessions/` | histórico — `obsidian_list_files_in_dir` |
-| `vault.session_note` | `projects/<projeto>/sessions/YYYY-MM-DD.md` | log do dia — `obsidian_append_content` |
+| `vault.project_note` | `projects/<projeto>.md` | fatos duráveis (decisões, pendências) — `mcp__obsidian__vault_patch` |
+| `vault.sessions_dir` | `projects/<projeto>/sessions/` | histórico — `mcp__obsidian__vault_list` |
+| `vault.session_note` | `projects/<projeto>/sessions/YYYY-MM-DD.md` | log do dia — `mcp__obsidian__vault_append` |
 
 ### 📋 Formato do Bloco
 
@@ -291,9 +291,13 @@ Na criação da nota do dia, incluir frontmatter YAML (`tags: [session, <projeto
 
 ### 🛡️ Regras do Vault
 
-- Nunca sobrescrever uma nota inteira (`obsidian_put_content`) sem confirmar com o usuário
+- Nunca sobrescrever uma nota inteira (`mcp__obsidian__vault_write`) sem confirmar com o usuário
+- Frontmatter `updated_at` via `mcp__obsidian__vault_patch` (`targetType: frontmatter`,
+  `operation: replace`, `createTargetIfMissing: true`)
+- Não usar `within` em listas separadas por linha em branco (o patch as trata como um
+  bloco só e pode apagá-las): para trocar uma linha, ler a seção e substituí-la inteira
 - Um fato por linha; não duplicar fatos já registrados — editar a linha existente
-- Se o MCP `obsidian-rest` estiver indisponível: reportar e **não** criar arquivos de
+- Se o MCP `obsidian` estiver indisponível: reportar e **não** criar arquivos de
   sessão no projeto como alternativa
 
 ### 📚 Referências

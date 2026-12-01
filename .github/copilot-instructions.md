@@ -6,7 +6,7 @@ applyTo: "**"
 
 **Projeto**: `scaffold-project` — Enterprise Scaffold Project Template
 **Regras completas**: [`.copilot-rules.md`](../.copilot-rules.md) (7 seções)
-**Rituais de sessão**: `python scripts/session-manager.py --json start` | `python scripts/session-manager.py --json end` — registro da sessão no vault Obsidian `claude_memory` via MCP `obsidian-rest`
+**Rituais de sessão**: `python scripts/session-manager.py --json start` | `python scripts/session-manager.py --json end` — registro da sessão no vault Obsidian `claude_memory` via MCP `obsidian`
 
 ---
 
@@ -109,7 +109,7 @@ echo "feat(escopo): descrição" > /tmp/commit.txt
 
 | Tipo | Localização |
 |------|-------------|
-| Registro de sessão | vault Obsidian `claude_memory` → `projects/<projeto>/sessions/YYYY-MM-DD.md` (via MCP `obsidian-rest`) |
+| Registro de sessão | vault Obsidian `claude_memory` → `projects/<projeto>/sessions/YYYY-MM-DD.md` (via MCP `obsidian`) |
 | Documentação técnica | `docs/` |
 | Código Python source | `src/` |
 | Scripts Python/Shell | `scripts/` |
@@ -127,8 +127,8 @@ echo "feat(escopo): descrição" > /tmp/commit.txt
 | `README.md` | Atualizar seções; nunca apagar conteúdo anterior |
 | `docs/INDEX.md` | Adicionar entradas; manter histórico de sessões |
 | `docs/TODO.md` | Marcar `[x]`; adicionar itens; nunca remover itens |
-| Vault `projects/<projeto>/sessions/YYYY-MM-DD.md` | Append via `obsidian_append_content` (MCP `obsidian-rest`) |
-| Vault `projects/<projeto>.md` | Edição pontual via `obsidian_patch_content`; nunca sobrescrever |
+| Vault `projects/<projeto>/sessions/YYYY-MM-DD.md` | Append via `mcp__obsidian__vault_append` (MCP `obsidian`) |
+| Vault `projects/<projeto>.md` | Edição pontual via `mcp__obsidian__vault_patch`; nunca sobrescrever |
 
 **Regra prática**: em `replace_string_in_file`, substituir trecho **específico e localizado** — nunca o documento inteiro.
 
