@@ -2,7 +2,7 @@
 lib/session_workflow.py — Orquestração unificada do workflow de sessão.
 
 Os docs de sessão vivem no vault Obsidian ``claude_memory`` e são lidos/gravados
-pelo agente via MCP ``obsidian-rest``. Este módulo só executa passos
+pelo agente via MCP ``obsidian``. Este módulo só executa passos
 determinísticos (MCP, contexto, git, segurança) e devolve em ``vault`` os
 caminhos da nota do projeto e da nota da sessão no vault.
 """

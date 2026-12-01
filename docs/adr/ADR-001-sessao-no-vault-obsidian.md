@@ -1,9 +1,9 @@
 <!-- Criado em: 28/10/2026 16:49 -->
-<!-- Modificado em: 28/10/2026 16:49 -->
+<!-- Modificado em: 01/12/2026 16:18 -->
 
 # ADR-001 — Registros de sessão no vault Obsidian via MCP `obsidian-rest`
 
-**Status**: Aceito
+**Status**: Aceito — servidor MCP substituído pela [ADR-007](ADR-007-mcp-obsidian-ponte-stdio.md)
 **Data**: 28/10/2026
 
 ## Contexto

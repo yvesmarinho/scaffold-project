@@ -123,11 +123,13 @@ def test_scaffold_new_basic(scaffold_script: Path, temp_workspace: Path):
     # Note: pyproject.toml não é criado por padrão - depende do profile/language específico
     # assert (temp_workspace / "pyproject.toml").is_file(), "pyproject.toml ausente (Python)"
 
-    # Registros de sessão vivem no vault Obsidian (MCP obsidian-rest), não no projeto
+    # Registros de sessão vivem no vault Obsidian (MCP obsidian), não no projeto
     for legacy in (".session-docs", ".session-index", "docs/SESSIONS"):
         assert not (temp_workspace / legacy).exists(), f"{legacy} não deve ser criado"
     mcp = (temp_workspace / ".vscode" / "mcp.json").read_text(encoding="utf-8")
-    assert "obsidian-rest" in mcp, "mcp.json sem obsidian-rest"
+    servers = json.loads(mcp)["servers"]
+    assert "obsidian" in servers, "mcp.json sem obsidian"
+    assert "obsidian-rest" not in servers, "mcp.json ainda com obsidian-rest"
 
     # Verificar Git initialization
     assert (temp_workspace / ".git").is_dir(), "Git não inicializado"

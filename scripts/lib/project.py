@@ -921,7 +921,7 @@ def copy_session_scripts(
 
     Esses scripts são necessários para:
       - Orquestrar rituais de sessão (session-manager.py); o registro da
-        sessão é feito pelo agente no vault Obsidian via MCP obsidian-rest
+        sessão é feito pelo agente no vault Obsidian via MCP obsidian
       - Rastrear tempo de trabalho (session-time-tracker.py)
 
     Args:

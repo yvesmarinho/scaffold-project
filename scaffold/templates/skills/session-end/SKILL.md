@@ -3,12 +3,12 @@ name: session-end
 description: "Ritual de encerramento de sessão. Execute ao finalizar o trabalho do dia."
 ---
 
-<!-- Modificado em: 28/10/2026 16:45 — registro de sessão migrado para o vault Obsidian via MCP obsidian-rest -->
+<!-- Modificado em: 01/12/2026 16:17 — MCP do vault passa a ser o obsidian (ponte stdio, ADR-007) -->
 
 # 🏁 Session End — Ritual de Encerramento de Sessão
 
 > Use este ritual ao final da sessão. O registro da sessão é gravado no vault
-> Obsidian `claude_memory` **via MCP `obsidian-rest`** — nunca em `docs/` do projeto.
+> Obsidian `claude_memory` **via MCP `obsidian`** — nunca em `docs/` do projeto.
 
 ## Execução
 
@@ -28,17 +28,21 @@ python scripts/session-manager.py --json end
 4. **Sanitize antes de gravar**: nenhum token, senha, chave, IP interno, hostname interno
    ou endpoint com credenciais no texto. Use placeholders (`<TOKEN>`, `<PRIVATE_IP>`).
 
-5. Grave o registro da sessão **via MCP `obsidian-rest`**:
-   - `obsidian_append_content` em `vault.session_note` (cria a nota se não existir).
+5. Grave o registro da sessão **via MCP `obsidian`**:
+   - `mcp__obsidian__vault_append` em `vault.session_note` (cria a nota se não existir).
      Na criação, inclua frontmatter YAML (`tags: [session, <projeto>]`, `created`, `updated`).
    - Conteúdo, em blocos `---` por atividade: título, horário (`DD/MM/AAAA HH:MM`,
      America/Sao_Paulo), status, objetivo, contexto, passos, resultado, decisões,
      arquivos modificados e commits.
    - Fatos **duráveis** (decisões arquiteturais, pendências) vão em `vault.project_note`
-     com `obsidian_patch_content` (edição pontual), atualizando `updated` no frontmatter.
-     Se o patch falhar (erro 40084 — versão do mcp-obsidian), use `obsidian_append_content`
-     com uma seção datada no fim da nota.
-   - Nunca sobrescreva uma nota inteira (`obsidian_put_content`) sem confirmar com o usuário.
+     com `mcp__obsidian__vault_patch` (edição pontual por heading). Atualize `updated` e
+     `updated_at` no frontmatter com `targetType: frontmatter`, `operation: replace`,
+     `value` e `createTargetIfMissing: true`.
+   - **Não** use `within` em listas separadas por linha em branco: o patch trata tudo como
+     um bloco só e pode apagar a lista. Para trocar uma linha, leia a seção
+     (`mcp__obsidian__vault_read` com `targetType: heading`) e substitua a seção inteira
+     (`operation: replace`), passando `ifMatch` com a `version` lida.
+   - Nunca sobrescreva uma nota inteira (`mcp__obsidian__vault_write`) sem confirmar com o usuário.
 
 6. Se o usuário quiser publicar alterações de código do repositório:
 

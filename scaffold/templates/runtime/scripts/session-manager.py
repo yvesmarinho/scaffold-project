@@ -2,7 +2,7 @@
 """
 session-manager.py — CLI unificado para rituais de sessão.
 
-Modificado em: 14/07/2026 11:56 — JSON compacto para reduzir tokens.
+Modificado em: 01/12/2026 16:16 — status do MCP do vault passa a ser ``obsidian`` (ADR-007).
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def _print_human(payload: dict[str, Any]) -> int:
     mcp = payload.get("mcp")
     if mcp:
         if mcp["ok"]:
-            print("MCP: memory ✅ | sequential-thinking ✅ | obsidian-rest ✅")
+            print("MCP: memory ✅ | sequential-thinking ✅ | obsidian ✅")
         else:
             missing = ", ".join(mcp.get("missing_servers", [])) or "desconhecido"
             print(f"MCP: atenção — faltando {missing}")

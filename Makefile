@@ -863,7 +863,7 @@ memory-health:
 ## ═══════════════════════════════════════════════════════════════════════
 ##
 
-## Registros de sessão: vault Obsidian claude_memory via MCP obsidian-rest
+## Registros de sessão: vault Obsidian claude_memory via MCP obsidian
 ## (ver .claude/commands/session-*.md). Alvos legados movidos para tmp/.
 
 ##
