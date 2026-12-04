@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **session-time-tracker:** duração acima de 24 h deixa de perder os dias (`_format_duration` usava `timedelta.seconds`); sessão órfã passa a ser fechada no início da pausa aberta ou às 23:59:59 do dia em que começou (America/Sao_Paulo), não no próximo `start`, com `fim_estimado` em `pause_details`. Ver `docs/bugs/BUG-tracker-duracao-24h-e-fim-da-orfa.md`.
+
 ---
 
 ## [1.7.1] — 2026-05-21
