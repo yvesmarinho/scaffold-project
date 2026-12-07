@@ -33,7 +33,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -116,34 +116,52 @@ def _hhmmss(iso: str) -> str:
 
 
 def _format_duration(seconds: float) -> str:
-    """Formata duração em formato legível (HH:MM:SS)."""
-    td = timedelta(seconds=int(seconds))
-    hours, remainder = divmod(td.seconds, 3600)
+    """Formata duração em ``HH:MM:SS``; horas acima de 24 somam os dias (ex.: ``26:03:33``)."""
+    if seconds < 0:
+        raise ValueError(f"duração negativa: {seconds}")
+    hours, remainder = divmod(int(seconds), 3600)
     minutes, seconds = divmod(remainder, 60)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
 
 
-def _force_finish_orphan(state: dict[str, Any]) -> None:
-    """Finaliza sessão órfã automaticamente."""
-    # Se houver pausa pendente, finalizá-la primeiro
+def _parse_iso(iso: str) -> datetime:
+    """Timestamp ISO (aceita ``Z`` legado) em datetime com fuso."""
+    return datetime.fromisoformat(iso.replace("Z", "+00:00"))
+
+
+def _orphan_end(state: dict[str, Any]) -> datetime:
+    """Fim estimado de uma sessão órfã (o rastreador não registra atividade).
+
+    - Pausa aberta: o trabalho parou no início dela.
+    - Sem pausa aberta: 23:59:59 do dia (America/Sao_Paulo) em que a sessão
+      começou, ou a última retomada, se ela foi depois da meia-noite.
+
+    Antes o fim era o momento do próximo ``start``: sessões esquecidas ficavam
+    com um ou mais dias a mais.
+    """
+    start = _parse_iso(state["start_time"])
     if state.get("current_pause"):
-        now = _iso_now()
-        pause = state["current_pause"]
-        pause["end"] = now
-        start = datetime.fromisoformat(pause["start"].replace("Z", "+00:00"))
-        end = datetime.fromisoformat(now.replace("Z", "+00:00"))
-        pause["duration_seconds"] = (end - start).total_seconds()
-        state["pauses"].append(pause)
-        state["current_pause"] = None
+        return _parse_iso(state["current_pause"]["start"])
+    end_of_day = start.astimezone(_LOCAL_TZ).replace(
+        hour=23, minute=59, second=59, microsecond=0
+    )
+    resumes = [_parse_iso(p["end"]) for p in state.get("pauses", []) if p.get("end")]
+    return max([end_of_day, *resumes])
+
+
+def _force_finish_orphan(state: dict[str, Any]) -> None:
+    """Finaliza sessão órfã com fim estimado (``_orphan_end``), marcado no CSV."""
+    end = _orphan_end(state)
+    # Pausa aberta: a sessão terminou no início dela; a pausa não conta.
+    state["current_pause"] = None
 
     # Finalizar sessão
-    now = _iso_now()
-    state["end_time"] = now
+    state["end_time"] = end.astimezone(_LOCAL_TZ).isoformat(timespec="seconds")
     state["status"] = "auto_completed_orphan"
+    state["end_estimated"] = True
 
     # Calcular durações
-    start = datetime.fromisoformat(state["start_time"].replace("Z", "+00:00"))
-    end = datetime.fromisoformat(now.replace("Z", "+00:00"))
+    start = _parse_iso(state["start_time"])
     total_seconds = (end - start).total_seconds()
     pause_seconds = sum(p.get("duration_seconds", 0) for p in state.get("pauses", []))
     net_seconds = total_seconds - pause_seconds
@@ -394,13 +412,14 @@ def _save_to_csv(state: dict[str, Any]) -> None:
         if not file_exists:
             writer.writeheader()
 
-        pause_details = (
-            "; ".join(
-                f"{p['reason']}:{_format_duration(p.get('duration_seconds', 0))}"
-                for p in state.get("pauses", [])
-            )
-            or "none"
-        )
+        details = [
+            f"{p['reason']}:{_format_duration(p.get('duration_seconds', 0))}"
+            for p in state.get("pauses", [])
+        ]
+        if state.get("end_estimated"):
+            # Sessão órfã: fim estimado por _orphan_end (o esquema do CSV não muda).
+            details.append("fim_estimado")
+        pause_details = "; ".join(details) or "none"
 
         writer.writerow(
             {
