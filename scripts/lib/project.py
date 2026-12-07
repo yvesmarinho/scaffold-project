@@ -125,11 +125,59 @@ _CODEOWNERS = load_base_template("github/CODEOWNERS.tmpl")
 
 _DEPENDABOT_YML = load_base_template("github/dependabot.yml.tmpl")
 
+_DEPENDABOT_PIP_YML = load_base_template("github/dependabot-pip.yml.tmpl")
+
+_DEPENDABOT_NPM_YML = load_base_template("github/dependabot-npm.yml.tmpl")
+
 _SECURITY_SCAN_YML = load_base_template("github/workflows/security-scan.yml.tmpl")
 
 _DEPENDENCY_REVIEW_YML = load_base_template(
     "github/workflows/dependency-review.yml.tmpl"
 )
+
+# Linguagem do projeto → linguagens do CodeQL. "other" analisa só os workflows
+# (actions), que todo projeto com GitHub tem: CodeQL sem código da linguagem
+# aborta o job.
+_CODEQL_LANGUAGES: dict[str, tuple[str, ...]] = {
+    "python": ("python",),
+    "typescript": ("javascript-typescript",),
+    "go": ("go",),
+    "other": ("actions",),
+}
+
+# Linguagem do projeto → blocos do Dependabot além de github-actions. Ecossistema
+# sem manifesto no repositório faz a atualização diária falhar ("not found").
+_DEPENDABOT_LANGUAGE_BLOCKS: dict[str, tuple[str, ...]] = {
+    "python": (_DEPENDABOT_PIP_YML,),
+    "typescript": (_DEPENDABOT_NPM_YML,),
+    "go": (),
+    "other": (),
+}
+
+
+class UnsupportedLanguageError(ValueError):
+    """Linguagem do projeto sem mapeamento para CodeQL/Dependabot."""
+
+
+def codeql_languages_for(language: str) -> tuple[str, ...]:
+    """
+    Devolve as linguagens do CodeQL para a linguagem do projeto.
+
+    :param language: Linguagem do projeto (``python``, ``typescript``, ``go``, ``other``).
+    :type language: str
+    :return: Identificadores de linguagem aceitos pelo ``codeql-action``.
+    :rtype: tuple[str, ...]
+    :raises UnsupportedLanguageError: linguagem vazia ou sem mapeamento.
+
+    :Example:
+
+    >>> codeql_languages_for("typescript")
+    ('javascript-typescript',)
+    """
+    if language not in _CODEQL_LANGUAGES:
+        raise UnsupportedLanguageError(f"linguagem sem suporte: {language!r}")
+    return _CODEQL_LANGUAGES[language]
+
 
 _CLAUDE_MD = load_base_template("claude/CLAUDE.md.tmpl")
 
@@ -1761,6 +1809,8 @@ def generate_github_security_files(
 
     Ref: BUG-06 — documentado em docs/lembrete.md
     """
+    # Falha antes de gravar qualquer arquivo se a linguagem não tiver mapeamento
+    codeql_languages = codeql_languages_for(config.language)
     results: list[CreatedItem] = []
     base = config.project_path
 
@@ -1791,12 +1841,23 @@ def generate_github_security_files(
 
     # Arquivo 3: .github/dependabot.yml
     dependabot = base / ".github" / "dependabot.yml"
-    content = render(_DEPENDABOT_YML, {"OWNER_LOGIN": owner.lstrip("@")})
+    owner_values = {"OWNER_LOGIN": owner.lstrip("@")}
+    language_updates = "".join(
+        render(block, owner_values)
+        for block in _DEPENDABOT_LANGUAGE_BLOCKS[config.language]
+    )
+    content = render(
+        _DEPENDABOT_YML, {**owner_values, "LANGUAGE_UPDATES": language_updates}
+    )
     results.append(_write_managed_file(dependabot, content, force=force))
 
     # Arquivo 4: .github/workflows/security-scan.yml
     security_scan = base / ".github" / "workflows" / "security-scan.yml"
-    results.append(_write_managed_file(security_scan, _SECURITY_SCAN_YML, force=force))
+    content = render(
+        _SECURITY_SCAN_YML,
+        {"CODEQL_LANGUAGES": ", ".join(f"'{lang}'" for lang in codeql_languages)},
+    )
+    results.append(_write_managed_file(security_scan, content, force=force))
 
     # Arquivo 5: .github/workflows/dependency-review.yml
     dependency_review = base / ".github" / "workflows" / "dependency-review.yml"

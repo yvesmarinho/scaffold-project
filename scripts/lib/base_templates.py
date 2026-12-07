@@ -54,6 +54,8 @@ TEMPLATE_FILES: dict[str, str] = {
     "_SECURITY_MD_WITHOUT_GITHUB": "SECURITY.without-github.md.tmpl",
     "_CODEOWNERS": "github/CODEOWNERS.tmpl",
     "_DEPENDABOT_YML": "github/dependabot.yml.tmpl",
+    "_DEPENDABOT_PIP_YML": "github/dependabot-pip.yml.tmpl",
+    "_DEPENDABOT_NPM_YML": "github/dependabot-npm.yml.tmpl",
     "_SECURITY_SCAN_YML": "github/workflows/security-scan.yml.tmpl",
     "_DEPENDENCY_REVIEW_YML": "github/workflows/dependency-review.yml.tmpl",
     "_CLAUDE_MD": "claude/CLAUDE.md.tmpl",
