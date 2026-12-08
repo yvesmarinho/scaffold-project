@@ -30,12 +30,6 @@ def test_conjunto_runtime_esperado():
         "lib/memory.py",
         "lib/git_validators.py",
         "lib/sanitize.py",
-        "lib/session_context.py",
-        "lib/session_security.py",
-        "lib/git_session.py",
-        "lib/session_workflow.py",
-        "session-manager.py",
-        "session-time-tracker.py",
         "create_memory_structure.py",
         "mem_context.py",
         "mem_search.py",
@@ -93,7 +87,7 @@ def test_runtime_dir_ausente_gera_erro_nomeado(monkeypatch, make_project_config)
     """Fonte indisponível: a cópia vira item 'error' com o caminho — não exceção crua."""
     monkeypatch.setattr(project, "RUNTIME_SCRIPTS_DIR", Path("/nao/existe/runtime"))
     cfg = make_project_config("programming", "python")
-    items = project.copy_session_scripts(cfg)
+    items = project.copy_memory_scripts(cfg)
     assert items and all(i.status == "error" for i in items)
     assert all("/nao/existe/runtime" in i.message for i in items)
 
@@ -150,9 +144,9 @@ def test_projeto_recebe_copia_real_identica(projeto, rel):
 
 
 @pytest.mark.integration
-def test_scripts_de_sessao_rodam_no_projeto_gerado(projeto):
+def test_scripts_runtime_rodam_no_projeto_gerado(projeto):
     result = subprocess.run(
-        [sys.executable, "scripts/session-manager.py", "--help"],
+        [sys.executable, "scripts/mem_context.py", "--help"],
         cwd=projeto,
         capture_output=True,
         text=True,
@@ -162,9 +156,9 @@ def test_scripts_de_sessao_rodam_no_projeto_gerado(projeto):
     assert result.returncode == 0, result.stderr[-1500:]
 
 
-def test_scripts_de_sessao_rodam_no_repositorio_via_symlink():
+def test_scripts_runtime_rodam_no_repositorio_via_symlink():
     result = subprocess.run(
-        [sys.executable, "scripts/session-manager.py", "--help"],
+        [sys.executable, "scripts/mem_context.py", "--help"],
         cwd=_ROOT,
         capture_output=True,
         text=True,
@@ -186,15 +180,15 @@ def test_publish_inclui_symlink_e_alvo_real(tmp_path):
 
     rt = tmp_path / "scaffold" / "templates" / "runtime" / "scripts"
     rt.mkdir(parents=True)
-    (rt / "session-manager.py").write_text("print('ok')\n", encoding="utf-8")
+    (rt / "mem_save.py").write_text("print('ok')\n", encoding="utf-8")
     (tmp_path / "scripts").mkdir()
-    (tmp_path / "scripts" / "session-manager.py").symlink_to(
-        "../scaffold/templates/runtime/scripts/session-manager.py"
+    (tmp_path / "scripts" / "mem_save.py").symlink_to(
+        "../scaffold/templates/runtime/scripts/mem_save.py"
     )
 
     rels = {
         p.relative_to(tmp_path).as_posix() for p in publish._collect_files(tmp_path)
     }
 
-    assert "scripts/session-manager.py" in rels
-    assert "scaffold/templates/runtime/scripts/session-manager.py" in rels
+    assert "scripts/mem_save.py" in rels
+    assert "scaffold/templates/runtime/scripts/mem_save.py" in rels

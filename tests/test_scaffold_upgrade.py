@@ -5,8 +5,8 @@ P0 CRITICAL: Garantir que scaffold upgrade atualiza projetos corretamente.
 
 Testa:
 - Upgrade de projetos existentes via scaffold upgrade
-- Todas as 48 validações de validate-workspace-upgrade.py
-- BUG fixes (BUG-20, BUG-001, BUG-11, BUG-12, BUG-13, BUG-16, BUG-17, BUG-18, BUG-19)
+- Todas as 51 validações de validate-workspace-upgrade.py
+- BUG fixes (BUG-20, BUG-001, ADR-007, BUG-12, BUG-13, BUG-16, BUG-18, BUG-19)
 - Merge strategies (JSON, YAML, Markdown)
 - Backup creation
 - Logs de upgrade
@@ -14,13 +14,13 @@ Testa:
 Estratégia:
 - Criar projeto base via scaffold new
 - Executar scaffold upgrade --force
-- Importar e executar todas as 11 suites de validação
-- Assertar que todas as 48 validações passam
+- Importar e executar todas as 10 suites de validação
+- Assertar que todas as 51 validações passam
 - Validar logs e backups
 
 Relacionado:
 - scripts/scaffold.py (flow_upgrade)
-- scripts/validate-workspace-upgrade.py (48 validações)
+- scripts/validate-workspace-upgrade.py (51 validações)
 - scripts/lib/flows/upgrade.py
 """
 
@@ -38,16 +38,15 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 from validate_workspace_upgrade import (
     validate_bug001_objetivo_init,
-    validate_bug11_session_init,
     validate_bug12_memory_init,
     validate_bug13_copilot_instructions,
     validate_bug16_merge_strategy,
-    validate_bug17_timetracker,
     validate_bug18_objetivo,
     validate_bug19_gitvalidators,
     validate_bug20_mcp,
     validate_critical_files,
     validate_scaffold_logs,
+    validate_sessao_global,
 )
 
 # ---------------------------------------------------------------------------
@@ -177,9 +176,9 @@ def test_scaffold_upgrade_basic(scaffold_script: Path, base_workspace: Path):
 
 def test_scaffold_upgrade_all_validations(scaffold_script: Path, base_workspace: Path):
     """
-    Teste CRITICAL: Todas as 48 validações passam após upgrade.
+    Teste CRITICAL: Todas as 51 validações passam após upgrade.
 
-    Executa scaffold upgrade e depois roda todas as 11 suites de validação
+    Executa scaffold upgrade e depois roda todas as 10 suites de validação
     do validate-workspace-upgrade.py.
 
     Este é o teste mais importante — garante que upgrade funciona corretamente
@@ -202,15 +201,14 @@ def test_scaffold_upgrade_all_validations(scaffold_script: Path, base_workspace:
 
     assert result.returncode == 0, f"scaffold upgrade failed: {result.stderr}"
 
-    # Executar todas as 11 suites de validação
+    # Executar todas as 10 suites de validação
     suites = [
         validate_bug20_mcp(base_workspace, verbose=True),
         validate_bug001_objetivo_init(base_workspace, verbose=True),
-        validate_bug11_session_init(base_workspace, verbose=True),
+        validate_sessao_global(base_workspace, verbose=True),
         validate_bug12_memory_init(base_workspace, verbose=True),
         validate_bug13_copilot_instructions(base_workspace, verbose=True),
         validate_bug16_merge_strategy(base_workspace, verbose=True),
-        validate_bug17_timetracker(base_workspace, verbose=True),
         validate_bug18_objetivo(base_workspace, verbose=True),
         validate_bug19_gitvalidators(base_workspace, verbose=True),
         validate_critical_files(base_workspace, verbose=True),
@@ -240,9 +238,9 @@ def test_scaffold_upgrade_all_validations(scaffold_script: Path, base_workspace:
             f"{''.join(error_details)}"
         )
 
-    # Assertar que todas as 48 validações passaram
+    # Assertar que todas as 51 validações passaram
     assert total_failed == 0, f"{total_failed} validações falharam"
-    assert total_passed == 48, f"Esperado 48 validações, encontrado {total_passed}"
+    assert total_passed == 51, f"Esperado 51 validações, encontrado {total_passed}"
 
 
 def test_scaffold_upgrade_bug20_mcp_http(scaffold_script: Path, base_workspace: Path):
@@ -452,13 +450,26 @@ def test_scaffold_upgrade_session_memory_init(
     scaffold_script: Path, base_workspace: Path
 ):
     """
-    Teste: BUG-11 e BUG-12 — Session e Memory systems inicializados.
+    Teste: ADR-007 e BUG-12 — sessão local removida, memory inicializado.
 
     Verifica que após upgrade:
-    - BUG-11: Scripts de session deployados
+    - ADR-007: comandos/scripts de sessão de um projeto antigo saem;
+      ``.session-time/history.csv`` e ``docs/SESSIONS/`` ficam
     - BUG-12: Scripts de memory deployados
     - Databases podem ou não existir (opcionais)
     """
+    legado = {
+        ".claude/commands/session-start..md": "x\n",
+        "scripts/session-time-tracker.py": "x\n",
+        ".session-time/current.json": "{}\n",
+        ".session-time/history.csv": "inicio,fim\n",
+        "docs/SESSIONS/2026-11-01/DAILY.md": "# dia\n",
+    }
+    for rel, conteudo in legado.items():
+        alvo = base_workspace / rel
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_text(conteudo, encoding="utf-8")
+
     # Executar scaffold upgrade
     result = subprocess.run(
         [
@@ -475,13 +486,18 @@ def test_scaffold_upgrade_session_memory_init(
     )
     assert result.returncode == 0, f"scaffold upgrade failed: {result.stderr}"
 
-    # Executar validações BUG-11 e BUG-12
-    suite_11 = validate_bug11_session_init(base_workspace, verbose=True)
+    assert (base_workspace / ".session-time/history.csv").read_text(
+        encoding="utf-8"
+    ) == "inicio,fim\n"
+    assert (base_workspace / "docs/SESSIONS/2026-11-01/DAILY.md").is_file()
+
+    # Executar validações ADR-007 e BUG-12
+    suite_11 = validate_sessao_global(base_workspace, verbose=True)
     suite_12 = validate_bug12_memory_init(base_workspace, verbose=True)
 
     # Assertar que todas validações passaram
     assert suite_11.all_passed, (
-        f"BUG-11 (session) validation failed:\n"
+        f"ADR-007 (sessão global) validation failed:\n"
         f"Passed: {suite_11.passed_count}\n"
         f"Failed: {suite_11.failed_count}\n"
         f"Details:\n" + "\n".join(str(r) for r in suite_11.results if not r.passed)
@@ -536,7 +552,7 @@ def test_scaffold_upgrade_idempotent(scaffold_script: Path, base_workspace: Path
     Teste: scaffold upgrade é idempotente.
 
     Verifica que executar upgrade múltiplas vezes não quebra o projeto.
-    Todas as 48 validações devem passar após cada upgrade.
+    Todas as 51 validações devem passar após cada upgrade.
     """
     # Executar upgrade 3 vezes
     for i in range(3):
@@ -562,11 +578,10 @@ def test_scaffold_upgrade_idempotent(scaffold_script: Path, base_workspace: Path
     suites = [
         validate_bug20_mcp(base_workspace, verbose=False),
         validate_bug001_objetivo_init(base_workspace, verbose=False),
-        validate_bug11_session_init(base_workspace, verbose=False),
+        validate_sessao_global(base_workspace, verbose=False),
         validate_bug12_memory_init(base_workspace, verbose=False),
         validate_bug13_copilot_instructions(base_workspace, verbose=False),
         validate_bug16_merge_strategy(base_workspace, verbose=False),
-        validate_bug17_timetracker(base_workspace, verbose=False),
         validate_bug18_objetivo(base_workspace, verbose=False),
         validate_bug19_gitvalidators(base_workspace, verbose=False),
         validate_critical_files(base_workspace, verbose=False),

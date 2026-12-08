@@ -33,7 +33,7 @@ Para declarar o modo ativo no início de cada sessão:
 Modo: PROGRAMMING. Projeto: test-project. Perfil: devops-programming.
 ```
 
-Ritual canônico: `python scripts/session-manager.py --json start`
+Sessão: gerenciada no nível global do Claude Code (sem scripts no projeto).
 
 ---
 

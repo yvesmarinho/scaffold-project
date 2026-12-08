@@ -3,8 +3,8 @@
 NOME: legacy_migrations.py
 TITULO: Migrações de projetos gerados por versões antigas do scaffold
 DATA: 26/11/2026 13:55
-MODIFICADO: 26/11/2026 16:16
-VERSÃO: 1.0.0
+MODIFICADO: 08/12/2026 15:58
+VERSÃO: 1.1.0
 DEPEND: (stdlib)
 STATUS: DEV
 
@@ -14,8 +14,14 @@ antigos ainda têm a pasta; ela vai inteira para backup
 (``.github/prompts.bak-<AAAAMMDD-HHMMSS>``), decisão do dono do projeto em
 26/11/2026. O conteúdo não é comparado, e nada é apagado.
 
+ADR-007: o gerenciamento de sessão passou a ser global (obsidian-claude-system).
+``remove_legacy_session_files`` apaga o mecanismo antigo (comandos, scripts,
+libs, skills, prompts e agente de sessão), mas preserva ``docs/SESSIONS/`` e
+``.session-time/history.csv``, que são registro do projeto.
+
 Histórico:
     1.0.0 (26/11/2026): archive_legacy_prompts.
+    1.1.0 (08/12/2026): remove_legacy_session_files (ADR-007).
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ import logging
 import shutil
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from .config import CreatedItem, ProjectConfig
@@ -97,3 +104,116 @@ def archive_legacy_prompts(
             "não precisar mais dele."
         ),
     )
+
+
+# ---------------------------------------------------------------------------
+# ADR-007 — sessão é global
+# ---------------------------------------------------------------------------
+
+# Padrões glob relativos à raiz do projeto. Só arquivos de sessão: o resto da
+# pasta (outros comandos, libs, prompts, skills) fica.
+LEGACY_SESSION_FILES: tuple[str, ...] = (
+    ".claude/commands/session-start*.md",
+    ".claude/commands/session-end*.md",
+    ".claude/commands/session-manager*.md",
+    "scripts/session-manager.py",
+    "scripts/session-time-tracker.py",
+    "scripts/lib/session_context.py",
+    "scripts/lib/session_security.py",
+    "scripts/lib/git_session.py",
+    "scripts/lib/session_workflow.py",
+    ".session-time/README.md",
+    ".session-time/current.json",
+    ".github/prompts/session-*.prompt.md",
+    ".github/agents/session-manager.agent.md",
+)
+# Pastas que saem inteiras (só existem por causa da sessão).
+LEGACY_SESSION_DIRS: tuple[str, ...] = (
+    ".github/skills/session-start",
+    ".github/skills/session-end",
+    ".github/skills/session-start-first",
+    ".claude/commands-removed-backup",
+)
+
+
+def _candidatos(raiz: Path) -> list[Path]:
+    """Caminhos legados presentes (symlinks contam, mesmo quebrados)."""
+    achados: set[Path] = set()
+    for padrao in LEGACY_SESSION_FILES:
+        achados.update(p for p in raiz.glob(padrao) if p.is_symlink() or p.is_file())
+    for rel in LEGACY_SESSION_DIRS:
+        pasta = raiz / rel
+        if pasta.is_symlink() or pasta.exists():
+            achados.add(pasta)
+    return sorted(achados)
+
+
+def _remover(caminho: Path) -> None:
+    """Apaga sem seguir symlink: o link sai, o alvo fica."""
+    if caminho.is_symlink() or not caminho.is_dir():
+        caminho.unlink()
+    else:
+        shutil.rmtree(caminho)
+
+
+def remove_legacy_session_files(config: ProjectConfig) -> list[CreatedItem]:
+    """
+    Remove o gerenciamento de sessão local de um projeto antigo (ADR-007).
+
+    Idempotente; não sai da raiz do projeto; um symlink é removido sem tocar
+    no alvo. ``docs/SESSIONS/`` e ``.session-time/history.csv`` ficam. A falha
+    em um caminho vira item ``error`` e o lote continua.
+
+    :param config: Configuração do projeto (usa ``project_path``).
+    :type config: ProjectConfig
+    :return: Um item ``removed`` ou ``error`` por caminho legado encontrado;
+        lista vazia se não havia nada.
+    :rtype: list[CreatedItem]
+
+    :Example:
+
+    >>> ".session-time/history.csv" in LEGACY_SESSION_FILES
+    False
+    """
+    raiz = config.project_path
+    raiz_real = raiz.resolve()
+    itens: list[CreatedItem] = []
+    for caminho in _candidatos(raiz):
+        tipo: Literal["dir", "file"] = (
+            "dir" if caminho.is_dir() and not caminho.is_symlink() else "file"
+        )
+        rel = caminho.relative_to(raiz).as_posix()
+        if not caminho.parent.resolve().is_relative_to(raiz_real):
+            log.warning("Ignorado (pasta aponta para fora do projeto): %s", rel)
+            itens.append(
+                CreatedItem(
+                    path=caminho,
+                    kind=tipo,
+                    status="skipped",
+                    message=f"{rel}: a pasta aponta para fora do projeto; remova à mão",
+                )
+            )
+            continue
+        try:
+            _remover(caminho)
+        except OSError as error:
+            log.error("Falha ao remover %s: %s", rel, error)
+            itens.append(
+                CreatedItem(
+                    path=caminho,
+                    kind=tipo,
+                    status="error",
+                    message=f"não foi possível remover {rel}: {type(error).__name__}",
+                )
+            )
+            continue
+        log.info("Sessão local removida: %s", rel)
+        itens.append(
+            CreatedItem(
+                path=caminho,
+                kind=tipo,
+                status="removed",
+                message=f"{rel}: sessão agora é global (ADR-007)",
+            )
+        )
+    return itens
