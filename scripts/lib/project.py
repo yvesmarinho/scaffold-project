@@ -189,8 +189,6 @@ _TMP_README = load_base_template("tmp/README.md.tmpl")
 
 _MEMORY_README = load_base_template("memory/README.md.tmpl")
 
-_SESSION_TIME_README = load_base_template("session-time/README.md.tmpl")
-
 # ---------------------------------------------------------------------------
 # Pastas a criar
 # ---------------------------------------------------------------------------
@@ -218,7 +216,6 @@ DIRS_BASE = [
     "logs",
     "tmp",
     ".memory",
-    ".session-time",
     ".claude",
     ".claude/commands",
     ".claude/skills",
@@ -278,7 +275,6 @@ FILES_BASE: list[tuple[str, str]] = [
     ("logs/README.md", _LOGS_README),
     ("tmp/README.md", _TMP_README),
     (".memory/README.md", _MEMORY_README),
-    (".session-time/README.md", _SESSION_TIME_README),
 ]
 
 # Mantido para retrocompatibilidade (inclui arquivos Claude)
@@ -442,14 +438,6 @@ _RUNTIME_LIBS: tuple[str, ...] = (
     "lib/memory.py",
     "lib/git_validators.py",
     "lib/sanitize.py",
-    "lib/session_context.py",
-    "lib/session_security.py",
-    "lib/git_session.py",
-    "lib/session_workflow.py",
-)
-_RUNTIME_SESSION_SCRIPTS: tuple[str, ...] = (
-    "session-manager.py",
-    "session-time-tracker.py",
 )
 _RUNTIME_MEMORY_SCRIPTS: tuple[str, ...] = (
     "create_memory_structure.py",
@@ -466,18 +454,10 @@ _RUNTIME_UTILITY_SCRIPTS: tuple[str, ...] = (
 )
 RUNTIME_FILES: tuple[str, ...] = (
     _RUNTIME_LIBS
-    + _RUNTIME_SESSION_SCRIPTS
     + _RUNTIME_MEMORY_SCRIPTS
     + _RUNTIME_UTILITY_SCRIPTS
     + ("git-hooks/commit-msg", "setup-branch-protection.py")
 )
-# Rituais de sessão viram skills no Copilot (Claude usa .claude/commands/)
-_SESSION_SKILLS: tuple[str, ...] = (
-    "session-start",
-    "session-end",
-    "session-start-first",
-)
-
 # Mapeamento ai_assistant → integração(ões) do specify CLI
 _AI_TO_SPECIFY: dict[str, list[str]] = {
     "claude": ["claude"],
@@ -585,7 +565,7 @@ def copy_speckit(config: ProjectConfig, force: bool = False) -> list[CreatedItem
     nenhum asset do SpecKit — apenas os perfis de domínio do scaffold próprio.
 
     Perfis de domínio vão para .github/skills/<perfil>/SKILL.md e são usados por TODAS as IAs:
-      - Claude: session-start referencia .github/skills/<perfil>/SKILL.md diretamente
+      - Claude: lê .github/skills/<perfil>/SKILL.md diretamente
       - Copilot: carregados como agent skills
 
     Compõe perfis (de scaffold/profiles/):
@@ -638,17 +618,15 @@ def copy_speckit(config: ProjectConfig, force: bool = False) -> list[CreatedItem
 
 def copy_custom_agents(config: ProjectConfig, force: bool = False) -> list[CreatedItem]:
     """
-    Copia agents customizados (e, no Copilot, as skills de sessão) para o projeto gerado.
+    Copia agents customizados para o projeto gerado.
 
     Esta etapa é independente do SpecKit:
       - Agents `speckit.*` são gerenciados pelo `specify init` e NÃO são copiados aqui.
-      - Agents customizados (ex: session-manager, debug, devops-expert) foram criados
+      - Agents customizados (ex: debug, devops-expert) foram criados
         pelo usuário e devem estar presentes em TODAS as IAs configuradas.
 
     Destinos por ai_assistant:
       - "claude" / "both"  → .github/agents/ (formato agent.md, acessível ao Claude)
-                              Obs: .claude/commands/session-manager..md já existe via
-                              copy_claude_config(); esta etapa adiciona a versão agent.
       - "copilot" / "both" → .github/agents/ (idem)
       - "none"             → ignorado.
 
@@ -677,17 +655,6 @@ def copy_custom_agents(config: ProjectConfig, force: bool = False) -> list[Creat
         if result.status == "error":
             errors.append(str(src_file))
         results.append(result)
-
-    # Rituais de sessão como agent skills (Copilot P0, harness só Copilot).
-    # Claude já os recebe em .claude/commands/ via copy_claude_config().
-    if config.ai_assistant in ("copilot", "both"):
-        for skill_name in _SESSION_SKILLS:
-            src_file = _SKILLS_TEMPLATES / skill_name / "SKILL.md"
-            dst_file = base / ".github" / "skills" / skill_name / "SKILL.md"
-            result = _copy_file(src_file, dst_file, force=force)
-            if result.status == "error":
-                errors.append(str(src_file))
-            results.append(result)
 
     if errors:
         log.warning(
@@ -904,25 +871,22 @@ def setup_project_docs(
 
 
 # ---------------------------------------------------------------------------
-# Session Support Libraries — módulos compartilhados necessários para scripts
+# Support Libraries — módulos compartilhados necessários para scripts
 # ---------------------------------------------------------------------------
 
 
-def copy_session_libs(config: ProjectConfig, force: bool = False) -> list[CreatedItem]:
+def copy_support_libs(config: ProjectConfig, force: bool = False) -> list[CreatedItem]:
     """
-    Copia módulos compartilhados necessários para scripts de sessão e memory.
+    Copia módulos compartilhados necessários para os scripts de memory e hooks.
 
     Módulos copiados:
       1. scripts/lib/__init__.py
       2. scripts/lib/memory.py (usado por memory scripts)
-      3. scripts/lib/git_validators.py (usado por session-time-tracker, pre-commit hooks)
+      3. scripts/lib/git_validators.py (usado por pre-commit hooks)
       4. scripts/lib/sanitize.py (usado por mem_save para detectar/sanitizar secrets)
-      5. scripts/lib/session_context.py (usado por session-manager)
-      6. scripts/lib/session_security.py (usado por session-manager)
-      7. scripts/lib/git_session.py (usado por session-manager)
-      8. scripts/lib/session_workflow.py (usado por session-manager)
 
-    Esses módulos são dependências dos scripts de sessão e memory system.
+    As libs de sessão saíram com o ADR-007 (sessão é global).
+    Esses módulos são dependências do memory system e dos hooks.
     Sem eles, os scripts falham com ModuleNotFoundError.
 
     Args:
@@ -947,47 +911,6 @@ def copy_session_libs(config: ProjectConfig, force: bool = False) -> list[Create
         src_file = src_lib / lib_name
         dst_file = dst_lib / lib_name
         result = _copy_file(src_file, dst_file, force=force)
-        results.append(result)
-
-    return results
-
-
-# ---------------------------------------------------------------------------
-# Session Scripts — cópia de scripts de rastreamento para novo projeto
-# ---------------------------------------------------------------------------
-
-
-def copy_session_scripts(
-    config: ProjectConfig, force: bool = False
-) -> list[CreatedItem]:
-    """
-    Copia scripts de rastreamento de sessão para o novo projeto.
-
-    Scripts copiados:
-      1. session-manager.py → scripts/session-manager.py
-      2. session-time-tracker.py → scripts/session-time-tracker.py
-
-    Esses scripts são necessários para:
-      - Orquestrar rituais de sessão (session-manager.py); o registro da
-        sessão é feito pelo agente no vault Obsidian via MCP obsidian-rest
-      - Rastrear tempo de trabalho (session-time-tracker.py)
-
-    Args:
-        config: Configuração do projeto
-        force: Se True, sobrescreve arquivos existentes após backup
-
-    Ref: BUG-11 — session-start-first incomplete initialization
-    """
-    results: list[CreatedItem] = []
-    base = config.project_path
-    src_root = RUNTIME_SCRIPTS_DIR
-
-    scripts_to_copy = list(_RUNTIME_SESSION_SCRIPTS)
-
-    for script_name in scripts_to_copy:
-        src_script = src_root / script_name
-        dst_script = base / "scripts" / script_name
-        result = _copy_file(src_script, dst_script, force=force)
         results.append(result)
 
     return results
@@ -1121,7 +1044,8 @@ def copy_claude_config(config: ProjectConfig, force: bool = False) -> list[Creat
 
     Arquivos copiados:
       1. scaffold/templates/claude/commands/*.md → .claude/commands/
-         (slash commands do próprio scaffold, ex.: rituais session-*)
+         (slash commands do próprio scaffold; hoje nenhum: os rituais de
+         sessão saíram com o ADR-007, sessão é global)
 
     Skills e comandos ``speckit*`` não são copiados: vêm do ``specify init``.
 
@@ -1139,19 +1063,15 @@ def copy_claude_config(config: ProjectConfig, force: bool = False) -> list[Creat
     base = config.project_path
     src_claude = _CLAUDE_TEMPLATES
 
-    if not src_claude.is_dir():
-        log.warning("⚠️  Templates do Claude não encontrados em %s", src_claude)
-        return results
-
-    # 1. commands/ — copiar todos os .md (slash commands)
+    # 1. commands/ — copiar todos os .md (slash commands), se houver
     src_commands = src_claude / "commands"
-    if src_commands.is_dir():
-        for src_file in sorted(src_commands.glob("*.md")):
-            dst_file = base / ".claude" / "commands" / src_file.name
-            result = _copy_file(src_file, dst_file, force=force)
-            results.append(result)
-    else:
-        log.warning("⚠️  commands/ não encontrado em %s", src_claude)
+    if not src_commands.is_dir():
+        log.debug("Sem slash commands próprios do scaffold em %s", src_commands)
+        return results
+    for src_file in sorted(src_commands.glob("*.md")):
+        dst_file = base / ".claude" / "commands" / src_file.name
+        result = _copy_file(src_file, dst_file, force=force)
+        results.append(result)
 
     return results
 

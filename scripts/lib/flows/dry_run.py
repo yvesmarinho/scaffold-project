@@ -117,18 +117,6 @@ def _build_manifest(cfg: ProjectConfig) -> list[dict]:
             "desc": "Security profile (transversal)",
         },
         {
-            "step": "copy_speckit",
-            "op": "copy",
-            "path": ".github/skills/session-start/SKILL.md",
-            "desc": "Ritual de início de sessão",
-        },
-        {
-            "step": "copy_speckit",
-            "op": "copy",
-            "path": ".github/skills/session-end/SKILL.md",
-            "desc": "Ritual de encerramento",
-        },
-        {
             "step": "constitution",
             "op": "create",
             "path": ".specify/memory/constitution.md",

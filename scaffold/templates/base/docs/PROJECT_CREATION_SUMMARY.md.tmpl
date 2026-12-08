@@ -170,12 +170,10 @@ git push -u origin feature/NNN-nome-da-feature
 gh pr create --base dev
 ```
 
-### Documentação de Sessões
+### Sessões
 
-```bash
-# Inicializar sessão e criar arquivos canônicos
-python scripts/session-manager.py --json start
-```
+O gerenciamento de sessão é global (Claude Code no nível do usuário): o
+projeto não tem scripts nem comandos de sessão.
 
 ---
 
@@ -239,7 +237,6 @@ chmod +x .git/hooks/pre-commit
 
 | Agente | Uso |
 |--------|-----|
-| `@session-manager` | Inicialização e gestão de sessões |
 | `@speckit.specify` | Criar especificações de features |
 | `@speckit.plan` | Planejar implementação |
 | `@speckit.tasks` | Gerar tarefas acionáveis |
@@ -250,14 +247,6 @@ chmod +x .git/hooks/pre-commit
 | `@speckit.constitution` | Gerenciar princípios do projeto |
 | `@speckit.taskstoissues` | Converter tasks em GitHub issues |
 | `@template-architect` | Análise e evolução do template |
-
-### Rituais de Sessão
-
-| Comando | Quando usar |
-|--------|-------------|
-| `/session-start-first` | Primeira sessão do projeto |
-| `/session-start` | Iniciar nova sessão |
-| `/session-end` | Encerrar sessão |
 
 ---
 
@@ -305,7 +294,6 @@ Seu projeto foi criado com sucesso usando o **Enterprise Scaffold Project Templa
 
 **Suporte e Dúvidas:**
 - Consulte `docs/INDEX.md` para orientação
-- Use `@session-manager` para iniciar primeira sessão
 - Revise `CLAUDE.md` para regras e contexto do projeto
 
 ---
