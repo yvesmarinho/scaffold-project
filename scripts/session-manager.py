@@ -1,1 +1,0 @@
-../scaffold/templates/runtime/scripts/session-manager.py

@@ -1,1 +1,0 @@
-../../scaffold/templates/runtime/scripts/lib/git_session.py

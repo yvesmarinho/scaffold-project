@@ -292,15 +292,16 @@ def flow_upgrade(args: argparse.Namespace) -> int:
             )
         )
 
-    # BUG-14: Session Support Libraries (scripts/lib/*.py dependencies)
+    # BUG-14: Support Libraries (scripts/lib/*.py dependencies)
     if not use_json:
         console.print("  [blue]📚 Verificando bibliotecas de suporte...[/blue]")
-    results.extend(project.copy_session_libs(cfg, force=force))
+    results.extend(project.copy_support_libs(cfg, force=force))
 
-    # BUG-11: Session Scripts (session-index, session-time-tracker, etc)
+    # ADR-007: sessão é global; remove o mecanismo local de projetos antigos
+    # (preserva docs/SESSIONS/ e .session-time/history.csv)
     if not use_json:
-        console.print("  [blue]📊 Verificando scripts de sessão...[/blue]")
-    results.extend(project.copy_session_scripts(cfg, force=force))
+        console.print("  [blue]🧹 Removendo gerenciamento de sessão local...[/blue]")
+    results.extend(legacy_migrations.remove_legacy_session_files(cfg))
 
     # BUG-12: Memory Scripts (create_memory_structure, mem_*, etc)
     if not use_json:
@@ -448,14 +449,14 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         console.print()
         console.print("    [bold cyan]Opção 3 — Diff individual:[/bold cyan]")
         console.print(
-            "      uv run scripts/scaffold.py --diff-template .github/agents/session-manager.agent.md"
+            "      uv run scripts/scaffold.py --diff-template .github/agents/debug.agent.md"
         )
         console.print()
         console.print(
             "    [bold cyan]Opção 4 — Merge 3-way (preserva customizações):[/bold cyan]"
         )
         console.print(
-            "      uv run scripts/scaffold.py --merge-template .github/agents/session-manager.agent.md"
+            "      uv run scripts/scaffold.py --merge-template .github/agents/debug.agent.md"
         )
         console.print()
         console.print(

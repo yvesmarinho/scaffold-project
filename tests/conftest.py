@@ -228,9 +228,6 @@ def isolate_scaffold_logs_session(tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("SCAFFOLD_LOGS_DIR", str(tmp_path_factory.mktemp("scaffold-logs")))
         mp.setenv("SCAFFOLD_MEMORY_ROOT", str(tmp_path_factory.mktemp("memory")))
-        mp.setenv(
-            "SCAFFOLD_SESSION_TIME_DIR", str(tmp_path_factory.mktemp("session-time"))
-        )
         yield
 
 
@@ -246,7 +243,6 @@ def isolate_tests(tmp_path, monkeypatch):
     """
     monkeypatch.setenv("SCAFFOLD_LOGS_DIR", str(tmp_path / "scaffold-logs"))
     monkeypatch.setenv("SCAFFOLD_MEMORY_ROOT", str(tmp_path / "memory"))
-    monkeypatch.setenv("SCAFFOLD_SESSION_TIME_DIR", str(tmp_path / "session-time"))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
     (tmp_path / "home").mkdir(exist_ok=True)
