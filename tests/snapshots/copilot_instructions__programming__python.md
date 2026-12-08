@@ -76,7 +76,7 @@ echo "feat(escopo): descrição" > /tmp/commit.txt
 
 | Tipo | Localização |
 |------|-------------|
-| Registro de sessão | vault Obsidian `claude_memory` via MCP `obsidian-rest` |
+| Registro de sessão | vault Obsidian `claude_memory` via MCP `obsidian` |
 | Docs técnicos | `docs/` |
 | Python source | `src/` |
 | Scripts | `scripts/` |
