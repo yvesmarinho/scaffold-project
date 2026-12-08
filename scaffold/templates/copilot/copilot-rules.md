@@ -5,7 +5,7 @@
 **Status:** ATIVO — Aplicar em todas as sessões
 **Última atualização:** 2026-12-01
 
-> **Rituais de sessão**: `python scripts/session-manager.py start --json` (início) | `python scripts/session-manager.py start-first --json` (1ª vez) | `python scripts/session-manager.py end --json` (encerramento)
+> **Sessão**: gerenciada no nível global (fora do projeto); não há scripts nem comandos de sessão no repositório
 > **Domain Profiles** (skills): `.github/skills/devops-programming/SKILL.md` | `.github/skills/devops-infrastructure/SKILL.md` | `.github/skills/devops-analysis/SKILL.md`
 
 ---
@@ -248,8 +248,7 @@ Nada de documentação de sessão dentro do repositório.
 ### ✅ OBRIGATÓRIO — Documentar Atividades Significativas
 
 Ao completar uma tarefa significativa (≥ 10 linhas de código, decisão técnica ou mudança
-arquitetural), acrescentar um bloco à nota da sessão. Os caminhos vêm do campo `vault`
-de `python scripts/session-manager.py --json start|status|end`:
+arquitetural), acrescentar um bloco à nota da sessão. Caminhos no vault:
 
 | Campo | Exemplo | Uso |
 |-------|---------|-----|
@@ -299,11 +298,6 @@ Na criação da nota do dia, incluir frontmatter YAML (`tags: [session, <projeto
 - Um fato por linha; não duplicar fatos já registrados — editar a linha existente
 - Se o MCP `obsidian` estiver indisponível: reportar e **não** criar arquivos de
   sessão no projeto como alternativa
-
-### 📚 Referências
-
-- Rituais: `.claude/commands/session-start..md`, `.claude/commands/session-end..md`
-- CLI: `python scripts/session-manager.py --json start|status|recover|security-scan|end`
 
 ---
 

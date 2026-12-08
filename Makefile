@@ -721,7 +721,7 @@ update-deps:
 	@echo ""
 	@echo "$(GREEN)✅ Testes passaram. Revise git diff antes de commitar.$(NC)"
 
-## deps-check: Check for outdated dependencies (used in session-start Passo 4.5)
+## deps-check: Check for outdated dependencies (manual)
 deps-check:
 	@pip list --outdated --format=json | python -c "import sys, json; data = json.load(sys.stdin) if not sys.stdin.isatty() else []; print(f'📦 {len(data)} pacote(s) desatualizado(s)') if data else print('✅ Tudo atualizado')"
 
@@ -863,8 +863,8 @@ memory-health:
 ## ═══════════════════════════════════════════════════════════════════════
 ##
 
-## Registros de sessão: vault Obsidian claude_memory via MCP obsidian
-## (ver .claude/commands/session-*.md). Alvos legados movidos para tmp/.
+## Sessão é global (ADR-007): ocs + /close-session no vault claude_memory.
+## Alvos legados movidos para tmp/.
 
 ##
 ## ═══════════════════════════════════════════════════════════════════════

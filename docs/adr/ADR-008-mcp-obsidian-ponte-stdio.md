@@ -1,11 +1,16 @@
 <!-- Criado em: 01/12/2026 16:18 -->
-<!-- Modificado em: 01/12/2026 16:18 -->
+<!-- Modificado em: 08/12/2026 17:09 -->
 
-# ADR-007 — MCP do vault passa de `obsidian-rest` para `obsidian` (ponte stdio)
+# ADR-008 — MCP do vault passa de `obsidian-rest` para `obsidian` (ponte stdio)
 
 **Status**: Aceito
 **Data**: 01/12/2026
 **Substitui**: o item 3 e as consequências sobre `obsidian_patch_content` da [ADR-001](ADR-001-sessao-no-vault-obsidian.md)
+
+> **Nota (08/12/2026):** criada como ADR-007 e renumerada para ADR-008 ao entrar depois da
+> [ADR-007](ADR-007-sessao-global.md) (sessão global). Com a ADR-007 os rituais de sessão saíram
+> do projeto; o item 3 abaixo vale só como histórico. Continuam valendo o `.vscode/mcp.json`
+> gerado e os textos de regras que citam o MCP `obsidian`.
 
 ## Contexto
 

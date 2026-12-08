@@ -1,6 +1,6 @@
 # ✅ TODO - Enterprise Scaffold Project Template
 
-**Last Updated**: 01/12/2026 16:18 — MCP do vault migrado para `obsidian` (ADR-007)
+**Last Updated**: 01/12/2026 16:18 — MCP do vault migrado para `obsidian` (ADR-008)
 **Project**: Enterprise Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -8,7 +8,7 @@
 
 ## 🎯 Próxima Sessão (2026-12-01+)
 
-- [x] ~~Migrar o scaffold do MCP `obsidian-rest` para `obsidian` (ponte stdio `~/.claude/mcp/mcp_obsidian_bridge.py`)~~: ✅ 01/12/2026 16:18 — `VAULT_MCP_SERVER`, `.vscode/mcp.json` gerado, rituais, regras do Copilot e templates base — ADR-007, `docs/bugs/BUG-session-start-exige-obsidian-rest.md`
+- [x] ~~Migrar o scaffold do MCP `obsidian-rest` para `obsidian` (ponte stdio `~/.claude/mcp/mcp_obsidian_bridge.py`)~~: ✅ 01/12/2026 16:18 — `VAULT_MCP_SERVER`, `.vscode/mcp.json` gerado, rituais, regras do Copilot e templates base — ADR-008, `docs/bugs/BUG-session-start-exige-obsidian-rest.md`
 - [ ] Projetos já gerados pelo scaffold: regenerar ou ajustar à mão o `.vscode/mcp.json` (trocar `obsidian-rest` por `obsidian`) e os rituais de sessão — pedir confirmação do usuário projeto a projeto
 
 ---

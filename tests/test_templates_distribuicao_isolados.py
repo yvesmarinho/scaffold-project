@@ -47,7 +47,6 @@ _VOLATEIS = ("logs/", ".git/")
 
 # Arquivos do projeto gerado cujas fontes eram configs do repositório.
 _MIGRADOS = [
-    ".claude/commands/session-start..md",
     ".github/copilot-instructions.md",
     ".copilot-rules.md",
     ".github/ISSUE_TEMPLATE/bug_report.md",

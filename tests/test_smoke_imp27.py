@@ -152,6 +152,14 @@ class TestLgpdBaselineTemplates:
         ).read_text()
         assert "trufflehog" in content.lower(), "secret-scan.yml não usa TruffleHog"
 
+    def test_secret_scan_trufflehog_so_usa_base_em_pull_request(self) -> None:
+        """Em push/schedule base == head faz o TruffleHog abortar o job."""
+        content = (
+            _LGPD_TPLDIR / ".github" / "workflows" / "secret-scan.yml"
+        ).read_text()
+        assert "base: ${{ github.event.repository.default_branch }}" not in content
+        assert "github.event_name == 'pull_request'" in content
+
     def test_dsar_script_has_export_action(self) -> None:
         """data-subject-request.py expõe action 'export' (Art. 18, I/II)."""
         content = (

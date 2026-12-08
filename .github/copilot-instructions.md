@@ -6,7 +6,7 @@ applyTo: "**"
 
 **Projeto**: `scaffold-project` — Enterprise Scaffold Project Template
 **Regras completas**: [`.copilot-rules.md`](../.copilot-rules.md) (7 seções)
-**Rituais de sessão**: `python scripts/session-manager.py --json start` | `python scripts/session-manager.py --json end` — registro da sessão no vault Obsidian `claude_memory` via MCP `obsidian`
+**Sessão**: gerenciada no nível global (sem scripts no projeto) — registro da sessão no vault Obsidian `claude_memory` via MCP `obsidian`
 
 ---
 

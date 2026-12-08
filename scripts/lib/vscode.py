@@ -233,7 +233,7 @@ _ALL_MCP_SERVERS: dict[str, dict] = {
     },
     # Vault Obsidian (claude_memory) — registro de sessão via ponte stdio local
     # (~/.claude/mcp/mcp_obsidian_bridge.py) para o MCP nativo do plugin Local
-    # REST API, com TLS verificado pela CA do plugin (ADR-007). Porta padrão
+    # REST API, com TLS verificado pela CA do plugin (ADR-008). Porta padrão
     # 27124 (opcional via OBSIDIAN_PORT no ambiente). Credenciais só por
     # variável de ambiente; nunca valores no arquivo.
     "obsidian": {

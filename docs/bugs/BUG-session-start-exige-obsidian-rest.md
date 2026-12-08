@@ -3,7 +3,7 @@
 
 # BUG — `/session-start` acusa MCP ausente após aposentadoria do `obsidian-rest`
 
-Decisão registrada em `docs/adr/ADR-007-mcp-obsidian-ponte-stdio.md`.
+Decisão registrada em `docs/adr/ADR-008-mcp-obsidian-ponte-stdio.md`.
 
 ## Sintoma
 

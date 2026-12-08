@@ -75,13 +75,10 @@ def flow_new_project(args: argparse.Namespace) -> int:
     )
     results.extend(project.copy_custom_agents(cfg))
 
-    # 5b. Session Support Libraries: scripts/lib/*.py (dependências)
+    # 5b. Support Libraries: scripts/lib/*.py (dependências)
+    # (sem scripts de sessão: sessão é global, ADR-007)
     console.print("  [blue]📚 Copiando bibliotecas de suporte...[/blue]")
-    results.extend(project.copy_session_libs(cfg))
-
-    # 5c. Session Scripts: session-index, session-time-tracker, session-search
-    console.print("  [blue]📊 Copiando scripts de sessão...[/blue]")
-    results.extend(project.copy_session_scripts(cfg))
+    results.extend(project.copy_support_libs(cfg))
 
     # 5d. Memory Scripts: create_memory_structure, mem_context, mem_search, mem_save
     console.print("  [blue]🧠 Copiando scripts de memory...[/blue]")

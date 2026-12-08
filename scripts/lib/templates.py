@@ -241,7 +241,7 @@ Para declarar o modo ativo no início de cada sessão:
 Modo: {domain_upper}. Projeto: {project_name}. Perfil: {domain_profile}.
 ```
 
-Ritual canônico: `python scripts/session-manager.py --json start`
+Sessão: gerenciada no nível global do Claude Code (sem scripts no projeto).
 
 ---
 
@@ -314,7 +314,6 @@ applyTo: "**"
 **Projeto**: `{project_name}` — {project_title}
 **Domínio**: {domain} | **Linguagem**: {language}
 **Regras completas**: `.copilot-rules-{project_name}.md`
-**Rituais de sessão**: `python scripts/session-manager.py --json start` | `python scripts/session-manager.py --json end`
 **Domain Profile ativo**: `.github/skills/{domain_profile}/SKILL.md`
 
 ---
