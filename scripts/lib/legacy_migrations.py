@@ -122,6 +122,12 @@ LEGACY_SESSION_FILES: tuple[str, ...] = (
     "scripts/lib/session_security.py",
     "scripts/lib/git_session.py",
     "scripts/lib/session_workflow.py",
+    # versões antigas do scaffold
+    "scripts/session-validate.py",
+    "scripts/session-search.py",
+    "scripts/session-index.py",
+    "scripts/session-chat.py",
+    "scripts/lib/session_docs.py",
     ".session-time/README.md",
     ".session-time/current.json",
     ".github/prompts/session-*.prompt.md",

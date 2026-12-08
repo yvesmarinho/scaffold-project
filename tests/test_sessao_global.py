@@ -19,6 +19,8 @@ do Claude Code (obsidian-claude-system: ``ocs hook``, ``ocs sessao contexto``,
 
 HISTÓRICO:
     08/12/2026 15:52 - 1.0.0 - Criação (fase vermelha).
+    08/12/2026 16:20 - 1.1.0 - Scripts de versões antigas do scaffold (session-validate,
+        -search, -index, -chat e lib session_docs), vistos nos projetos reais.
 """
 
 from __future__ import annotations
@@ -47,6 +49,12 @@ _LEGADO = (
     "scripts/lib/session_security.py",
     "scripts/lib/git_session.py",
     "scripts/lib/session_workflow.py",
+    # versões antigas do scaffold (17 projetos ainda têm)
+    "scripts/session-validate.py",
+    "scripts/session-search.py",
+    "scripts/session-index.py",
+    "scripts/session-chat.py",
+    "scripts/lib/session_docs.py",
     ".session-time/README.md",
     ".session-time/current.json",
     ".github/prompts/session-start.prompt.md",
@@ -196,6 +204,10 @@ def test_sem_permissao_registra_erro_e_continua(projeto_antigo):
     assert {item.path.name for item in erros} == {
         "session-manager.py",
         "session-time-tracker.py",
+        "session-validate.py",
+        "session-search.py",
+        "session-index.py",
+        "session-chat.py",
     }
     assert all("PermissionError" in item.message for item in erros)
     # o resto do lote seguiu

@@ -423,8 +423,7 @@ def validate_sessao_global(workspace: Path, verbose: bool = False) -> Validation
     suite = ValidationSuite("ADR-007: Sessão global (sem sessão local)")
     padroes = (
         ".claude/commands/session-*.md",
-        "scripts/session-manager.py",
-        "scripts/session-time-tracker.py",
+        "scripts/session-*.py",
         "scripts/lib/session_*.py",
         "scripts/lib/git_session.py",
         ".session-time/README.md",

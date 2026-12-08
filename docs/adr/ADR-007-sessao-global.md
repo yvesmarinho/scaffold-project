@@ -39,7 +39,7 @@ Na prática:
    - a pasta `.session-time/`.
 
    Os templates correspondentes saem do repositório. `copy_session_scripts` sai; `copy_session_libs` vira `copy_support_libs`, que copia só `__init__`, `memory`, `git_validators` e `sanitize`.
-2. O `--upgrade` chama `legacy_migrations.remove_legacy_session_files`, que remove esses arquivos de projetos antigos, inclusive os nomes com ponto simples ou duplo, os prompts `session-*.prompt.md` e `.claude/commands-removed-backup/`. A remoção:
+2. O `--upgrade` chama `legacy_migrations.remove_legacy_session_files`, que remove esses arquivos de projetos antigos, inclusive os nomes com ponto simples ou duplo, os scripts de versões antigas do scaffold (`session-validate`, `session-search`, `session-index`, `session-chat` e `lib/session_docs`), os prompts `session-*.prompt.md` e `.claude/commands-removed-backup/`. Pastas de dados ignoradas pelo git (`.session-index/` e `.session-docs/`) e guias em `docs/` não são tocados. A remoção:
    - pode rodar mais de uma vez sem efeito extra;
    - remove o symlink sem tocar no alvo;
    - não age quando a pasta aponta para fora do projeto: o item fica `skipped` e o arquivo é removido à mão;
