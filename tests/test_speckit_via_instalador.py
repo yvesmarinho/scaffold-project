@@ -17,7 +17,8 @@ pelo upgrade, aos antigos.
 Contrato coberto:
 - ``ai_assistant=none`` usa a integração ``generic`` (comandos em ``.specify/commands/``);
 - nenhuma cópia estática de ``speckit*`` em ``scaffold/templates/``;
-- ``copy_claude_config`` só copia os comandos próprios do scaffold (``session-*``);
+- ``copy_claude_config`` só copia os comandos próprios do scaffold (hoje nenhum:
+  os ``session-*`` saíram com o ADR-007, sessão é global);
 - ``generate_constitution`` lê o template **instalado no projeto** e preenche a
   constitution enquanto ela for idêntica ao template (o ``specify`` a cria sem
   preencher); constitution editada pelo usuário nunca é tocada;
@@ -102,8 +103,7 @@ def test_copy_claude_config_so_copia_comandos_do_scaffold(make_project_config) -
     results = project.copy_claude_config(cfg)
 
     copiados = {r.path.name for r in results if r.status == "created"}
-    assert "session-start..md" in copiados
-    assert not [n for n in copiados if "speckit" in n]
+    assert not [n for n in copiados if "speckit" in n or "session" in n]
     assert not (cfg.project_path / ".claude" / "skills").exists()
 
 

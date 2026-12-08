@@ -56,4 +56,4 @@ def test_inclui_scaffold_recursivo() -> None:
     """scaffold/ inteiro (versionado), não só profiles/*.yaml e templates/."""
     rel = _rel()
     assert "scaffold/setup/README.md" in rel
-    assert "scaffold/templates/runtime/scripts/session-manager.py" in rel
+    assert "scaffold/templates/runtime/scripts/mem_save.py" in rel

@@ -446,3 +446,19 @@ def test_new_no_github_setup_nao_chama_gh(tmp_path: Path):
     assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
     assert not marker.exists()
     assert _git(target, "branch", "--show-current") == "dev"
+
+
+def test_git_validation_sem_cache_pip():
+    """cache: pip exige requirements/pyproject; sem eles o job de branch falha."""
+    wf = yaml.safe_load(_GIT_VALIDATION.read_text(encoding="utf-8"))
+    for nome, job in wf["jobs"].items():
+        for passo in job.get("steps", []):
+            if "setup-python" in passo.get("uses", ""):
+                assert "cache" not in passo.get("with", {}), nome
+
+
+def test_git_validation_resumo_aceita_titulo_pulado_em_push():
+    """Em push o job de título do PR é pulado; o resumo não pode reprovar."""
+    texto = _GIT_VALIDATION.read_text(encoding="utf-8")
+    resumo = texto[texto.index("Check validation results") :]
+    assert '!= "skipped"' in resumo
