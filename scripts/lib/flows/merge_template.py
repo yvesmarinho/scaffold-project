@@ -60,7 +60,7 @@ def flow_merge_template(args: argparse.Namespace) -> int:
     script_dir = Path(__file__).parent.parent.parent
     project_root = script_dir.parent
 
-    # Support both template names and relative paths (e.g., .github/agents/session-manager.agent.md)
+    # Support both template names and relative paths (e.g., .github/agents/debug.agent.md)
     if "/" in template_name or template_name.startswith("."):
         # Relative path provided
         upstream_path = project_root / template_name

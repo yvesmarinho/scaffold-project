@@ -9,6 +9,15 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- **Sessão local (ADR-007):** o scaffold não gera mais comandos `session-*`, `session-manager.py`, `session-time-tracker.py`, as libs `session_*`/`git_session`, as skills e o agente de sessão do Copilot nem `.session-time/`; a sessão é gerenciada no nível global (obsidian-claude-system). O `--upgrade` remove esses arquivos de projetos antigos (`legacy_migrations.remove_legacy_session_files`) e preserva `docs/SESSIONS/` e `.session-time/history.csv`. `copy_session_libs` virou `copy_support_libs`; `validate_workspace_upgrade.py` troca BUG-11/BUG-17 por `validate_sessao_global`.
+
+### Fixed
+
+- **session-time-tracker:** duração acima de 24 h deixa de perder os dias (`_format_duration` usava `timedelta.seconds`); sessão órfã passa a ser fechada no início da pausa aberta ou às 23:59:59 do dia em que começou (America/Sao_Paulo), não no próximo `start`, com `fim_estimado` em `pause_details`. Ver `docs/bugs/BUG-tracker-duracao-24h-e-fim-da-orfa.md`.
+- **templates de CI (`.github/`):** `security-scan.yml` passa a rodar o CodeQL só na linguagem do projeto (`python`, `javascript-typescript`, `go`; `actions` para `other`), em vez de `python` + `javascript` fixos, que abortavam sem código JS; `dependabot.yml` só lista `pip`/`npm` quando a linguagem tem esse manifesto; o TruffleHog (base e `lgpd-baseline`) usa `base` vazia fora de `pull_request`, onde base == head abortava o job. No `git-validation.yml`, o `setup-python` deixa de usar `cache: pip` (falhava sem manifesto Python) e o resumo aceita o título do PR pulado em `push`. Ver `docs/bugs/BUG-ci-template-codeql-trufflehog-dependabot.md`.
+
 ---
 
 ## [1.7.1] — 2026-05-21

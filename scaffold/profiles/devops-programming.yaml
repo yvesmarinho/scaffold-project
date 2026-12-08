@@ -53,18 +53,6 @@ generates:
       required: true
       when: null
 
-    - path: ".github/skills/session-start/SKILL.md"
-      source: "scaffold/templates/skills/session-start/SKILL.md"
-      description: "Ritual de início de sessão: carrega contexto, verifica .secrets/, abre TODOs"
-      required: true
-      when: null
-
-    - path: ".github/skills/session-end/SKILL.md"
-      source: "scaffold/templates/skills/session-end/SKILL.md"
-      description: "Ritual de encerramento: gera relatório, atualiza TODO/INDEX, comita docs"
-      required: true
-      when: null
-
     - path: ".github/skills/devops-programming/SKILL.md"
       source: "scaffold/templates/skills/devops-programming/SKILL.md"
       description: "Domain profile: comportamento do Copilot no modo PROGRAMMING"
