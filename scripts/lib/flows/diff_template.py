@@ -58,7 +58,7 @@ def flow_diff_template(args: argparse.Namespace) -> int:
 
     scaffold_root = Path(__file__).parent.parent.parent.parent
 
-    # Support both template names and relative paths (e.g., .github/agents/session-manager.agent.md)
+    # Support both template names and relative paths (e.g., .github/agents/debug.agent.md)
     if "/" in template_name or template_name.startswith("."):
         # Relative path provided
         local_path = target_dir / template_name

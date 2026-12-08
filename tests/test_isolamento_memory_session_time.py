@@ -3,8 +3,8 @@
 NOME: test_isolamento_memory_session_time.py
 TITULO: Isolamento de .memory/ e .session-time/ (SCAFFOLD_MEMORY_ROOT / SCAFFOLD_SESSION_TIME_DIR)
 DATA: 17/11/2026 17:01
-MODIFICADO: 24/11/2026 10:24
-VERSÃO: 1.0.0
+MODIFICADO: 08/12/2026 16:05
+VERSÃO: 1.1.0
 DEPEND: pytest
 STATUS: DEV
 
@@ -13,13 +13,14 @@ Bug coberto: a suíte gravava memórias fictícias em ``.memory/`` e sessões de
 apagava o ``.session-time/current.json`` real (sessão em andamento). Os
 caminhos passam a ser configuráveis por variável de ambiente e o conftest os
 isola em ``tmp_path``.
+
+08/12/2026 - 1.1.0 - O rastreador de sessão saiu (ADR-007, sessão é global);
+fica só o isolamento de ``.memory/``.
 """
 
 from __future__ import annotations
 
 import os
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -27,15 +28,15 @@ import pytest
 from scripts.lib import memory
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
-_TRACKER = _PROJECT_ROOT / "scripts" / "session-time-tracker.py"
 _MEM_ENV = "SCAFFOLD_MEMORY_ROOT"
-_TIME_ENV = "SCAFFOLD_SESSION_TIME_DIR"
 
 
 # --- .memory/ -----------------------------------------------------------------
 
 
-def test_memory_root_respeita_variavel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_memory_root_respeita_variavel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv(_MEM_ENV, str(tmp_path / "mem"))
 
     assert memory._memory_root() == tmp_path / "mem"
@@ -93,35 +94,10 @@ def test_memory_rebuild_index_le_da_variavel(
         store.conn.close()
 
 
-# --- .session-time/ -----------------------------------------------------------
-
-
-def _tracker(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(_TRACKER), *args],
-        capture_output=True,
-        text=True,
-        # Fora de repo git: o resultado não depende da branch real do projeto.
-        cwd=Path(env[_TIME_ENV]).parent,
-        env=env,
-        timeout=60,
-    )
-
-
-def test_tracker_grava_estado_e_historico_na_variavel(tmp_path: Path) -> None:
-    state_dir = tmp_path / "st"
-    env = {**os.environ, _TIME_ENV: str(state_dir)}
-
-    assert _tracker("start", env=env).returncode == 0
-    assert (state_dir / "current.json").exists()
-    assert _tracker("stop", env=env).returncode == 0
-    assert (state_dir / "history.csv").exists()
-
-
 # --- conftest -------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("var", [_MEM_ENV, _TIME_ENV])
+@pytest.mark.parametrize("var", [_MEM_ENV])
 def test_conftest_isola_em_tmp(var: str, tmp_path: Path) -> None:
     valor = os.environ.get(var, "")
     assert valor, f"{var} não definido pela fixture autouse do conftest"

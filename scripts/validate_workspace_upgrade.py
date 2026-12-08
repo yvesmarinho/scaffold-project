@@ -11,11 +11,10 @@ Valida:
   - Fix #1: DEFAULT_DOCSTYLE populated
   - Fix #2: out-scope conditional (omit when empty)
   - Fix #3: Logging to logs/scaffolds.yaml
-- BUG-11 (P0): Session systems initialization
+- ADR-007: sessão global (nenhum arquivo de sessão local)
 - BUG-12 (P1): Memory system initialization
 - BUG-13 (P0): Copilot instructions deployment
 - BUG-16 (P1): JSON/workspace merge strategy
-- BUG-17: session-time-tracker deployment
 - BUG-18: objetivo.yaml deployment
 - BUG-19: git_validators.py deployment
 - Arquivos críticos (.scaffold-state.yaml, .copilot-rules.md, settings.json)
@@ -367,85 +366,6 @@ def validate_bug001_objetivo_init(
     return suite
 
 
-def validate_bug17_timetracker(
-    workspace: Path, verbose: bool = False
-) -> ValidationSuite:
-    """Validar correção do BUG-17: session-time-tracker deployment."""
-    suite = ValidationSuite("BUG-17: Session Time Tracker Deployment")
-
-    # Check 1: Script existe
-    script = workspace / "scripts" / "session-time-tracker.py"
-    suite.add(
-        ValidationResult(
-            "session-time-tracker.py exists",
-            script.exists(),
-            str(script) if script.exists() else "Arquivo não encontrado",
-        )
-    )
-
-    # Check 2: wrapper de início de sessão existe e usa o CLI canônico
-    candidates = [
-        workspace / ".github" / "skills" / "session-start" / "SKILL.md",
-        workspace / ".claude" / "commands" / "session-start..md",
-    ]
-    prompt = next((candidate for candidate in candidates if candidate.exists()), None)
-    if prompt is None:
-        suite.add(
-            ValidationResult(
-                "session-start wrapper exists",
-                False,
-                "Nenhum wrapper de session-start encontrado",
-            )
-        )
-        return suite
-
-    content = prompt.read_text(encoding="utf-8")
-    has_session_manager = "python scripts/session-manager.py --json start" in content
-    if not has_session_manager:
-        suite.add(
-            ValidationResult(
-                "session-start uses session-manager CLI",
-                False,
-                "Comando canônico do session-manager não encontrado",
-            )
-        )
-        return suite
-
-    suite.add(
-        ValidationResult("session-start uses session-manager CLI", True, str(prompt))
-    )
-
-    # Check 3: session-manager.py deve estar deployado junto com o tracker
-    manager_script = workspace / "scripts" / "session-manager.py"
-    suite.add(
-        ValidationResult(
-            "session-manager.py deployed",
-            manager_script.exists(),
-            (
-                str(manager_script)
-                if manager_script.exists()
-                else "Arquivo não encontrado"
-            ),
-        )
-    )
-
-    # Check 4: prompt curto, sem fluxo legado numerado
-    has_legacy_step = "Passo 6.5" in content
-    suite.add(
-        ValidationResult(
-            "session-start legacy step removed",
-            not has_legacy_step,
-            (
-                "Prompt enxuto sem passo 6.5 legado"
-                if not has_legacy_step
-                else "Prompt ainda contém passo 6.5 legado"
-            ),
-        )
-    )
-
-    return suite
-
-
 def validate_bug18_objetivo(workspace: Path, verbose: bool = False) -> ValidationSuite:
     """Validar correção do BUG-18: objetivo.yaml deployment."""
     suite = ValidationSuite("BUG-18: Objetivo.yaml Deployment")
@@ -498,43 +418,31 @@ def validate_bug18_objetivo(workspace: Path, verbose: bool = False) -> Validatio
     return suite
 
 
-def validate_bug11_session_init(
-    workspace: Path, verbose: bool = False
-) -> ValidationSuite:
-    """Validar correção do BUG-11: session systems initialization."""
-    suite = ValidationSuite("BUG-11: Session Systems Initialization")
-
-    # Check 1: .session-time/history.csv (OK se ausente, criado no primeiro session-start)
-    history_csv = workspace / ".session-time" / "history.csv"
-    suite.add(
-        ValidationResult(
-            ".session-time/history.csv exists",
-            history_csv.exists()
-            or True,  # Sempre PASS - criado apenas após session-start-first
-            (
-                f"{history_csv.stat().st_size} bytes"
-                if history_csv.exists()
-                else "Ausente (OK se não inicializado)"
-            ),
-        )
+def validate_sessao_global(workspace: Path, verbose: bool = False) -> ValidationSuite:
+    """ADR-007: sessão é global; o projeto não tem nada de sessão local."""
+    suite = ValidationSuite("ADR-007: Sessão global (sem sessão local)")
+    padroes = (
+        ".claude/commands/session-*.md",
+        "scripts/session-*.py",
+        "scripts/lib/session_*.py",
+        "scripts/lib/git_session.py",
+        ".session-time/README.md",
+        ".session-time/current.json",
+        ".github/prompts/session-*.prompt.md",
+        ".github/agents/session-manager.agent.md",
+        ".github/skills/session-*",
     )
-
-    # Check 2-3: Scripts de sessão (registros vivem no vault Obsidian via MCP)
-    session_scripts = [
-        "session-manager.py",
-        "session-time-tracker.py",
-    ]
-
-    for script_name in session_scripts:
-        script = workspace / "scripts" / script_name
+    for padrao in padroes:
+        sobras = sorted(
+            p.relative_to(workspace).as_posix() for p in workspace.glob(padrao)
+        )
         suite.add(
             ValidationResult(
-                f"{script_name} deployed",
-                script.exists(),
-                "OK" if script.exists() else "Ausente",
+                f"sem {padrao}",
+                not sobras,
+                "OK" if not sobras else ", ".join(sobras),
             )
         )
-
     return suite
 
 
@@ -932,11 +840,10 @@ def main() -> int:
     suites = [
         validate_bug20_mcp(workspace, args.verbose),
         validate_bug001_objetivo_init(workspace, args.verbose),
-        validate_bug11_session_init(workspace, args.verbose),
+        validate_sessao_global(workspace, args.verbose),
         validate_bug12_memory_init(workspace, args.verbose),
         validate_bug13_copilot_instructions(workspace, args.verbose),
         validate_bug16_merge_strategy(workspace, args.verbose),
-        validate_bug17_timetracker(workspace, args.verbose),
         validate_bug18_objetivo(workspace, args.verbose),
         validate_bug19_gitvalidators(workspace, args.verbose),
         validate_critical_files(workspace, args.verbose),

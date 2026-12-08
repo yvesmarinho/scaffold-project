@@ -276,6 +276,7 @@ def test_upgrade_cria_dev_e_arquiva_prompts(tmp_path: Path) -> None:
     legado = proj / ".github" / "prompts"
     legado.mkdir(parents=True)
     (legado / "session-start.prompt.md").write_text("antigo\n", encoding="utf-8")
+    (legado / "meu.prompt.md").write_text("antigo\n", encoding="utf-8")
 
     proc = _scaffold("--upgrade", "--ci", "--target-dir", str(proj), cwd=tmp_path)
 
@@ -285,4 +286,6 @@ def test_upgrade_cria_dev_e_arquiva_prompts(tmp_path: Path) -> None:
     assert not legado.exists()
     backups = list((proj / ".github").glob("prompts.bak-*"))
     assert len(backups) == 1
-    assert (backups[0] / "session-start.prompt.md").is_file()
+    # prompt de sessão sai antes do arquivamento (ADR-007); o resto vai para o backup
+    assert (backups[0] / "meu.prompt.md").is_file()
+    assert not (backups[0] / "session-start.prompt.md").exists()

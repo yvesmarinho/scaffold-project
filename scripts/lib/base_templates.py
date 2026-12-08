@@ -49,7 +49,6 @@ TEMPLATE_FILES: dict[str, str] = {
     "_LOGS_README": "logs/README.md.tmpl",
     "_TMP_README": "tmp/README.md.tmpl",
     "_MEMORY_README": "memory/README.md.tmpl",
-    "_SESSION_TIME_README": "session-time/README.md.tmpl",
     "_SECURITY_MD_WITH_GITHUB": "SECURITY.with-github.md.tmpl",
     "_SECURITY_MD_WITHOUT_GITHUB": "SECURITY.without-github.md.tmpl",
     "_CODEOWNERS": "github/CODEOWNERS.tmpl",
