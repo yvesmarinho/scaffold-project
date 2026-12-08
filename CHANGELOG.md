@@ -16,6 +16,7 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 ### Fixed
 
 - **session-time-tracker:** duração acima de 24 h deixa de perder os dias (`_format_duration` usava `timedelta.seconds`); sessão órfã passa a ser fechada no início da pausa aberta ou às 23:59:59 do dia em que começou (America/Sao_Paulo), não no próximo `start`, com `fim_estimado` em `pause_details`. Ver `docs/bugs/BUG-tracker-duracao-24h-e-fim-da-orfa.md`.
+- **templates de CI (`.github/`):** `security-scan.yml` passa a rodar o CodeQL só na linguagem do projeto (`python`, `javascript-typescript`, `go`; `actions` para `other`), em vez de `python` + `javascript` fixos, que abortavam sem código JS; `dependabot.yml` só lista `pip`/`npm` quando a linguagem tem esse manifesto; o TruffleHog (base e `lgpd-baseline`) usa `base` vazia fora de `pull_request`, onde base == head abortava o job. No `git-validation.yml`, o `setup-python` deixa de usar `cache: pip` (falhava sem manifesto Python) e o resumo aceita o título do PR pulado em `push`. Ver `docs/bugs/BUG-ci-template-codeql-trufflehog-dependabot.md`.
 
 ---
 
