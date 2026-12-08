@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependabot:** o `npm` do template typescript-next ignora o `eslint` 10 ou mais novo, porque os plugins do Next (`eslint-plugin-import`, `-react` e `-jsx-a11y`) só suportam até o ESLint 9 (ver o PR #87, fechado).
+
 ### Removed
 
 - **Sessão local (ADR-007):** o scaffold não gera mais comandos `session-*`, `session-manager.py`, `session-time-tracker.py`, as libs `session_*`/`git_session`, as skills e o agente de sessão do Copilot nem `.session-time/`; a sessão é gerenciada no nível global (obsidian-claude-system). O `--upgrade` remove esses arquivos de projetos antigos (`legacy_migrations.remove_legacy_session_files`) e preserva `docs/SESSIONS/` e `.session-time/history.csv`. `copy_session_libs` virou `copy_support_libs`; `validate_workspace_upgrade.py` troca BUG-11/BUG-17 por `validate_sessao_global`.
