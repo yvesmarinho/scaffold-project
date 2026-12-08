@@ -188,6 +188,7 @@ class CreatedItem:
         "warning",
         "available",
         "activated",
+        "removed",
     ]
     message: str = ""
 

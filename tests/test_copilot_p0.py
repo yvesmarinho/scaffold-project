@@ -27,6 +27,7 @@ _SCAFFOLD = _ROOT / "scripts" / "scaffold.py"
 _SPECKIT = _ROOT / "scaffold" / "templates" / "speckit"
 _SKILLS = _ROOT / "scaffold" / "templates" / "skills"
 _SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# ADR-007: sessão é global; nenhuma skill de sessão no projeto
 _SESSION_SKILLS = ("session-start", "session-end", "session-start-first")
 _AUTOSTART_VALUES = {"never", "onlyNew", "newAndOutdated"}
 
@@ -72,9 +73,10 @@ def _skill_dirs() -> list[Path]:
     return sorted(p for p in _SKILLS.iterdir() if p.is_dir())
 
 
-def test_skills_de_sessao_e_perfis_existem():
+def test_perfis_existem_e_skills_de_sessao_nao():
     names = {p.name for p in _skill_dirs()}
-    expected = set(_SESSION_SKILLS) | {
+    assert not names & set(_SESSION_SKILLS)
+    expected = {
         "devops-programming",
         "devops-infrastructure",
         "devops-analysis",
@@ -167,12 +169,14 @@ def projeto_claude(tmp_path_factory) -> Path:
 
 
 @pytest.mark.integration
-def test_copilot_recebe_skills_de_sessao_e_perfis(projeto_copilot: Path):
+def test_copilot_recebe_perfis_sem_skills_de_sessao(projeto_copilot: Path):
     skills = projeto_copilot / ".github" / "skills"
-    for name in (*_SESSION_SKILLS, "devops-programming", "devops-security"):
+    for name in ("devops-programming", "devops-security"):
         skill = skills / name / "SKILL.md"
         assert skill.is_file(), name
         assert _frontmatter(skill)["name"] == name
+    for name in _SESSION_SKILLS:
+        assert not (skills / name).exists(), name
 
 
 @pytest.mark.integration
@@ -214,8 +218,8 @@ def test_nenhuma_referencia_a_prompts_nos_arquivos_de_ia(projeto_copilot: Path):
 
 @pytest.mark.integration
 def test_claude_recebe_perfis_mas_nao_skills_de_sessao(projeto_claude: Path):
-    """Claude já tem os rituais em .claude/commands; perfis valem para toda IA."""
+    """Perfis valem para toda IA; sessão é global (ADR-007), sem comandos no projeto."""
     skills = projeto_claude / ".github" / "skills"
     assert (skills / "devops-programming" / "SKILL.md").is_file()
     assert not (skills / "session-start").exists()
-    assert (projeto_claude / ".claude" / "commands" / "session-start..md").is_file()
+    assert not list((projeto_claude / ".claude" / "commands").glob("session-*"))
