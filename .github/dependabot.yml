@@ -25,3 +25,8 @@ updates:
     labels:
       - "dependencies"
       - "template:typescript-next"
+    ignore:
+      # eslint-plugin-import/react/jsx-a11y (via eslint-config-next) só
+      # suportam até o ESLint 9; ver test_eslint_compativel_com_os_plugins_do_next
+      - dependency-name: "eslint"
+        versions: [">=10.0.0"]
