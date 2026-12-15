@@ -11,10 +11,12 @@ Implementação: Sprint 2026-W21 (Fase 1 e 2)
 import json
 import logging
 import os
+import shutil
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from .backup import caminho_backup
 from .config import CreatedItem
 
 log = logging.getLogger(__name__)
@@ -369,17 +371,26 @@ class JSONMerger:
             CreatedItem com status="created" se merge bem-sucedido
         """
         try:
-            # Backup do arquivo original
-            backup_path = existing_path.with_suffix(existing_path.suffix + ".backup")
-            existing_path.rename(backup_path)
-            log.info(f"📦 Backup: {existing_path.name} → {backup_path.name}")
-
-            # Carregar dados
+            # Carregar e mesclar antes de tocar no disco
             base_data = json.loads(template_content)
-            overlay_data = load_json_safe(backup_path)
+            overlay_data = load_json_safe(existing_path)
 
             # Deep merge (overlay sobrescreve base = user-wins)
             merged_data = deep_merge_json(base_data, overlay_data)
+
+            if merged_data == overlay_data:
+                log.info(f"⏭️  {existing_path.name}: já contém o template")
+                return CreatedItem(
+                    path=existing_path,
+                    kind="file",
+                    status="skipped",
+                    message="Sem mudanças (já contém o template)",
+                )
+
+            # Backup sem apagar backup anterior diferente
+            backup_path = caminho_backup(existing_path)
+            shutil.copy2(existing_path, backup_path)
+            log.info(f"📦 Backup: {existing_path.name} → {backup_path.name}")
 
             # Salvar resultado
             save_json_formatted(existing_path, merged_data)
@@ -394,17 +405,13 @@ class JSONMerger:
             )
 
         except ValueError as e:
-            # JSON inválido - restaurar backup
+            # JSON inválido: nada foi gravado, o arquivo fica como estava
             log.error(f"❌ Merge falhou: {e}")
-            if backup_path.exists():
-                backup_path.rename(existing_path)
-                log.info(f"♻️  Restaurado backup: {backup_path.name}")
-
             return CreatedItem(
                 path=existing_path,
                 kind="file",
                 status="error",
-                message=f"Invalid JSON, restored backup: {e}",
+                message=f"Invalid JSON, file left unchanged: {e}",
             )
 
         except Exception as e:
@@ -480,17 +487,26 @@ class WorkspaceMerger:
             CreatedItem com resultado do merge
         """
         try:
-            # Backup
-            backup_path = existing_path.with_suffix(".code-workspace.backup")
-            existing_path.rename(backup_path)
-            log.info(f"📦 Backup: {existing_path.name} → {backup_path.name}")
-
-            # Carregar dados
+            # Carregar e mesclar antes de tocar no disco
             base_data = json.loads(template_content)
-            overlay_data = load_json_safe(backup_path)
+            overlay_data = load_json_safe(existing_path)
 
             # Merge especializado
             merged_data = self._merge_workspace_data(base_data, overlay_data)
+
+            if merged_data == overlay_data:
+                log.info(f"⏭️  {existing_path.name}: já contém o template")
+                return CreatedItem(
+                    path=existing_path,
+                    kind="file",
+                    status="skipped",
+                    message="Sem mudanças (já contém o template)",
+                )
+
+            # Backup sem apagar backup anterior diferente
+            backup_path = caminho_backup(existing_path)
+            shutil.copy2(existing_path, backup_path)
+            log.info(f"📦 Backup: {existing_path.name} → {backup_path.name}")
 
             # Salvar
             save_json_formatted(existing_path, merged_data)
@@ -505,11 +521,8 @@ class WorkspaceMerger:
             )
 
         except Exception as e:
+            # Falha antes de gravar: o arquivo fica como estava
             log.error(f"❌ Erro no merge de workspace: {e}")
-            if backup_path.exists():
-                backup_path.rename(existing_path)
-                log.info("♻️  Restaurado backup")
-
             return CreatedItem(
                 path=existing_path, kind="file", status="error", message=str(e)
             )

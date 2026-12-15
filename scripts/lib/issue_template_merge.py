@@ -18,6 +18,7 @@ from typing import Any
 
 import yaml
 
+from .backup import caminho_backup
 from .config import CreatedItem
 
 log = logging.getLogger(__name__)
@@ -116,7 +117,7 @@ class IssueTemplateMerger:
                 )
 
             # Backup
-            backup_path = existing_path.with_suffix(existing_path.suffix + ".backup")
+            backup_path = caminho_backup(existing_path)
             existing_path.rename(backup_path)
             log.info("📦 Backup: %s", backup_path.name)
 
@@ -183,7 +184,7 @@ class IssueTemplateMerger:
             )
 
         # Backup
-        backup_path = existing_path.with_suffix(existing_path.suffix + ".backup")
+        backup_path = caminho_backup(existing_path)
         existing_path.rename(backup_path)
         log.info("📦 Backup: %s", backup_path.name)
 

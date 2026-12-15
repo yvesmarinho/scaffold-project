@@ -164,11 +164,12 @@ def test_scaffold_upgrade_basic(scaffold_script: Path, base_workspace: Path):
     scaffold_logs = list(logs_dir.glob("scaffold_*.log"))
     assert len(scaffold_logs) > 0, "Nenhum log de scaffold encontrado"
 
-    # Merge dos JSON do .vscode guarda o original como <arquivo>.backup
-    # (o padrão antigo "*.backup.*" nunca casava com esse nome).
+    # Merge dos JSON do .vscode guarda o original como <arquivo>.backup só
+    # quando muda algo (docs/bugs/BUG-upgrade-backup-sobrescrito.md); os
+    # arquivos e os backups que existirem precisam ser JSON íntegro.
     for nome in ("settings.json", "mcp.json", "extensions.json"):
-        backup = base_workspace / ".vscode" / f"{nome}.backup"
-        assert backup.is_file(), f"backup ausente: {backup.name}"
+        json.loads((base_workspace / ".vscode" / nome).read_text(encoding="utf-8"))
+    for backup in (base_workspace / ".vscode").glob("*.backup"):
         json.loads(backup.read_text(encoding="utf-8"))  # backup íntegro
 
 

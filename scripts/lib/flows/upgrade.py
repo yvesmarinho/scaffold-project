@@ -217,6 +217,8 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     # Projetos gerados usam ruff (15/12/2026): o merge acima é aditivo e não
     # remove black/flake8/isort; esta migração remove.
     results.extend(legacy_migrations.migrate_formatter_to_ruff(cfg))
+    # README: remove os blocos vazios 'Auto-Added' do merger antigo
+    results.extend(legacy_migrations.remove_empty_readme_blocks(cfg))
 
     if not use_json:
         console.print("  [blue]🤖 Verificando assets SpecKit...[/blue]")

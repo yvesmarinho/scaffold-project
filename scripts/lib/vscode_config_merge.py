@@ -16,6 +16,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from .backup import caminho_backup
 from .config import CreatedItem
 
 log = logging.getLogger(__name__)
@@ -114,7 +115,7 @@ class VSCodeConfigMerger:
                 )
 
             # 5. Backup do original
-            backup_path = existing_path.with_suffix(existing_path.suffix + ".backup")
+            backup_path = caminho_backup(existing_path)
             existing_path.rename(backup_path)
             log.info("📦 Backup: %s", backup_path.name)
 
