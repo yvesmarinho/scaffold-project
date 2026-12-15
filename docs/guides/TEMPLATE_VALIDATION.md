@@ -8,7 +8,7 @@
 
 ## Overview
 
-This guide covers **template validation** and **scaffold logging** for the Enterprise Scaffold Project Template. These tools ensure templates are valid before scaffold and maintain a history of all projects created.
+This guide covers **template validation** and **scaffold logging** for the Scaffold Project Template. These tools ensure templates are valid before scaffold and maintain a history of all projects created.
 
 **Components**:
 - `scripts/validate-templates.py` — Validate `.specify/templates/`

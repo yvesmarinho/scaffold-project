@@ -1,6 +1,6 @@
-# 🧪 Enterprise Scaffold Project Template - Test Suite
+# 🧪 Scaffold Project Template - Test Suite
 
-Bateria completa de testes para validação do Enterprise Scaffold Project Template.
+Bateria completa de testes para validação do Scaffold Project Template.
 
 ## 📋 Índice
 

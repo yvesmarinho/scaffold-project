@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the **Enterprise Scaffold Project Template** will be documented in this file.
+All notable changes to the **Scaffold Project Template** will be documented in this file.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
@@ -15,6 +15,7 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ### Changed
 
+- **Nome do projeto: "Scaffold Project Template"** (achado 6 do /code-review de 15/12/2026): substitui "Enterprise Scaffold Project Template" no workspace, README, QUICKSTART, Makefile (incl. `description` do `package.json` gerado), copilot-instructions, perfis, templates (Chart.yaml do k8s-helm, `PROJECT_CREATION_SUMMARY`, agente `template-architect`), mensagens de commit/tag dos projetos gerados (`lib/git.py`), guias, referência e testes. `docs/debates/` e `docs/planning/` (histórico) ficam como estão.
 - **Formatador único: `ruff format`** (achados do /code-review de 15/12/2026): o black sai do pre-commit (hook `ruff-format`), do `make format` (os dois alvos), do `pyproject.toml` (`[tool.black]` e a dependência) e das recomendações do VS Code; o CI ganha `ruff format --check .`. `[tool.ruff.format]` exclui `*.md`. Reformatação em massa de 75 `.py` (commit em `.git-blame-ignore-revs`). Editor: sem `python.linting.*` obsoletas nem `isort.*`; `mypy-type-checker` usa o mypy do ambiente.
 - **Dependabot:** o `npm` do template typescript-next ignora o `eslint` 10 ou mais novo, porque os plugins do Next (`eslint-plugin-import`, `-react` e `-jsx-a11y`) só suportam até o ESLint 9 (ver o PR #87, fechado).
 

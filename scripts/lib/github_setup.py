@@ -1,7 +1,7 @@
 """
 lib/github_setup.py — publica main/dev no GitHub e protege a main (spec 067).
 
-Parte do scripts/scaffold.py — Enterprise Scaffold Project Template.
+Parte do scripts/scaffold.py — Scaffold Project Template.
 
 Modelo de branches dos projetos gerados (ADR-004):
 - ``main``: só recebe merge de ``dev`` (ou ``release/faseN``) por PR com CI verde;

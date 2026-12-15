@@ -1,6 +1,6 @@
 # 🚀 new-project — Comando Global
 
-Script conveniente instalado em `~/.local/bin/new-project` para criar projetos usando o Enterprise Scaffold Project Template de qualquer lugar.
+Script conveniente instalado em `~/.local/bin/new-project` para criar projetos usando o Scaffold Project Template de qualquer lugar.
 
 ## Instalação
 

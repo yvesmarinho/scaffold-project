@@ -1,5 +1,5 @@
 <!-- Criado em: 07/03/2026 18:31 -->
-<!-- Modificado em: 26/11/2026 13:24 -->
+<!-- Modificado em: 15/12/2026 12:02 -->
 
 # Profile Descriptor Schema — Contrato Formal de Perfis
 
@@ -30,7 +30,7 @@ Um **Profile Descriptor** é um arquivo YAML que descreve de forma declarativa t
 
 ```yaml
 # ============================================================
-# Profile Descriptor — Enterprise Scaffold Project Template
+# Profile Descriptor — Scaffold Project Template
 # Schema versão 1.0.0
 # ============================================================
 
