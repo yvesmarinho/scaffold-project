@@ -67,12 +67,10 @@ LANGUAGE_EXTENSIONS: dict[str, list[str]] = {
         "ms-python.python",
         "ms-python.pylance",
         "astral-sh.uv",
-        "ms-python.black-formatter",
-        "ms-python.flake8",
+        "charliermarsh.ruff",
         "ms-python.mypy-type-checker",
         "ms-python.debugpy",
         "njpwerner.autodocstring",
-        "ms-python.isort",
         "KevinRose.vsc-python-indent",
     ],
     "typescript": [
@@ -133,16 +131,20 @@ _SETTINGS_BY_LANGUAGE: dict[str, dict] = {
                 "packageManager": "astral-sh.uv:uv",
             }
         ],
-        "flake8.path": ["${workspaceFolder}/.venv/bin/flake8"],
-        "flake8.args": [],
-        "editor.defaultFormatter": "ms-python.black-formatter",
+        # ruff: formatador, linter e ordenação de imports (substitui black,
+        # flake8 e isort; decisão de 15/12/2026). O formatter fica no bloco
+        # [python] porque o ruff só formata Python.
+        "[python]": {
+            "editor.defaultFormatter": "charliermarsh.ruff",
+            "editor.codeActionsOnSave": {
+                "source.fixAll.ruff": "explicit",
+                "source.organizeImports.ruff": "explicit",
+            },
+        },
         "editor.formatOnSave": True,
-        "python.linting.enabled": True,
-        "python.linting.flake8Enabled": True,
-        "python.linting.mypyEnabled": True,
+        "mypy-type-checker.importStrategy": "fromEnvironment",
         "python.analysis.typeCheckingMode": "basic",
         "editor.rulers": [88],
-        "isort.args": ["--profile", "black"],
     },
     "typescript": {
         "editor.defaultFormatter": "esbenp.prettier-vscode",
