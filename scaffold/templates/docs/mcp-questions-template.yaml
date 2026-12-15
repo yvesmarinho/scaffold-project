@@ -78,8 +78,6 @@ dependencies:
       spec: ">=0.21.0"
     - name: "httpx"
       spec: ">=0.25.0"
-    - name: "black"
-      spec: ">=23.0.0"
     - name: "ruff"
       spec: ">=0.1.0"
     - name: "mypy"
@@ -298,7 +296,7 @@ quality:
     linters:
       - "ruff"
     formatters:
-      - "black"
+      - "ruff"
     typing:
       - "mypy"
 

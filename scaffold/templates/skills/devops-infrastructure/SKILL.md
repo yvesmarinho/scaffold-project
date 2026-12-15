@@ -181,7 +181,7 @@ Para qualquer recurso em staging ou prod:
 Modo: INFRASTRUCTURE (primário).
 Contexto secundário: o módulo Terraform usa um Lambda escrito em Python.
 Para o código do Lambda, aplicar regras do modo PROGRAMMING:
-- testes unitários, type hints, black formatter.
+- testes unitários, type hints, ruff format.
 - O Dockerfile deve passar no hadolint.
 ```
 

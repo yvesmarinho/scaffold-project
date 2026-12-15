@@ -251,7 +251,7 @@ BREAKING CHANGE: campo 'user_id' renomeado para 'userId'
 ### Code Style
 
 - Seguir linter configurado (ESLint, Pylint, etc.)
-- Formatação automática (Prettier, Black, etc.)
+- Formatação automática (Prettier, Ruff, etc.)
 - Tipos estáticos quando aplicável
 - Testes para novas features
 - Documentação inline quando necessário

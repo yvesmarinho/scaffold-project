@@ -26,7 +26,7 @@ _DOMAIN_P0_RULES: dict[str, str] = {
     "programming": """\
 - **P0**: Todo código novo deve ter testes unitários correspondentes em `tests/`
 - **P0**: Sem valores hardcoded — configurações via variáveis de ambiente ou `config/`
-- **P0**: Imports organizados: stdlib → third-party → interno (isort/ruff)
+- **P0**: Imports organizados: stdlib → third-party → interno (`ruff check`, regra I)
 - **P1**: Docstrings obrigatórias em funções públicas e classes
 - **P1**: Nenhum `TODO` ou `FIXME` deve ir para `main`/`master` sem issue registrada""",
     "infrastructure": """\
@@ -51,11 +51,11 @@ _LANGUAGE_CONVENTIONS: dict[str, str] = {
     "python": """\
 | Aspecto | Convenção |
 |---------|-----------|
-| Estilo | PEP 8 — formatado com `ruff format` ou `black` |
+| Estilo | PEP 8 — formatado com `ruff format` |
 | Nomenclatura | `snake_case` para funções/variáveis, `PascalCase` para classes |
 | Type hints | Obrigatório em funções públicas (`from __future__ import annotations`) |
-| Imports | `isort` ou `ruff --select I` — agrupamento stdlib/third-party/interno |
-| Linter | `ruff check` ou `flake8` |
+| Imports | `ruff check` (regra I) — agrupamento stdlib/third-party/interno |
+| Linter | `ruff check` |
 | Testes | `pytest` — cobertura mínima 80% — rodar com `uv run pytest` |
 | Gerenciador | **`uv`** (➕ preferêncial) — `uv venv`, `uv add`, `uv run`, `uv sync` |
 | Virtual env | `.venv/` na raiz (gitignored) — criado com `uv venv` |

@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 15/12/2026 12:02 — projeto renomeado para "Scaffold Project Template" (achado 6 do /code-review)
+**Last Updated**: 15/12/2026 12:11 — projetos gerados passam a usar ruff (format, lint e imports)
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -26,7 +26,8 @@
 - [x] ~~**`.vscode/extensions.json:20` — recomendações redundantes (nit)**: ruff recomendado junto com `ms-python.black-formatter` e `ms-python.isort`. Alinhar às ferramentas escolhidas no primeiro item~~: ✅ 15/12/2026 — `ms-python.black-formatter` e `ms-python.isort` fora das recomendações (`.vscode` e workspace)
 - [x] ~~**`.vscode/settings.json:1` e `.vscode/extensions.json` — sem `_meta` (nit)**: regra global de cabeçalho em `.json` (`"_meta": {"criado_em", "modificado_em"}`) não cumprida. Adicionar com data do sistema (America/Sao_Paulo) **ou** registrar exceção explícita para configs do VS Code~~: ✅ 15/12/2026 — decisão do usuário: **exceção** para arquivos de configuração do VS Code (schema próprio), registrada no `~/.claude/CLAUDE.md` global
 - [x] ~~**`scaffold-project.code-workspace:4` — nome divergente (nit)**: workspace renomeado para "Scaffold Project Template", mas README, QUICKSTART, Makefile (incl. `description` do `package.json` gerado, `Makefile:501`), CHANGELOG, `.github/copilot-instructions.md` e `scaffold/profiles/README.md` seguem com "Enterprise Scaffold Project Template". Reverter o rename **ou** atualizar o nome em todos~~: ✅ 15/12/2026 — decisão do usuário: **renomear em tudo** (código, templates, perfis, guias, referência, Makefile, testes); registros históricos (`docs/debates/`, `docs/planning/`) mantidos
-- [ ] **Geradores ainda configuram black nos projetos gerados**: `scripts/lib/vscode.py` (`ms-python.black-formatter` como `defaultFormatter`, `isort.args --profile black`) e `scripts/lib/pyproject_merge.py` (`[tool.black]`) — decidir se os projetos gerados também passam para `ruff format` (fora do escopo da correção de 15/12, que tratou só este repositório)
+- [x] ~~**Geradores ainda configuram black nos projetos gerados**: `scripts/lib/vscode.py` (`ms-python.black-formatter` como `defaultFormatter`, `isort.args --profile black`) e `scripts/lib/pyproject_merge.py` (`[tool.black]`) — decidir se os projetos gerados também passam para `ruff format` (fora do escopo da correção de 15/12, que tratou só este repositório)~~: ✅ 15/12/2026 — decisão do usuário: **ruff também nos projetos gerados** (`vscode.py`, `templates.py`, dependabot, mcp-questions, skills, CONTRIBUTING, objetivo-init); `pyproject_merge.py` só trata `[tool.black]` que o usuário já tenha (não configura black)
+- [ ] `--upgrade` de projetos antigos: o merge aditivo do `.vscode/settings.json` acrescenta o bloco `[python]` com ruff (que prevalece para Python), mas mantém `editor.defaultFormatter` black, `isort.args`, `flake8.*` e `python.linting.*` do projeto, e as extensões black/flake8/isort seguem recomendadas — decidir se uma migração legada (`legacy_migrations`) remove essas chaves
 - [ ] `scaffold-project.code-workspace`: `python.testing.pytestArgs` aponta para `test/` (a pasta é `tests/`) — pré-existente
 - [ ] `pyproject.toml`: ruff avisa que `select`/`ignore`/`per-file-ignores` no nível de `[tool.ruff]` estão obsoletos — mover para `[tool.ruff.lint]`
 

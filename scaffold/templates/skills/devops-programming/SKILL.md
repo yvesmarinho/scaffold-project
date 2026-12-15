@@ -32,7 +32,7 @@ Antes de começar qualquer tarefa, colete (via `speckit.clarify` ou declaração
 | **Linter / formatter** | ruff (lint + format), prettier + eslint, gofmt | ✅ |
 | **Onde está o código** | `src/`, `app/`, monorepo? | ✅ |
 | **Type checking** | mypy, tsc strict, staticcheck | Recomendado |
-| **Convenções de import** | absolute, relative, isort profile | Recomendado |
+| **Convenções de import** | absolute, relative, regras de import do ruff | Recomendado |
 | **Cobertura mínima** | 80%, 90%, sem mínimo | Opcional |
 | **Branch de trabalho** | `feat/NNN-nome`, `fix/descricao` | Recomendado |
 
@@ -101,8 +101,8 @@ uv run ruff check src/                               # lint + imports (substitui
 uv run mypy src/                                     # type check
 
 # Convenções
-# - Máximo 88 chars por linha (black default)
-# - isort profile: black
+# - Máximo 88 chars por linha (padrão do ruff format)
+# - Imports ordenados pelo ruff (regra I)
 # - Docstrings: Google Style
 # - Dataclasses para DTOs/configs
 # - Exceptions customizadas com contexto

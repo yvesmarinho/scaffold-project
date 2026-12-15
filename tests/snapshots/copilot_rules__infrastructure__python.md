@@ -83,11 +83,11 @@ test-project/
 
 | Aspecto | Convenção |
 |---------|-----------|
-| Estilo | PEP 8 — formatado com `ruff format` ou `black` |
+| Estilo | PEP 8 — formatado com `ruff format` |
 | Nomenclatura | `snake_case` para funções/variáveis, `PascalCase` para classes |
 | Type hints | Obrigatório em funções públicas (`from __future__ import annotations`) |
-| Imports | `isort` ou `ruff --select I` — agrupamento stdlib/third-party/interno |
-| Linter | `ruff check` ou `flake8` |
+| Imports | `ruff check` (regra I) — agrupamento stdlib/third-party/interno |
+| Linter | `ruff check` |
 | Testes | `pytest` — cobertura mínima 80% — rodar com `uv run pytest` |
 | Gerenciador | **`uv`** (➕ preferêncial) — `uv venv`, `uv add`, `uv run`, `uv sync` |
 | Virtual env | `.venv/` na raiz (gitignored) — criado com `uv venv` |

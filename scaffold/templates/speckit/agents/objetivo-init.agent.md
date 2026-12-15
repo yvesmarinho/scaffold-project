@@ -87,7 +87,7 @@ Exemplos de normalização:
 - "Use Python 3.10+" → "Use a linguagem principal escolhida para o projeto"
 - "`uv`" → "gerenciador de dependências/ambiente do ecossistema"
 - "`pytest`" → "runner de testes da stack"
-- "`ruff`/`mypy`/`black`" → "linter, type-checker e formatador equivalentes"
+- "`ruff`/`mypy`" → "linter/formatador e type-checker equivalentes"
 - "`requests`" → "cliente HTTP nativo ou padrão da stack"
 
 ### 5. Não fixe tecnologia cedo demais
