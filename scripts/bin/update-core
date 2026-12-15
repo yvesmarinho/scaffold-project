@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Criado em: 15/12/2026 11:15
+# Modificado em: 15/12/2026 11:15
+#
+# update-core — instala/atualiza o core global da sessão (ocs, skills, hooks,
+# timer) na versão fixada em scaffold/core-version (issue #98, ADR-009).
+#
+# Uso:
+#   update-core              # instala/atualiza
+#   update-core --dry-run    # compara a versão instalada com a fixada
+#   update-core --help
+#
+# Instalação: cp scripts/bin/update-core ~/.local/bin/ && chmod +x ~/.local/bin/update-core
+# Nunca muda de diretório: o gatilho do incidente de 08–09/12/2026 foi uma
+# troca de diretório que falhou.
+
+set -euo pipefail
+
+# Raiz do scaffold: a deste checkout ou, instalado fora dele, o caminho padrão.
+# SCAFFOLD_DIR sobrescreve os dois.
+ESTE_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+if [[ -n "${SCAFFOLD_DIR:-}" ]]; then
+    TEMPLATE_DIR="${SCAFFOLD_DIR}"
+elif [[ -f "${ESTE_DIR}/../update_core.py" ]]; then
+    TEMPLATE_DIR="$(dirname "$(dirname "${ESTE_DIR}")")"
+else
+    TEMPLATE_DIR="${HOME}/Documentos/DevOps/Projetos/scaffold-project"
+fi
+SCRIPT="${TEMPLATE_DIR}/scripts/update_core.py"
+
+if [[ ! -f "${SCRIPT}" ]]; then
+    echo "❌ update-core: scaffold não encontrado em ${TEMPLATE_DIR}" >&2
+    echo "💡 Defina SCAFFOLD_DIR com a raiz do scaffold-project" >&2
+    exit 1
+fi
+
+if command -v python3 &> /dev/null; then
+    PYTHON_CMD="python3"
+else
+    echo "❌ update-core: python3 não encontrado" >&2
+    exit 1
+fi
+
+exec "${PYTHON_CMD}" "${SCRIPT}" "$@"

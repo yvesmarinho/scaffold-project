@@ -1,5 +1,5 @@
 <!-- Criado em: 27/01/2026 15:13 -->
-<!-- Modificado em: 26/11/2026 13:24 -->
+<!-- Modificado em: 15/12/2026 11:15 -->
 
 # 🚀 Enterprise Scaffold Project Template
 
@@ -1050,3 +1050,17 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 **Made with ❤️ by the Yves Marinho & Team**
+
+---
+
+## 🧩 Core global da sessão — `update-core` (15/12/2026)
+
+O core da sessão (`ocs`, skills `ocs-*`, hooks e timer) é mantido no
+obsidian-claude-system; este repositório só fixa a tag em `scaffold/core-version`
+e chama o instalador de lá, a partir de um clone dedicado
+(`~/.local/share/obsidian-claude-system/src`), nunca do checkout de desenvolvimento.
+
+- Instalar/atualizar: `make update-core` (ou `scripts/bin/update-core`).
+- Comparar sem instalar: `make update-core ARGS=--dry-run`.
+- Passo a passo para máquina nova: [QUICKSTART.md](QUICKSTART.md#-core-global-da-sessão-update-core).
+- Decisão: [ADR-009](docs/adr/ADR-009-core-global-distribuido-por-versao-fixada.md) (issue #98).

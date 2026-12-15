@@ -60,6 +60,25 @@ new-project my-frontend --compose typescript-next
 
 ## Scripts Futuros
 
+## 🧩 update-core
+
+Instala ou atualiza o core global da sessão (`ocs`, skills, hooks, timer) na versão
+fixada em `scaffold/core-version` (issue #98, ADR-009).
+
+```bash
+cp scripts/bin/update-core ~/.local/bin/update-core
+chmod +x ~/.local/bin/update-core
+
+update-core --dry-run   # compara a versão instalada com a fixada
+update-core             # instala/atualiza
+```
+
+Fora do checkout, o wrapper procura o scaffold em
+`~/Documentos/DevOps/Projetos/scaffold-project`; defina `SCAFFOLD_DIR` se estiver
+em outro lugar. Passo a passo completo no [QUICKSTART](../../QUICKSTART.md).
+
+---
+
 Outros scripts globais úteis podem ser adicionados aqui no futuro:
 - `project-validate` — validar estrutura de projeto existente
 - `project-upgrade` — atualizar projeto para nova versão do template

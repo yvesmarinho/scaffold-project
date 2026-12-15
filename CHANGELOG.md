@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **update-core (issue #98, ADR-009):** `make update-core` / `scripts/bin/update-core` instalam ou atualizam o core global da sessão (obsidian-claude-system) na tag fixada em `scaffold/core-version` (`v0.4.0`), a partir de um clone dedicado em `~/.local/share/obsidian-claude-system/src` (só `git -C`, `checkout --detach`), chamando `uv run --frozen ocs-instalar --tudo` e repassando a saída (0/1/2). Para sem instalar quando falta `<clone>/.secrets/obsidian.json`. `--dry-run` compara o commit instalado com o da tag (em dia, atrasada, à frente, divergente). Código em `scripts/lib/core_update/` (só biblioteca padrão).
+
 ### Changed
 
 - **Dependabot:** o `npm` do template typescript-next ignora o `eslint` 10 ou mais novo, porque os plugins do Next (`eslint-plugin-import`, `-react` e `-jsx-a11y`) só suportam até o ESLint 9 (ver o PR #87, fechado).
