@@ -34,14 +34,15 @@ repos:
         name: Fix End of Files
         exclude: ^(docs/SESSIONS/|scaffold/templates/base/)
 
-  # black, ruff e bandit: hooks locais via `uv run` — a versão vem do uv.lock
-  # (a mesma do CI) e o Dependabot atualiza um lugar só. Formato verificado por
-  # tests/test_precommit_versoes_alinhadas.py.
+  # ruff (format e lint) e bandit: hooks locais via `uv run` — a versão vem do
+  # uv.lock (a mesma do CI) e o Dependabot atualiza um lugar só. Formato
+  # verificado por tests/test_precommit_versoes_alinhadas.py. O black saiu em
+  # 15/12/2026: o formatador único é o `ruff format` (editor, hook, CI, make).
   - repo: local
     hooks:
-      - id: black
-        name: Black Python Formatter
-        entry: uv run black
+      - id: ruff-format
+        name: Ruff Formatter
+        entry: uv run ruff format
         language: system
         types: [python]
         require_serial: true
