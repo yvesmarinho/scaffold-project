@@ -20,6 +20,7 @@ from typing import Any
 
 import yaml
 
+from .backup import caminho_backup
 from .config import CreatedItem
 
 log = logging.getLogger(__name__)
@@ -168,7 +169,7 @@ class CopilotAgentMerger:
             merged_content = self._reconstruct_agent_file(merged_fm, merged_md)
 
             # 7. Backup e save
-            backup_path = existing_path.with_suffix(".md.backup")
+            backup_path = caminho_backup(existing_path)
             backup_path.write_text(existing_content, encoding="utf-8")
             existing_path.write_text(merged_content, encoding="utf-8")
 

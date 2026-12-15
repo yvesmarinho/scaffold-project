@@ -160,8 +160,9 @@ class TestWorkspaceMerger:
         # Executar merge
         result = merger.merge(existing_file, template_content, interactive=False)
 
-        # Verificar resultado
-        assert result.status == "created"
+        # O existente já contém o template: nada a gravar, sem backup
+        # (docs/bugs/BUG-upgrade-backup-sobrescrito.md)
+        assert result.status == "skipped"
 
         merged_data = json.loads(existing_file.read_text())
 

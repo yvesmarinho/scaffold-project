@@ -561,18 +561,26 @@ def validate_bug16_merge_strategy(
     """Validar correção do BUG-16: merge strategy para JSON/workspace."""
     suite = ValidationSuite("BUG-16: JSON/Workspace Merge Strategy")
 
-    # Check 1: Backups criados
+    # Check 1: Backups íntegros. Merge sem mudança não cria backup (15/12/2026,
+    # docs/bugs/BUG-upgrade-backup-sobrescrito.md); os que existirem precisam
+    # ser JSON válido.
     vscode_dir = workspace / ".vscode"
     backups = list(vscode_dir.glob("*.backup")) if vscode_dir.exists() else []
+    invalidos = []
+    for backup in backups:
+        try:
+            json.loads(backup.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            invalidos.append(backup.name)
 
     suite.add(
         ValidationResult(
-            "backups created",
-            len(backups) > 0,
+            "backups valid",
+            not invalidos,
             (
-                f"{len(backups)} arquivo(s) backup"
-                if backups
-                else "Nenhum backup (OK se upgrade não sobrescreveu)"
+                f"backup(s) inválido(s): {', '.join(invalidos)}"
+                if invalidos
+                else f"{len(backups)} backup(s) íntegro(s) (0 = upgrade sem mudança)"
             ),
         )
     )

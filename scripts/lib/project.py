@@ -6,6 +6,9 @@ Parte do scripts/scaffold.py — Scaffold Project Template.
 
 from __future__ import annotations
 
+import functools
+import hashlib
+import json
 import logging
 import os
 import shutil
@@ -14,6 +17,7 @@ from datetime import UTC
 from pathlib import Path
 
 from . import file_merge, vscode
+from .backup import caminho_backup
 from .base_templates import load_base_template, render
 from .config import (
     DOMAIN_DEFAULT_PROFILES,
@@ -757,7 +761,7 @@ def _patch_objetivo_yaml(dst_objetivo: Path, src_template: Path) -> CreatedItem:
         patched_content = "\n".join(lines)
 
         # Criar backup antes de modificar
-        backup_path = dst_objetivo.with_suffix(".yaml.backup")
+        backup_path = caminho_backup(dst_objetivo)
         dst_objetivo.rename(backup_path)
 
         # Escrever conteúdo modificado
@@ -1287,6 +1291,55 @@ def _copy_domain_profile(
     return result
 
 
+_VERSOES_CONHECIDAS_JSON = (
+    _TEMPLATE_ROOT / "scaffold" / "templates" / "runtime" / "versoes-conhecidas.json"
+)
+
+
+@functools.cache
+def _carregar_versoes_conhecidas() -> dict[str, frozenset[str]]:
+    """
+    Lê o manifesto de versões publicadas dos arquivos de runtime.
+
+    Manifesto ausente ou ilegível → ``{}`` (todo arquivo diferente vira drift,
+    o comportamento seguro de antes).
+
+    :return: ``{caminho relativo: {sha256, ...}}``.
+    :rtype: dict[str, frozenset[str]]
+    """
+    try:
+        dados = json.loads(_VERSOES_CONHECIDAS_JSON.read_text(encoding="utf-8"))
+        return {rel: frozenset(hashes) for rel, hashes in dados["arquivos"].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        log.warning("⚠️  manifesto de versões do runtime ilegível: %s", exc)
+        return {}
+
+
+def _versoes_conhecidas() -> dict[str, frozenset[str]]:
+    """Ponto de troca nos testes; delega ao manifesto em cache."""
+    return _carregar_versoes_conhecidas()
+
+
+def _e_versao_anterior(src: Path, conteudo_local: bytes) -> bool:
+    """
+    Diz se o arquivo local é uma versão já publicada do arquivo de runtime.
+
+    Só vale para arquivos sob ``RUNTIME_SCRIPTS_DIR``; outros → ``False``.
+
+    :param src: Arquivo upstream.
+    :type src: Path
+    :param conteudo_local: Bytes do arquivo no projeto.
+    :type conteudo_local: bytes
+    :rtype: bool
+    """
+    try:
+        rel = src.resolve().relative_to(RUNTIME_SCRIPTS_DIR.resolve()).as_posix()
+    except ValueError:
+        return False
+    local = hashlib.sha256(conteudo_local).hexdigest()
+    return local in _versoes_conhecidas().get(rel, frozenset())
+
+
 def _copy_file(src: Path, dst: Path, force: bool = False) -> CreatedItem:
     """Copia src → dst com logging. Detecta drift e permite force com backup.
 
@@ -1349,14 +1402,39 @@ def _copy_file(src: Path, dst: Path, force: bool = False) -> CreatedItem:
             )
             return merge_result
 
-        # Se chegou aqui, não há merger disponível ou merge foi skipped
+        # Um merger existe e decidiu (sem mudança ou erro): é a palavra final.
+        # Seguir para o drift faria o --force sobrescrever o arquivo inteiro.
+        if file_merge.tem_merger(dst):
+            return merge_result
+
+        # Se chegou aqui, não há merger disponível
         # Continuar com lógica antiga de drift detection
 
         # Calcular hash do arquivo local
-        dst_hash = hashlib.sha256(dst.read_bytes()).hexdigest()[:8]
+        dst_bytes = dst.read_bytes()
+        dst_hash = hashlib.sha256(dst_bytes).hexdigest()[:8]
 
         # Detectar drift (Opção 3)
         if src_hash != dst_hash:
+            if not force and _e_versao_anterior(src, dst_bytes):
+                # Versão publicada antes pelo scaffold, sem edição do usuário:
+                # atualizar (com backup) leva correções, inclusive de segurança.
+                try:
+                    backup_path = caminho_backup(dst)
+                    shutil.copy2(dst, backup_path)
+                    dst.write_text(template_content, encoding="utf-8")
+                except OSError as exc:
+                    log.warning("⚠️  erro ao atualizar %s: %s", dst, exc)
+                    return CreatedItem(
+                        path=dst, kind="file", status="error", message=str(exc)
+                    )
+                log.info("🔄 versão anterior do scaffold atualizada: %s", dst)
+                return CreatedItem(
+                    path=dst,
+                    kind="file",
+                    status="created",
+                    message=f"versão anterior do scaffold atualizada (backup: {backup_path.name})",
+                )
             if not force:
                 log.warning(
                     "📊 drift detectado: %s (upstream: %s, local: %s)",
@@ -1372,7 +1450,7 @@ def _copy_file(src: Path, dst: Path, force: bool = False) -> CreatedItem:
                 )
             else:
                 # Opção 1: backup antes de sobrescrever
-                backup_path = dst.with_suffix(dst.suffix + ".backup")
+                backup_path = caminho_backup(dst)
                 shutil.copy2(dst, backup_path)
                 log.info("📦 backup: %s → %s", dst.name, backup_path.name)
         else:
@@ -1921,7 +1999,7 @@ def _write_managed_file(path: Path, content: str, force: bool = False) -> Create
                 message=f"Arquivo difere do upstream (upstream: {content_hash}, local: {current_hash})",
             )
 
-        backup_path = path.with_suffix(path.suffix + ".backup")
+        backup_path = caminho_backup(path)
         try:
             shutil.copy2(path, backup_path)
             log.info("📦 backup: %s → %s", path.name, backup_path.name)

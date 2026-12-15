@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 15/12/2026 12:31 — --upgrade limpa black/flake8/isort da config do VS Code de projetos antigos
+**Last Updated**: 15/12/2026 16:50 — validação do --upgrade em projetos antigos: sanitize, READMEs e backups corrigidos
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -30,6 +30,20 @@
 - [x] ~~`--upgrade` de projetos antigos: o merge aditivo do `.vscode/settings.json` acrescenta o bloco `[python]` com ruff (que prevalece para Python), mas mantém `editor.defaultFormatter` black, `isort.args`, `flake8.*` e `python.linting.*` do projeto, e as extensões black/flake8/isort seguem recomendadas — decidir se uma migração legada (`legacy_migrations`) remove essas chaves~~: ✅ 15/12/2026 — `legacy_migrations.migrate_formatter_to_ruff`, chamada pelo `--upgrade` depois do merge (settings, extensions e `.code-workspace`)
 - [ ] `scaffold-project.code-workspace`: `python.testing.pytestArgs` aponta para `test/` (a pasta é `tests/`) — pré-existente
 - [ ] `pyproject.toml`: ruff avisa que `select`/`ignore`/`per-file-ignores` no nível de `[tool.ruff]` estão obsoletos — mover para `[tool.ruff.lint]`
+
+### Validação do `--upgrade` em projetos de versões antigas (15/12/2026) — [relatório](bugs/VALIDACAO-upgrade-projetos-antigos-2026-12-15.md)
+
+- [x] ~~**Segurança** — `sanitize.py` com vazamento de secrets no log não era atualizado sem `--force` (3 de 4 projetos reais)~~: ✅ 15/12/2026 — manifesto `scaffold/templates/runtime/versoes-conhecidas.json`; versão antiga intacta é atualizada com backup ([BUG](bugs/BUG-upgrade-nao-propaga-fix-sanitize.md))
+- [x] ~~**Alta** — bloco vazio "Auto-Added" em todo README, acumulando a cada upgrade~~: ✅ 15/12/2026 — `ReadmeMerger` não escreve sem seção a acrescentar; `remove_empty_readme_blocks` limpa os antigos ([BUG](bugs/BUG-upgrade-readme-bloco-vazio.md))
+- [x] ~~**Alta** — `*.backup` sobrescrito a cada upgrade (o original do usuário se perdia)~~: ✅ 15/12/2026 — `scripts/lib/backup.py` (backup com carimbo quando já existe um diferente); merge JSON sem mudança não faz backup ([BUG](bugs/BUG-upgrade-backup-sobrescrito.md))
+- [ ] **Média** — SpecKit Copilot em modo legado (agentes/prompts `speckit.*`) nos projetos da época da `v1.7.1`; cada upgrade recria `.github/prompts/` e cria mais um `prompts.bak-*`. Caminho testado: `--integration-options="--skills"` + remover os prompts e agentes legados
+- [ ] **Baixa** — `.copilot-rules` reconsolidado a cada upgrade; o comentário "Consolidado de 2 arquivos" acumula e gera backup novo em `.backups/copilot-rules/`
+- [ ] **Baixa** — no `--json`, o aviso "DIVERGÊNCIA DE PATHS DETECTADA" sai no stdout antes do JSON (projeto que mudou de pasta)
+- [ ] **Baixa** — `validate_workspace_upgrade.py`: "settings.json content" exige chave `python.*` (reprova TypeScript) e "copilot-rules consolidated" reprova projeto novo (2 arquivos)
+- [x] ~~`scaffold/templates/base/gitignore.tmpl` não ignora `*.backup`: os backups do upgrade aparecem no `git status` dos projetos gerados~~: ✅ 15/12/2026 16:50 — `*.backup` no template e acrescentado pelo `GitignoreMerger` no fim do `.gitignore` dos projetos existentes
+- [ ] Backups do upgrade fora do padrão `*.backup` seguem no `git status` dos projetos: `.backups/copilot-rules/` e `.github/prompts.bak-*` (decidir se entram no `.gitignore` gerado)
+- [ ] `personal-finance`: `sanitize.py` e mais 5 arquivos de runtime editados no próprio repositório (commit `43a060f`) — aplicar a correção do `get_security_report` à mão antes/depois do upgrade
+- [ ] `scaffold_version` fica sempre `1.0.0` no `.scaffold-state.yaml`
 
 ---
 

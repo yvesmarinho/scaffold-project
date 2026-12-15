@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .backup import caminho_backup
 from .config import CreatedItem
 
 log = logging.getLogger(__name__)
@@ -153,7 +154,7 @@ class CopilotRulesMerger:
             merged_content = self._reconstruct_rules_file(merged_rules)
 
             # 6. Backup e save
-            backup_path = existing_path.with_suffix(".md.backup")
+            backup_path = caminho_backup(existing_path)
             backup_path.write_text(existing_content, encoding="utf-8")
             existing_path.write_text(merged_content, encoding="utf-8")
 

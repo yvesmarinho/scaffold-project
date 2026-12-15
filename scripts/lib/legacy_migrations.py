@@ -3,8 +3,8 @@
 NOME: legacy_migrations.py
 TITULO: Migrações de projetos gerados por versões antigas do scaffold
 DATA: 26/11/2026 13:55
-MODIFICADO: 15/12/2026 12:28
-VERSÃO: 1.2.0
+MODIFICADO: 15/12/2026 15:08
+VERSÃO: 1.3.0
 DEPEND: (stdlib)
 STATUS: DEV
 
@@ -27,12 +27,14 @@ Histórico:
     1.0.0 (26/11/2026): archive_legacy_prompts.
     1.1.0 (08/12/2026): remove_legacy_session_files (ADR-007).
     1.2.0 (15/12/2026): migrate_formatter_to_ruff (black/flake8/isort → ruff).
+    1.3.0 (15/12/2026): remove_empty_readme_blocks (blocos vazios Auto-Added).
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -404,6 +406,76 @@ def migrate_formatter_to_ruff(config: ProjectConfig) -> list[CreatedItem]:
                 kind="file",
                 status="updated",
                 message=f"{rel}: black/flake8/isort → ruff ({', '.join(mudancas)})",
+            )
+        )
+    return itens
+
+
+# Bloco que o ReadmeMerger gravava sem nenhuma seção dentro (corrigido em
+# 15/12/2026); aceita o nome antigo (Enterprise) e o novo (Scaffold).
+_BLOCO_README_VAZIO = re.compile(
+    r"---\n\n<!-- (?:Enterprise|Scaffold) Template Sections \(Auto-Added\) -->\n"
+    r"\s*---\n\n<!-- Original Sections Below -->\n*"
+)
+_PASTAS_IGNORADAS = frozenset({".git", "node_modules", ".venv"})
+
+
+def remove_empty_readme_blocks(config: ProjectConfig) -> list[CreatedItem]:
+    """
+    Remove os blocos vazios ``Template Sections (Auto-Added)`` dos README.
+
+    O ``ReadmeMerger`` antigo gravava o bloco em todo ``README.md`` do projeto
+    mesmo sem nada a acrescentar, e mais um a cada ``--upgrade``. Só blocos
+    vazios saem; um bloco com seções dentro é preservado. ``.git``,
+    ``node_modules`` e ``.venv`` são ignorados. Idempotente. Falha de leitura
+    ou escrita vira ``error`` e o lote continua.
+
+    :param config: Configuração do projeto (usa ``project_path``).
+    :type config: ProjectConfig
+    :return: Um item por README alterado ou com erro; lista vazia se não havia
+        bloco vazio.
+    :rtype: list[CreatedItem]
+
+    :Example:
+
+    >>> bloco = (
+    ...     "---\\n\\n<!-- Enterprise Template Sections (Auto-Added) -->\\n\\n\\n\\n"
+    ...     "---\\n\\n<!-- Original Sections Below -->\\n\\n"
+    ... )
+    >>> _BLOCO_README_VAZIO.sub("", "# P\\n\\n" + bloco + "## A\\n")
+    '# P\\n\\n## A\\n'
+    """
+    raiz = config.project_path
+    itens: list[CreatedItem] = []
+    for readme in sorted(raiz.rglob("README.md")):
+        rel_partes = readme.relative_to(raiz).parts
+        if _PASTAS_IGNORADAS.intersection(rel_partes) or not readme.is_file():
+            continue
+        rel = Path(*rel_partes).as_posix()
+        try:
+            texto = readme.read_text(encoding="utf-8")
+            limpo, n = _BLOCO_README_VAZIO.subn("", texto)
+            if not n:
+                continue
+            readme.write_text(limpo.rstrip("\n") + "\n", encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as erro:
+            log.error("Falha ao limpar %s: %s", rel, erro)
+            itens.append(
+                CreatedItem(
+                    path=readme,
+                    kind="file",
+                    status="error",
+                    message=f"não foi possível limpar {rel}: {type(erro).__name__}",
+                )
+            )
+            continue
+        log.info("README sem bloco vazio: %s (%d bloco(s))", rel, n)
+        itens.append(
+            CreatedItem(
+                path=readme,
+                kind="file",
+                status="updated",
+                message=f"{rel}: {n} bloco(s) vazio(s) 'Auto-Added' removido(s)",
             )
         )
     return itens

@@ -97,6 +97,9 @@ def test_gitignore_merge_skips_if_all_patterns_present(temp_dir):
 
 # Python
 __pycache__/
+
+# Backups do --upgrade (docs/bugs/BUG-upgrade-backup-sobrescrito.md)
+*.backup
 """
     gitignore.write_text(complete_content)
 

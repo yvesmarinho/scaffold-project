@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "criado_em": "15/12/2026 15:11",
+    "modificado_em": "15/12/2026 15:11"
+  },
+  "schema_version": 1,
+  "descricao": "sha256 de todas as versões publicadas de cada arquivo de runtime. Gerado por scripts/gerar_versoes_runtime.py; não editar à mão.",
+  "arquivos": {
+    "lib/__init__.py": [
+      "864b136bbff9dc7ab02d7e76aea2c7e945a696326d71cc9dd477a69c3b4d2ab0"
+    ],
+    "lib/memory.py": [
+      "0662c2b5b18b1d637d989c9cede49b69b67ec21e02cf35ce3a21dc3b9647cbcb",
+      "245df09c9554a8109076fb3f9dfda2361bc2ddaf3e51bef3024771441ffb6b38",
+      "7ced65bc1ce53e60d5f5fd1bb30169f523913708a306511b1b1c83c4eecdb4fa",
+      "7e03a7c37a48fb95afbcd72ace41c837236f8cdd4d6edc255b75ff7abce96698",
+      "e14afb0b865a2b053a559fbde1d1a305203f1bd883f9c019cf783451127a6ade"
+    ],
+    "lib/git_validators.py": [
+      "69c62e9d516f149d414a53477339615619492f122524689722d48d05b830d16d",
+      "864036810fda819c9796e4abfa7394b02cab8e4caced45352a348473eb33994f",
+      "b180f65a0f5da780d487fedfed1705320d4cee4cda561f3c9d04b7d94ef10544"
+    ],
+    "lib/sanitize.py": [
+      "1a16b57bfa59d21f86a05c88829b06b79695f02eca3b5ce52c79f1b979bf48b4",
+      "447124f65e27427921af405e7dd9d04441504911d6438a302cf002dd131bfd6d",
+      "8b18f05b16d8fd0851af0800962942b7815a3c762d81c2fc03a829f20240a1e7",
+      "965e51d8d735f94dadfaacc51a945765d5aa36aa8fa9d4855288dbca987b489b"
+    ],
+    "create_memory_structure.py": [
+      "746686deecdae79377f56cfe79c8d376dded3a5d9d9ba3f811aaa388f66f517e",
+      "f09a166a31910e28e053819b22eef042a07839f2efb67b79e389a0d448151ad6"
+    ],
+    "mem_context.py": [
+      "3d6a079fdc0a444f326eeb3329f8e8d02b2cf3bd83de5746951570470502e654",
+      "7caa102899a2d931613e71cc152e18d168e29870e0dc89649a31bc79411a5902",
+      "eb7587690871be7759f94b41cdae73092754a1a49d0f15613155f10e650b0ed3"
+    ],
+    "mem_search.py": [
+      "1e91d61ae36cd226a1ee59679a815d627e60f35dd9a0f1ab6feef3b4c3d16ec5",
+      "700f6681c575ec4e6fa5d7d587cd96c1d6069c7dbb41fa13fb6e8ec80fcc2d2a"
+    ],
+    "mem_save.py": [
+      "49f02be2296e364345c4762114ebc09b8a63125c8597c1c34d9179c76bc3e971",
+      "6edbde3172da110ec80dc08745af1df80a966c0c25fb412d420a7414ad2380b2",
+      "b867b101310cf437fb51a2e15a74d752c41d841e4aa44b673716454a762b959f"
+    ],
+    "test_memory_smoke.py": [
+      "c0ca02c701b53a32168868a690e093bdac4f533fbac260ee909e38731023b7f2",
+      "e223fc64b41dcaae46f5f4654455cf1abc96c98838ea5703dbfa5816a0d19a33"
+    ],
+    "activate-mcp.sh": [
+      "c69dd7ff0024a1c02950e2d80afdb350538d79d7cd0c37d9a75c75b3c1071cf6"
+    ],
+    "git-commit-with-file.sh": [
+      "4fe9455141d276077a97c6e5583eded5f1149adeb71ab70ad6e8f556fe91ea1d",
+      "d84437904ab47af3d7c77db65410b0ef73dc70b32d8e07149510532b1f1ebea8"
+    ],
+    "cleanup-tmp.sh": [
+      "227dbf760c3f1384749efb6ec66b64e9558a4e0f4ac33f18c350bae044322a42",
+      "d0ad83c0a106125449748b5b61860245f28f28fde932ec5249e8709d6a61c168"
+    ],
+    "validate-docs-links.sh": [
+      "19c5532859a92b7a6bc7288f939a12c52fe50d2a6ce197d3b872d8964aef82a0",
+      "3c9ecbb984a497441102f5bfc3e28c5fdc7b2793fdf986f2ef05126478f867f6"
+    ],
+    "git-hooks/commit-msg": [
+      "40e55b2f3561893e30227c0cc5534c9cd28c3efb090caa1d37f311e353332efd",
+      "5abf8fc5f9d38599114f88899cde94c5646f8a0c347a629efb37f44f498a51d4",
+      "65f048ccf7eb8a9b7c22a2c17c87103a723c226d8e69317ae87c94393fdae626"
+    ],
+    "setup-branch-protection.py": [
+      "13a0c18338a5a22acf33a92df62f94d13403c7abe203de1f89ecfdd46b257137",
+      "1902a926fb886904c8676d9617bd4b7bba538619736f3c1272dd4474eb3b1b22",
+      "97f64d479be455d0b6e30453be01a218935c422635ce74db1e92b74553962ee5",
+      "b280201ceb1bc037a9ade21ba47a623eb53dfca7803c21a52294276ba1c83646"
+    ]
+  }
+}

@@ -117,6 +117,12 @@ class GitignoreMerger:
         "*token*",
     ]
 
+    # Padrões de rotina acrescentados no FIM, numa seção própria (não repetem
+    # o cabeçalho de segurança do topo). *.backup: backups do --upgrade
+    # (docs/bugs/BUG-upgrade-backup-sobrescrito.md).
+    TRAILING_PATTERNS = ["*.backup"]
+    TRAILING_HEADER = "# === Backups do scaffold upgrade (Auto-Added) ===\n"
+
     SECURITY_HEADER = """# === Enterprise Template Security (Auto-Added by Scaffold) ===
 # CRITICAL: Never commit credentials, tokens, or keys
 # Added: {timestamp}
@@ -152,7 +158,13 @@ class GitignoreMerger:
             if pattern not in existing_lines
         ]
 
-        if not missing_patterns:
+        missing_trailing = [
+            pattern
+            for pattern in self.TRAILING_PATTERNS
+            if pattern not in existing_lines
+        ]
+
+        if not missing_patterns and not missing_trailing:
             log.info(f"✅ {existing_path.name}: Todos padrões críticos presentes")
             return CreatedItem(
                 path=existing_path,
@@ -161,31 +173,40 @@ class GitignoreMerger:
                 message="All critical patterns present",
             )
 
-        # Construir seção de segurança
-        from datetime import datetime
+        merged_content = existing_content
+        if missing_patterns:
+            # Construir seção de segurança
+            from datetime import datetime
 
-        security_section = self.SECURITY_HEADER.format(
-            timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        )
-        security_section += "\n".join(missing_patterns)
-        security_section += "\n\n# === Original Content Below ===\n"
+            security_section = self.SECURITY_HEADER.format(
+                timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            )
+            security_section += "\n".join(missing_patterns)
+            security_section += "\n\n# === Original Content Below ===\n"
 
-        # Merge: segurança no topo + conteúdo original
-        merged_content = security_section + existing_content
+            # Merge: segurança no topo + conteúdo original
+            merged_content = security_section + merged_content
+
+        if missing_trailing:
+            if merged_content and not merged_content.endswith("\n"):
+                merged_content += "\n"
+            if merged_content:
+                merged_content += "\n"
+            merged_content += self.TRAILING_HEADER + "\n".join(missing_trailing) + "\n"
 
         # Escrever resultado
         existing_path.write_text(merged_content)
 
+        added = missing_patterns + missing_trailing
         log.warning(
-            f"🔒 {existing_path.name}: Added {len(missing_patterns)} "
-            f"critical security patterns: {', '.join(missing_patterns)}"
+            f"🔒 {existing_path.name}: Added {len(added)} patterns: {', '.join(added)}"
         )
 
         return CreatedItem(
             path=existing_path,
             kind="file",
             status="created",
-            message=f"Added {len(missing_patterns)} security patterns",
+            message=f"Added {len(added)} patterns",
         )
 
 
@@ -373,6 +394,7 @@ class ReadmeMerger:
 
         # Extrair definições completas das seções ausentes do template
         missing_definitions = []
+        added_sections = []
         for section in missing_sections:
             # Encontrar bloco completo da seção no template
             pattern = re.compile(
@@ -381,6 +403,18 @@ class ReadmeMerger:
             match = pattern.search(template_content)
             if match:
                 missing_definitions.append(match.group(1).rstrip())
+                added_sections.append(section)
+
+        # O template não tem nenhuma das seções ausentes: nada a acrescentar.
+        # (Antes gravava um bloco vazio em todo README, a cada rodada.)
+        if not missing_definitions:
+            log.info(f"⏭️  {existing_path.name}: template sem seções a acrescentar")
+            return CreatedItem(
+                path=existing_path,
+                kind="file",
+                status="skipped",
+                message="Template has none of the missing sections",
+            )
 
         # Construir README mesclado
         merged_content = intro
@@ -388,7 +422,7 @@ class ReadmeMerger:
             merged_content += "\n\n"
 
         merged_content += "---\n\n"
-        merged_content += "<!-- Enterprise Template Sections (Auto-Added) -->\n\n"
+        merged_content += "<!-- Scaffold Template Sections (Auto-Added) -->\n\n"
         merged_content += "\n\n".join(missing_definitions)
         merged_content += "\n\n---\n\n"
         merged_content += "<!-- Original Sections Below -->\n\n"
@@ -404,15 +438,15 @@ class ReadmeMerger:
         existing_path.write_text(merged_content)
 
         log.warning(
-            f"📝 {existing_path.name}: Added {len(missing_sections)} "
-            f"essential sections: {', '.join(missing_sections)}"
+            f"📝 {existing_path.name}: Added {len(missing_definitions)} "
+            f"essential sections: {', '.join(added_sections)}"
         )
 
         return CreatedItem(
             path=existing_path,
             kind="file",
             status="created",
-            message=f"Added {len(missing_sections)} sections",
+            message=f"Added {len(missing_definitions)} sections",
         )
 
 
@@ -478,6 +512,24 @@ def merge_or_skip(
         status="skipped",
         message="File exists, no merger available",
     )
+
+
+def tem_merger(file_path: Path) -> bool:
+    """
+    Diz se algum merger registrado trata ``file_path``.
+
+    :param file_path: Arquivo do projeto.
+    :type file_path: Path
+    :rtype: bool
+
+    :Example:
+
+    >>> tem_merger(Path("README.md"))
+    True
+    >>> tem_merger(Path("custom.txt"))
+    False
+    """
+    return any(merger.can_merge(file_path) for merger in _MERGERS)
 
 
 def register_merger(merger: FileMerger) -> None:
