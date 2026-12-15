@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 15/12/2026 16:50 — validação do --upgrade em projetos antigos: sanitize, READMEs e backups corrigidos
+**Last Updated**: 15/12/2026 17:27 — novo item: registrar projeto criado na lista de projetos ativos do Obsidian
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -30,6 +30,13 @@
 - [x] ~~`--upgrade` de projetos antigos: o merge aditivo do `.vscode/settings.json` acrescenta o bloco `[python]` com ruff (que prevalece para Python), mas mantém `editor.defaultFormatter` black, `isort.args`, `flake8.*` e `python.linting.*` do projeto, e as extensões black/flake8/isort seguem recomendadas — decidir se uma migração legada (`legacy_migrations`) remove essas chaves~~: ✅ 15/12/2026 — `legacy_migrations.migrate_formatter_to_ruff`, chamada pelo `--upgrade` depois do merge (settings, extensions e `.code-workspace`)
 - [ ] `scaffold-project.code-workspace`: `python.testing.pytestArgs` aponta para `test/` (a pasta é `tests/`) — pré-existente
 - [ ] `pyproject.toml`: ruff avisa que `select`/`ignore`/`per-file-ignores` no nível de `[tool.ruff]` estão obsoletos — mover para `[tool.ruff.lint]`
+
+### Criação de projeto → lista de projetos ativos no Obsidian (pedido em 15/12/2026)
+
+- [ ] Ao criar um projeto (`scaffold.py new`), incluí-lo na lista de projetos ativos do vault `claude_memory`: nota `projects/<slug>.md` (schema `projeto/v1`, `status` ativo, `caminho_local` = pasta do projeto) e link `[[<slug>]]` no `00-index.md`. Hoje isso só acontece depois, no `/ocs-start-session` (passo 4, com confirmação)
+  - Decidir: escrever pelo backend `ocs` do core (preferível; o scaffold não fala com o vault direto) ou só orientar no resumo final
+  - Não duplicar nota existente (criar só se ausente); vault indisponível não pode quebrar a criação do projeto (aviso + segue)
+  - Opt-out para projetos de teste/CI (`--ci` não registra)
 
 ### Validação do `--upgrade` em projetos de versões antigas (15/12/2026) — [relatório](bugs/VALIDACAO-upgrade-projetos-antigos-2026-12-15.md)
 
