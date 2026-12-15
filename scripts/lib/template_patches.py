@@ -413,12 +413,12 @@ def apply_patch(content: str, patch: Patch) -> str:
             result, success = apply_patch_operation(result, operation)
             if not success:
                 raise PatchApplicationError(
-                    f"Failed to apply operation {i+1} of patch {patch.metadata.patch_name}"
+                    f"Failed to apply operation {i + 1} of patch {patch.metadata.patch_name}"
                 )
         except (PatchApplicationError, PatchConflictError) as e:
             # Re-raise with patch context
             raise PatchApplicationError(
-                f"Patch {patch.metadata.patch_name} operation {i+1} failed: {e}"
+                f"Patch {patch.metadata.patch_name} operation {i + 1} failed: {e}"
             ) from e
 
     return result

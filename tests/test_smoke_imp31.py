@@ -64,7 +64,6 @@ def _workflow_text() -> str:
 
 
 class TestWorkflowExists:
-
     def test_file_exists(self) -> None:
         assert _WORKFLOW_PATH.exists(), f"Workflow não encontrado: {_WORKFLOW_PATH}"
 
@@ -87,7 +86,6 @@ class TestWorkflowExists:
 
 
 class TestWorkflowTriggers:
-
     def test_triggers_on_pull_request(self) -> None:
         text = _workflow_text()
         assert "pull_request" in text
@@ -122,7 +120,6 @@ class TestWorkflowTriggers:
 
 
 class TestJobTest:
-
     def test_job_test_exists(self) -> None:
         data = _load_workflow()
         assert "test" in data["jobs"], "Job 'test' ausente"
@@ -158,7 +155,6 @@ class TestJobTest:
 
 
 class TestJobCliSmoke:
-
     def test_job_cli_smoke_exists(self) -> None:
         data = _load_workflow()
         assert "cli-smoke" in data["jobs"], "Job 'cli-smoke' ausente"
@@ -189,7 +185,6 @@ class TestJobCliSmoke:
 
 
 class TestJobLint:
-
     def test_job_lint_exists(self) -> None:
         data = _load_workflow()
         assert "lint" in data["jobs"], "Job 'lint' ausente"

@@ -9,7 +9,9 @@ from pathlib import Path
 from .. import validate as _validate_module
 from ..ui import console
 
-_PROFILE_DESCRIPTORS_DIR = Path(__file__).parent.parent.parent.parent / "scaffold" / "profiles"
+_PROFILE_DESCRIPTORS_DIR = (
+    Path(__file__).parent.parent.parent.parent / "scaffold" / "profiles"
+)
 
 
 def flow_validate(args: argparse.Namespace) -> int:
@@ -20,15 +22,15 @@ def flow_validate(args: argparse.Namespace) -> int:
 
     if use_json:
         output = {
-            "valid":            report.valid,
-            "descriptor_dir":   str(report.descriptor_dir),
+            "valid": report.valid,
+            "descriptor_dir": str(report.descriptor_dir),
             "profiles_checked": report.profiles_checked,
-            "errors":           report.total_errors,
-            "warnings":         report.total_warnings,
+            "errors": report.total_errors,
+            "warnings": report.total_warnings,
             "results": [
                 {
-                    "name":   r.name,
-                    "file":   r.file,
+                    "name": r.name,
+                    "file": r.file,
                     "status": r.status,
                     "issues": [
                         {"field": i.field, "severity": i.severity, "message": i.message}
@@ -48,9 +50,9 @@ def flow_validate(args: argparse.Namespace) -> int:
         show_lines=True,
         expand=False,
     )
-    table.add_column("Perfil",   style="cyan",   no_wrap=True)
-    table.add_column("Arquivo",  style="dim",    no_wrap=True)
-    table.add_column("Status",   no_wrap=True)
+    table.add_column("Perfil", style="cyan", no_wrap=True)
+    table.add_column("Arquivo", style="dim", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
     table.add_column("Issues")
 
     for r in report.results:
@@ -80,7 +82,9 @@ def flow_validate(args: argparse.Namespace) -> int:
     )
 
     if report.valid:
-        console.print("  [bold green]✅ Todos os descriptors são válidos.[/bold green]\n")
+        console.print(
+            "  [bold green]✅ Todos os descriptors são válidos.[/bold green]\n"
+        )
     else:
         console.print(
             f"  [bold red]❌ {report.total_errors} erro(s) encontrado(s). "

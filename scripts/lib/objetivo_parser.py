@@ -133,16 +133,16 @@ class ObjetivoV2Parser:
         # Check file exists
         if not path.exists():
             raise FileNotFoundError(
-                f"File not found: {path}\n" f"Current directory: {Path.cwd()}"
+                f"File not found: {path}\nCurrent directory: {Path.cwd()}"
             )
 
         # Read file content
         try:
             raw_content = path.read_text(encoding="utf-8")
         except UnicodeDecodeError as e:
-            raise ValueError(f"File is not valid UTF-8: {path}\n" f"Error: {e}") from e
+            raise ValueError(f"File is not valid UTF-8: {path}\nError: {e}") from e
         except Exception as e:
-            raise OSError(f"Failed to read file: {path}\n" f"Error: {e}") from e
+            raise OSError(f"Failed to read file: {path}\nError: {e}") from e
 
         # Parse frontmatter
         try:

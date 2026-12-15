@@ -20,6 +20,7 @@ console = Console()
 # Funções públicas
 # ---------------------------------------------------------------------------
 
+
 def setup_symlinks(config: ProjectConfig) -> list[CreatedItem]:
     """
     Cria symlinks relativos dos arquivos .copilot-* do shared_dir para target_dir.
@@ -41,12 +42,14 @@ def setup_symlinks(config: ProjectConfig) -> list[CreatedItem]:
             "     Symlinks .copilot-* não criados."
         )
         for name in SHARED_COPILOT_FILES:
-            results.append(CreatedItem(
-                path=target / name,
-                kind="symlink",
-                status="skipped",
-                message=f"shared_dir não existe: {shared}",
-            ))
+            results.append(
+                CreatedItem(
+                    path=target / name,
+                    kind="symlink",
+                    status="skipped",
+                    message=f"shared_dir não existe: {shared}",
+                )
+            )
         return results
 
     for name in SHARED_COPILOT_FILES:
@@ -55,12 +58,15 @@ def setup_symlinks(config: ProjectConfig) -> list[CreatedItem]:
         dst = target / name
 
         if not src.exists():
-            console.print(
-                f"  [yellow]⚠️  Arquivo ausente em shared: {src}[/yellow]")
-            results.append(CreatedItem(
-                path=dst, kind="symlink", status="skipped",
-                message=f"arquivo ausente em shared: {src}",
-            ))
+            console.print(f"  [yellow]⚠️  Arquivo ausente em shared: {src}[/yellow]")
+            results.append(
+                CreatedItem(
+                    path=dst,
+                    kind="symlink",
+                    status="skipped",
+                    message=f"arquivo ausente em shared: {src}",
+                )
+            )
             continue
 
         # Calcula symlink relativo (portabilidade)
@@ -75,24 +81,37 @@ def setup_symlinks(config: ProjectConfig) -> list[CreatedItem]:
                 # Symlink ok — verifica se aponta para o lugar certo
                 current = os.readlink(dst)
                 if current == rel_target:
-                    results.append(CreatedItem(
-                        path=dst, kind="symlink", status="skipped",
-                        message="symlink ok",
-                    ))
+                    results.append(
+                        CreatedItem(
+                            path=dst,
+                            kind="symlink",
+                            status="skipped",
+                            message="symlink ok",
+                        )
+                    )
                     continue
             # Symlink quebrado ou apontando para lugar errado → recria
             dst.unlink()
 
         try:
             dst.symlink_to(rel_target)
-            results.append(CreatedItem(
-                path=dst, kind="symlink", status="created",
-                message=f"→ {rel_target}",
-            ))
+            results.append(
+                CreatedItem(
+                    path=dst,
+                    kind="symlink",
+                    status="created",
+                    message=f"→ {rel_target}",
+                )
+            )
         except OSError as e:
-            results.append(CreatedItem(
-                path=dst, kind="symlink", status="error", message=str(e),
-            ))
+            results.append(
+                CreatedItem(
+                    path=dst,
+                    kind="symlink",
+                    status="error",
+                    message=str(e),
+                )
+            )
 
     return results
 
@@ -112,19 +131,16 @@ def check_symlinks(target_dir: Path, shared_dir: Path) -> list[LinkStatus]:
         dst = target_dir / name
 
         if not dst.exists() and not dst.is_symlink():
-            results.append(LinkStatus(
-                name=name, target=None, status="missing"))
+            results.append(LinkStatus(name=name, target=None, status="missing"))
             continue
 
         if dst.is_symlink():
             resolved = dst.resolve()
             if resolved.exists():
-                results.append(LinkStatus(
-                    name=name, target=resolved, status="ok"))
+                results.append(LinkStatus(name=name, target=resolved, status="ok"))
             else:
                 raw = Path(os.readlink(dst))
-                results.append(LinkStatus(
-                    name=name, target=raw, status="broken"))
+                results.append(LinkStatus(name=name, target=raw, status="broken"))
         else:
             # Arquivo real (não é symlink) — reporta como ok
             results.append(LinkStatus(name=name, target=dst, status="ok"))

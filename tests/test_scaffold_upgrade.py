@@ -154,9 +154,7 @@ def test_scaffold_upgrade_basic(scaffold_script: Path, base_workspace: Path):
     )
 
     assert result.returncode == 0, (
-        f"scaffold upgrade failed:\n"
-        f"STDOUT:\n{result.stdout}\n"
-        f"STDERR:\n{result.stderr}"
+        f"scaffold upgrade failed:\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
     )
 
     # Verificar que logs foram criados
@@ -570,9 +568,9 @@ def test_scaffold_upgrade_idempotent(scaffold_script: Path, base_workspace: Path
             timeout=120,
         )
 
-        assert (
-            result.returncode == 0
-        ), f"scaffold upgrade #{i+1} failed:\n{result.stderr}"
+        assert result.returncode == 0, (
+            f"scaffold upgrade #{i + 1} failed:\n{result.stderr}"
+        )
 
     # Executar todas as validações após o último upgrade
     suites = [
@@ -650,9 +648,9 @@ def test_scaffold_upgrade_refreshes_security_files(
         text=True,
         timeout=120,
     )
-    assert (
-        upgrade_result.returncode == 0
-    ), f"scaffold upgrade failed: {upgrade_result.stderr}"
+    assert upgrade_result.returncode == 0, (
+        f"scaffold upgrade failed: {upgrade_result.stderr}"
+    )
 
     assert "@custom-owner" not in codeowners.read_text(encoding="utf-8")
     assert (workspace / ".github" / "CODEOWNERS.backup").exists()

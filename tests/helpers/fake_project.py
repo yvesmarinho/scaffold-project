@@ -214,9 +214,9 @@ class FakeProject:
         assert p.exists(), f"[{self.profile}] Arquivo {rel} não encontrado"
         content = p.read_text(encoding="utf-8", errors="replace")
         if regex:
-            assert re.search(
-                pattern, content
-            ), f"[{self.profile}] {rel} não contém o padrão `{pattern}`"
+            assert re.search(pattern, content), (
+                f"[{self.profile}] {rel} não contém o padrão `{pattern}`"
+            )
         else:
             assert pattern in content, f"[{self.profile}] {rel} não contém `{pattern}`"
 

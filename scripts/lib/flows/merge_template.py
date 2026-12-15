@@ -198,12 +198,11 @@ def flow_merge_template(args: argparse.Namespace) -> int:
 
             tpl_name = template_name.replace(".md", "")
             console.print(
-                f"  1. Review changes: " f"scaffold.py diff-template {tpl_name}",
+                f"  1. Review changes: scaffold.py diff-template {tpl_name}",
                 style="cyan",
             )
             console.print(
-                f"  2. Apply with force: "
-                f"scaffold.py merge-template {tpl_name} --force",
+                f"  2. Apply with force: scaffold.py merge-template {tpl_name} --force",
                 style="cyan",
             )
             console.print(

@@ -304,7 +304,8 @@ class MemoryStore:
             List of SearchResult ordered by relevance
         """
         # Build SQL query
-        sql_parts = ["""
+        sql_parts = [
+            """
             SELECT
                 m.id,
                 m.file_path,
@@ -316,7 +317,8 @@ class MemoryStore:
             FROM memories_fts
             INNER JOIN memories m ON memories_fts.rowid = m.id
             WHERE memories_fts MATCH ?
-        """]
+        """
+        ]
         params: list[str | int] = [query]
 
         if category:

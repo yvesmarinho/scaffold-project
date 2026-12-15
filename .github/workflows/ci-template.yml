@@ -148,3 +148,6 @@ jobs:
 
       - name: Ruff (repositório inteiro)
         run: uv run ruff check . --output-format=github
+
+      - name: Ruff format (repositório inteiro)
+        run: uv run ruff format --check .

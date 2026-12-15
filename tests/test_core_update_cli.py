@@ -109,7 +109,9 @@ class TestFalhas:
         assert "vX.Y.Z" in capsys.readouterr().err
 
     def test_uv_ausente_sai_com_1(
-        self, ambiente: dict[str, Path], bin_falso: Path  # noqa: F811
+        self,
+        ambiente: dict[str, Path],
+        bin_falso: Path,  # noqa: F811
     ) -> None:
         (bin_falso / "uv").unlink()
         assert _rodar(ambiente) == 1  # clona, mas não há segredo nem uv
@@ -139,7 +141,9 @@ class TestFalhas:
 
 class TestInstalacao:
     def test_maquina_sem_core_clona_troca_e_instala(
-        self, ambiente: dict[str, Path], origem: dict[str, object]  # noqa: F811
+        self,
+        ambiente: dict[str, Path],
+        origem: dict[str, object],  # noqa: F811
     ) -> None:
         commits = origem["commits"]
         assert isinstance(commits, dict)
@@ -160,7 +164,9 @@ class TestInstalacao:
         assert _git("status", "--porcelain", cwd=ambiente["clone"]) == ""
 
     def test_checkout_de_desenvolvimento_nao_e_usado(
-        self, ambiente: dict[str, Path], origem: dict[str, object]  # noqa: F811
+        self,
+        ambiente: dict[str, Path],
+        origem: dict[str, object],  # noqa: F811
     ) -> None:
         # Mudar a branch do repositório de origem não afeta o clone dedicado.
         _rodar(ambiente)

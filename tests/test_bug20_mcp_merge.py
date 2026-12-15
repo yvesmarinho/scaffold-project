@@ -284,9 +284,9 @@ class TestSolutionApproach:
             server_config = merged["servers"][server_name]
 
             # ✅ Deve usar config do template (sem type)
-            assert (
-                "type" not in server_config
-            ), f"{server_name}: Campo 'type' obsoleto deveria ser removido"
+            assert "type" not in server_config, (
+                f"{server_name}: Campo 'type' obsoleto deveria ser removido"
+            )
 
             # ✅ Deve manter command e args do template
             assert server_config["command"] == "npx"

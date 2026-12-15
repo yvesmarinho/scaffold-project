@@ -95,12 +95,8 @@ lint:
 ## format: Format code (Python)
 format:
 	@echo "$(BLUE)✨ Formatting Python code...$(NC)"
-	@if command -v black >/dev/null 2>&1; then \
-		black scripts/ tests/ src/ --line-length 88; \
-		echo "$(GREEN)✅ Code formatted$(NC)"; \
-	else \
-		echo "$(YELLOW)⚠ black not installed. Install with: pip install black$(NC)"; \
-	fi
+	@uv run ruff format .
+	@echo "$(GREEN)✅ Code formatted$(NC)"
 
 ## lint-yaml: Validate YAML configuration files
 lint-yaml:
@@ -677,8 +673,8 @@ format:
 	@echo "$(BLUE)✨ Formatting code...$(NC)"
 	@if [ -f package.json ]; then \
 		npm run format; \
-	elif [ -f requirements.txt ]; then \
-		black src/; \
+	else \
+		uv run ruff format .; \
 	fi
 
 ## docker-build: Build Docker image

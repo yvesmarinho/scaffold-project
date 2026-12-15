@@ -18,12 +18,33 @@ from pathlib import Path
 import pytest
 import yaml
 
-_AGENTS_DIR = Path(__file__).resolve().parent.parent / "scaffold" / "templates" / "speckit" / "agents"
+_AGENTS_DIR = (
+    Path(__file__).resolve().parent.parent
+    / "scaffold"
+    / "templates"
+    / "speckit"
+    / "agents"
+)
 
 AGENTS = {
-    "scaffold-verifier": ["docs/", ".secrets/", ".scaffold-state.yaml", "scaffold.py --upgrade"],
-    "security-auditor": [".gitleaks.toml", "secrets_scan", "branch protection", ".secrets/"],
-    "docs-structure-validator": ["docs/INDEX.md", "docs/bugs/", "docs/implementations/", "Criado em:"],
+    "scaffold-verifier": [
+        "docs/",
+        ".secrets/",
+        ".scaffold-state.yaml",
+        "scaffold.py --upgrade",
+    ],
+    "security-auditor": [
+        ".gitleaks.toml",
+        "secrets_scan",
+        "branch protection",
+        ".secrets/",
+    ],
+    "docs-structure-validator": [
+        "docs/INDEX.md",
+        "docs/bugs/",
+        "docs/implementations/",
+        "Criado em:",
+    ],
     "adr-reviewer": ["docs/decisions/", "Status", "Consequências", "Alternativas"],
 }
 

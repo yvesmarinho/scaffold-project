@@ -47,9 +47,9 @@ def test_hook_has_sensitive_patterns():
 
     for pattern in sensitive_patterns:
         # Padrão deve estar na array SENSITIVE_PATTERNS
-        assert (
-            pattern in _PRE_COMMIT_SECRETS_HOOK
-        ), f"Padrão '{pattern}' ausente no hook"
+        assert pattern in _PRE_COMMIT_SECRETS_HOOK, (
+            f"Padrão '{pattern}' ausente no hook"
+        )
 
 
 def test_hook_validates_secrets_directory():
@@ -98,9 +98,9 @@ def test_hook_exception_pattern_syntax():
                     break
 
     assert found_pattern, "Padrão de exceção .git-hooks/ não encontrado"
-    assert (
-        found_continue
-    ), "Comando 'continue' não encontrado após verificação .git-hooks/"
+    assert found_continue, (
+        "Comando 'continue' não encontrado após verificação .git-hooks/"
+    )
 
 
 if __name__ == "__main__":

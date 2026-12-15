@@ -346,9 +346,9 @@ class TestUpgradeFlow:
             ]
         )
         assert rc == 0, f"flow_new_project falhou: stdout={out}\nstderr={err}"
-        assert (
-            project_dir / _STATE_FILENAME
-        ).exists(), "State file não foi criado por --new"
+        assert (project_dir / _STATE_FILENAME).exists(), (
+            "State file não foi criado por --new"
+        )
 
         # Agora upgrade
         rc2, out2, _err2 = self._run_scaffold(
@@ -442,9 +442,9 @@ class TestUpgradeFlow:
         data = json.loads(out)
         second_created = data.get("created", -1)
         # Upgrades sucessivos devem ser estáveis (não crescer a cada execução)
-        assert (
-            second_created <= first_created
-        ), f"2º upgrade criou mais arquivos ({second_created}) que o 1º ({first_created})"
+        assert second_created <= first_created, (
+            f"2º upgrade criou mais arquivos ({second_created}) que o 1º ({first_created})"
+        )
 
     def test_upgrade_updates_state_updated_at(self, tmp_path: Path) -> None:
         """O state file deve ter updated_at atualizado após upgrade."""

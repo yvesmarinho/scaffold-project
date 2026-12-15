@@ -62,6 +62,7 @@ def _args(target: Path, **overrides) -> argparse.Namespace:
 # Detecção
 # ---------------------------------------------------------------------------
 
+
 def test_detect_language_python(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
     assert detect_language(tmp_path) == "python"
@@ -117,6 +118,7 @@ def test_kebab(raw: str, expected: str) -> None:
 # flow_adopt — validações e delegação
 # ---------------------------------------------------------------------------
 
+
 def test_adopt_missing_dir_returns_error(tmp_path: Path) -> None:
     args = _args(tmp_path / "nao-existe")
     assert flow_adopt(args) == 1
@@ -137,7 +139,9 @@ def test_adopt_writes_state_and_delegates(tmp_path: Path) -> None:
 
     assert rc == 0
     mock_up.assert_called_once()
-    state = yaml.safe_load((tmp_path / ".scaffold-state.yaml").read_text(encoding="utf-8"))
+    state = yaml.safe_load(
+        (tmp_path / ".scaffold-state.yaml").read_text(encoding="utf-8")
+    )
     assert state["project"]["name"] == _kebab(tmp_path.name)
     assert state["project"]["language"] == "python"
     assert state["project"]["domain"] == "programming"
@@ -156,7 +160,9 @@ def test_adopt_honors_overrides(tmp_path: Path) -> None:
         rc = flow_adopt(args)
 
     assert rc == 0
-    state = yaml.safe_load((tmp_path / ".scaffold-state.yaml").read_text(encoding="utf-8"))
+    state = yaml.safe_load(
+        (tmp_path / ".scaffold-state.yaml").read_text(encoding="utf-8")
+    )
     assert state["project"]["name"] == "meu-app"
     assert state["project"]["domain"] == "infrastructure"
     assert state["project"]["language"] == "go"
@@ -195,6 +201,7 @@ def test_adopt_dry_run_json_plan(tmp_path: Path, capsys: pytest.CaptureFixture) 
 # ---------------------------------------------------------------------------
 # Integração real (pipeline completo, --ci)
 # ---------------------------------------------------------------------------
+
 
 def test_adopt_integration_preserves_existing_files(tmp_path: Path) -> None:
     original = "[project]\nname = 'legacy'\n"

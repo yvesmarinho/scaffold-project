@@ -15,6 +15,7 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ### Changed
 
+- **Formatador único: `ruff format`** (achados do /code-review de 15/12/2026): o black sai do pre-commit (hook `ruff-format`), do `make format` (os dois alvos), do `pyproject.toml` (`[tool.black]` e a dependência) e das recomendações do VS Code; o CI ganha `ruff format --check .`. `[tool.ruff.format]` exclui `*.md`. Reformatação em massa de 75 `.py` (commit em `.git-blame-ignore-revs`). Editor: sem `python.linting.*` obsoletas nem `isort.*`; `mypy-type-checker` usa o mypy do ambiente.
 - **Dependabot:** o `npm` do template typescript-next ignora o `eslint` 10 ou mais novo, porque os plugins do Next (`eslint-plugin-import`, `-react` e `-jsx-a11y`) só suportam até o ESLint 9 (ver o PR #87, fechado).
 
 ### Removed

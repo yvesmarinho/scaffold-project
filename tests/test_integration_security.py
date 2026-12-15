@@ -164,10 +164,9 @@ class TestAllTemplatesSecurityBaseline:
     def test_no_hardcoded_secrets(self, any_proj: FakeProject):
         """Nenhum arquivo deve conter credenciais hardcoded."""
         violations = _scan_secrets(any_proj)
-        assert (
-            not violations
-        ), f"[{any_proj.profile}] Possíveis secrets detectados:\n" + "\n".join(
-            f"  {v}" for v in violations[:10]
+        assert not violations, (
+            f"[{any_proj.profile}] Possíveis secrets detectados:\n"
+            + "\n".join(f"  {v}" for v in violations[:10])
         )
 
     def test_no_dot_env_committed(self, any_proj: FakeProject):
@@ -185,10 +184,9 @@ class TestAllTemplatesSecurityBaseline:
             for f in any_proj.root.rglob("*")
             if f.is_file() and f.suffix in {".key", ".pem", ".p12", ".pfx", ".jks"}
         ]
-        assert (
-            not bad_files
-        ), f"[{any_proj.profile}] Chaves privadas encontradas: " + ", ".join(
-            str(f.relative_to(any_proj.root)) for f in bad_files
+        assert not bad_files, (
+            f"[{any_proj.profile}] Chaves privadas encontradas: "
+            + ", ".join(str(f.relative_to(any_proj.root)) for f in bad_files)
         )
 
 

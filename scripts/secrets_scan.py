@@ -118,7 +118,9 @@ def build_command(mode: str, repo: Path, report: Path) -> list[str]:
     ['gitleaks', 'dir']
     """
     if mode not in VALID_MODES:
-        raise InvalidScanModeError(f"modo inválido: {mode!r} (use {', '.join(VALID_MODES)})")
+        raise InvalidScanModeError(
+            f"modo inválido: {mode!r} (use {', '.join(VALID_MODES)})"
+        )
     if mode == "tree":
         base = ["gitleaks", "dir", "."]
     elif mode == "staged":
@@ -144,7 +146,9 @@ def _parse_report(report: Path, mode: str) -> ScanResult:
     try:
         raw = loads(report.read_text(encoding="utf-8") or "[]")
     except (OSError, JSONDecodeError) as error:
-        raise GitleaksExecutionError(f"relatório do gitleaks ilegível: {error}") from error
+        raise GitleaksExecutionError(
+            f"relatório do gitleaks ilegível: {error}"
+        ) from error
     findings = [
         Finding(
             rule=item.get("RuleID", "?"),
@@ -181,22 +185,35 @@ def run_scan(
     which = which or shutil.which
     runner = runner or subprocess.run
     if mode not in VALID_MODES:
-        raise InvalidScanModeError(f"modo inválido: {mode!r} (use {', '.join(VALID_MODES)})")
+        raise InvalidScanModeError(
+            f"modo inválido: {mode!r} (use {', '.join(VALID_MODES)})"
+        )
     if not repo.is_dir():
         raise NotADirectoryError(f"repositório não encontrado: {repo}")
     if not which("gitleaks"):
-        raise GitleaksNotFoundError("gitleaks não encontrado no PATH — instale em ~/.local/bin")
+        raise GitleaksNotFoundError(
+            "gitleaks não encontrado no PATH — instale em ~/.local/bin"
+        )
 
     with TemporaryDirectory() as tmp:
         report = Path(tmp) / "gitleaks-report.json"
         cmd = build_command(mode, repo, report)
-        log.info("==> VAR: cmd TYPE: %s, CONTENT: %s", type(cmd).__name__, " ".join(cmd[:3]))
+        log.info(
+            "==> VAR: cmd TYPE: %s, CONTENT: %s", type(cmd).__name__, " ".join(cmd[:3])
+        )
         try:
             proc = runner(
-                cmd, cwd=repo, capture_output=True, text=True, timeout=TIMEOUT_SECONDS, check=False
+                cmd,
+                cwd=repo,
+                capture_output=True,
+                text=True,
+                timeout=TIMEOUT_SECONDS,
+                check=False,
             )
         except subprocess.TimeoutExpired as error:
-            raise GitleaksTimeoutError(f"gitleaks excedeu {TIMEOUT_SECONDS}s") from error
+            raise GitleaksTimeoutError(
+                f"gitleaks excedeu {TIMEOUT_SECONDS}s"
+            ) from error
         if proc.returncode not in (0, 1):
             raise GitleaksExecutionError(
                 f"gitleaks saiu com código {proc.returncode}: {proc.stderr.strip()[:300]}"
@@ -209,7 +226,9 @@ def run_scan(
 def main(argv: list[str] | None = None) -> int:
     """Ponto de entrada da CLI; devolve o código de saída."""
     config_logging()
-    parser = argparse.ArgumentParser(description="Varredura local de segredos (gitleaks)")
+    parser = argparse.ArgumentParser(
+        description="Varredura local de segredos (gitleaks)"
+    )
     parser.add_argument("--mode", choices=VALID_MODES, default="history")
     parser.add_argument("--repo", type=Path, default=PROJECT_ROOT)
     args = parser.parse_args(argv)
@@ -226,7 +245,10 @@ def main(argv: list[str] | None = None) -> int:
     for item in result.findings:
         suffix = f" commit={item.commit}" if item.commit else ""
         log.warning("Possível segredo: %s em %s%s", item.rule, item.location, suffix)
-    log.error("%d possível(is) segredo(s) encontrado(s) — remova e rotacione se for real", result.leaks)
+    log.error(
+        "%d possível(is) segredo(s) encontrado(s) — remova e rotacione se for real",
+        result.leaks,
+    )
     return 1
 
 

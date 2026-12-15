@@ -82,9 +82,9 @@ class TestPythonFastapi:
 
     def test_project_name_expanded_in_makefile(self, proj):
         content = proj.read("Makefile")
-        assert (
-            "fake-project" in content
-        ), "placeholder {project_name} não foi substituído no Makefile"
+        assert "fake-project" in content, (
+            "placeholder {project_name} não foi substituído no Makefile"
+        )
 
 
 # ---------------------------------------------------------------------------

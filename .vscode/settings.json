@@ -29,12 +29,13 @@
             "packageManager": "astral-sh.uv:uv"
         }
     ],
-    "python.linting.enabled": true,
-    "python.linting.flake8Enabled": true,
-    "python.linting.mypyEnabled": true,
     "python.analysis.typeCheckingMode": "basic",
     "[python]": {
-        "editor.defaultFormatter": "ms-python.python",
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+        },
         "editor.formatOnSave": true,
         "editor.rulers": [
             88
@@ -42,12 +43,7 @@
         "editor.tabSize": 4,
         "editor.insertSpaces": true
     },
-    "flake8.path": [
-        "${workspaceFolder}/.venv/bin/flake8"
-    ],
-    "flake8.args": [],
-    "isort.args": [
-        "--profile",
-        "black"
-    ]
+    "flake8.enabled": false,
+    "ruff.nativeServer": "on",
+    "mypy-type-checker.importStrategy": "fromEnvironment"
 }

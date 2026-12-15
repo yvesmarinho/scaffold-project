@@ -91,18 +91,18 @@ def test_json_merge_preserves_customizations(create_test_project):
 
     # 4. Validar resultado
     assert result.status == "created", f"Expected created (merge), got {result.status}"
-    assert (
-        "Merged" in result.message or "customizations" in result.message
-    ), "Not a merge operation"
+    assert "Merged" in result.message or "customizations" in result.message, (
+        "Not a merge operation"
+    )
 
     # 5. Ler arquivo mergeado
     merged_settings = json.loads(settings_file.read_text(encoding="utf-8"))
 
     # 6. Verificar preservação de customizações (user-wins)
     # Nota: Arrays fazem união (deepmerge behavior), não user-wins absoluto
-    assert (
-        120 in merged_settings["editor.rulers"]
-    ), "User customization value not present"
+    assert 120 in merged_settings["editor.rulers"], (
+        "User customization value not present"
+    )
     assert merged_settings["python.linting.enabled"] is True, "User customization lost"
     assert merged_settings["files.autoSave"] == "afterDelay", "User customization lost"
 
@@ -150,9 +150,9 @@ def test_workspace_merge_preserves_folders(create_test_project):
 
     # 4. Validar resultado
     assert result.status == "created", f"Expected created (merge), got {result.status}"
-    assert (
-        "Merged" in result.message or "customizations" in result.message
-    ), "Not a merge operation"
+    assert "Merged" in result.message or "customizations" in result.message, (
+        "Not a merge operation"
+    )
 
     # 5. Ler arquivo mergeado
     merged_workspace = json.loads(workspace_file.read_text(encoding="utf-8"))
@@ -166,14 +166,14 @@ def test_workspace_merge_preserves_folders(create_test_project):
 
     # 7. Verificar settings (user-wins + template additions)
     assert merged_workspace["settings"]["editor.rulers"] == [120], "User setting lost"
-    assert (
-        merged_workspace["settings"]["editor.formatOnSave"] is True
-    ), "Template setting not added"
+    assert merged_workspace["settings"]["editor.formatOnSave"] is True, (
+        "Template setting not added"
+    )
 
     # 8. Verificar extensões
-    assert (
-        "ms-python.python" in merged_workspace["extensions"]["recommendations"]
-    ), "Template extension not added"
+    assert "ms-python.python" in merged_workspace["extensions"]["recommendations"], (
+        "Template extension not added"
+    )
 
 
 def test_copilot_rules_consolidation(create_test_project):
@@ -219,9 +219,9 @@ Conteúdo D (instructions).
 
     # 3. Validar resultado
     assert result is not None, "Consolidation returned None"
-    assert (
-        result == project_dir / ".copilot-rules.md"
-    ), "Wrong consolidation output path"
+    assert result == project_dir / ".copilot-rules.md", (
+        "Wrong consolidation output path"
+    )
 
     # 4. Verificar que arquivo consolidado existe
     assert result.exists(), "Consolidated file not created"

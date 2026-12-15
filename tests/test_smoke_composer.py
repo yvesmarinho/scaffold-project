@@ -52,9 +52,9 @@ def test_load_all_descriptors_returns_known_profiles() -> None:
         "lgpd-baseline",
         "soc2-baseline",
     }
-    assert expected.issubset(
-        set(descriptors.keys())
-    ), f"Perfis esperados não encontrados. Carregados: {list(descriptors.keys())}"
+    assert expected.issubset(set(descriptors.keys())), (
+        f"Perfis esperados não encontrados. Carregados: {list(descriptors.keys())}"
+    )
 
 
 def test_load_all_descriptors_have_name_field() -> None:
@@ -75,9 +75,9 @@ def test_resolve_order_core_before_layer2() -> None:
     profiles = ["typescript-next", "devops-programming"]
     ordered = resolve_order(profiles, descriptors)
 
-    assert ordered.index("devops-programming") < ordered.index(
-        "typescript-next"
-    ), f"Esperado core antes de layer2, got: {ordered}"
+    assert ordered.index("devops-programming") < ordered.index("typescript-next"), (
+        f"Esperado core antes de layer2, got: {ordered}"
+    )
 
 
 def test_resolve_order_stable_with_single_profile() -> None:
@@ -181,9 +181,9 @@ def test_compose_skips_existing_files(make_project_config) -> None:
     result2 = composer.compose(["typescript-next"], cfg)  # 2ª vez
 
     assert result2.success
-    assert (
-        result2.created_count == 0
-    ), "Segunda composição não deve criar novos arquivos"
+    assert result2.created_count == 0, (
+        "Segunda composição não deve criar novos arquivos"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -217,15 +217,15 @@ def test_compose_conflict_returns_error_without_creating_files(
     result = composer.compose(["python-fastapi", "python-flask"], cfg)
 
     assert not result.success
-    assert (
-        "onflito" in result.errors[0]
-    ), f"Mensagem de conflito inesperada: {result.errors}"
-    assert (
-        result.created_count == 0
-    ), "Conflito deve abortar antes de criar qualquer arquivo"
-    assert (
-        result.rolled_back == []
-    ), "Rollback não deve ser acionado para conflito preventivo"
+    assert "onflito" in result.errors[0], (
+        f"Mensagem de conflito inesperada: {result.errors}"
+    )
+    assert result.created_count == 0, (
+        "Conflito deve abortar antes de criar qualquer arquivo"
+    )
+    assert result.rolled_back == [], (
+        "Rollback não deve ser acionado para conflito preventivo"
+    )
 
 
 # ---------------------------------------------------------------------------

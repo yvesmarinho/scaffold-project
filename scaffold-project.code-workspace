@@ -137,9 +137,6 @@
       "test/",
       "-v"
     ],
-    "python.linting.enabled": true,
-    "python.linting.pylintEnabled": true,
-    "python.linting.flake8Enabled": true,
     "python.analysis.typeCheckingMode": "basic",
     "python.analysis.autoImportCompletions": true,
     "python.analysis.autoSearchPaths": true,
@@ -522,8 +519,6 @@
   "extensions": {
     "recommendations": [
       "ms-python.python",
-      "ms-python.black-formatter",
-      "ms-python.isort",
       "ms-python.pylint",
       "charliermarsh.ruff",
       "dbaeumer.vscode-eslint",

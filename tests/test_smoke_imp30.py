@@ -59,13 +59,12 @@ _PYTHON = sys.executable
 
 
 class TestCollectFiles:
-
     def test_includes_scaffold_py(self) -> None:
         files = _collect_files(_PROJECT_ROOT)
         rel = [str(f.relative_to(_PROJECT_ROOT)) for f in files]
-        assert (
-            "scripts/scaffold.py" in rel
-        ), f"scaffold.py ausente; encontrado: {rel[:10]}"
+        assert "scripts/scaffold.py" in rel, (
+            f"scaffold.py ausente; encontrado: {rel[:10]}"
+        )
 
     def test_includes_at_least_one_profile_descriptor(self) -> None:
         files = _collect_files(_PROJECT_ROOT)
@@ -132,32 +131,31 @@ class TestCollectFiles:
 
 
 class TestPublishTemplate:
-
     def test_creates_tarball(self, tmp_path: Path) -> None:
         result = publish_template(output_dir=tmp_path, project_root=_PROJECT_ROOT)
-        assert (
-            result.tarball_path.exists()
-        ), f"Tarball não criado: {result.tarball_path}"
+        assert result.tarball_path.exists(), (
+            f"Tarball não criado: {result.tarball_path}"
+        )
 
     def test_creates_manifest(self, tmp_path: Path) -> None:
         result = publish_template(output_dir=tmp_path, project_root=_PROJECT_ROOT)
-        assert (
-            result.manifest_path.exists()
-        ), f"Manifesto não criado: {result.manifest_path}"
+        assert result.manifest_path.exists(), (
+            f"Manifesto não criado: {result.manifest_path}"
+        )
 
     def test_tarball_is_valid_gz(self, tmp_path: Path) -> None:
         result = publish_template(output_dir=tmp_path, project_root=_PROJECT_ROOT)
-        assert tarfile.is_tarfile(
-            result.tarball_path
-        ), "O tarball não é um arquivo tar válido"
+        assert tarfile.is_tarfile(result.tarball_path), (
+            "O tarball não é um arquivo tar válido"
+        )
 
     def test_tarball_contains_scaffold_py(self, tmp_path: Path) -> None:
         result = publish_template(output_dir=tmp_path, project_root=_PROJECT_ROOT)
         with tarfile.open(result.tarball_path, "r:gz") as tar:
             names = tar.getnames()
-        assert (
-            "scripts/scaffold.py" in names
-        ), f"scaffold.py ausente no tarball; nomes: {names[:10]}"
+        assert "scripts/scaffold.py" in names, (
+            f"scaffold.py ausente no tarball; nomes: {names[:10]}"
+        )
 
     def test_tarball_contains_readme(self, tmp_path: Path) -> None:
         result = publish_template(output_dir=tmp_path, project_root=_PROJECT_ROOT)
@@ -237,7 +235,6 @@ class TestPublishTemplate:
 
 
 class TestPublishCLI:
-
     def _run(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
             [_PYTHON, str(_SCRIPTS_DIR / "scaffold.py"), *args],
@@ -247,9 +244,9 @@ class TestPublishCLI:
 
     def test_help_mentions_publish(self) -> None:
         proc = self._run("--help")
-        assert (
-            "--publish" in proc.stdout
-        ), f"--publish ausente no --help; stdout: {proc.stdout[:300]}"
+        assert "--publish" in proc.stdout, (
+            f"--publish ausente no --help; stdout: {proc.stdout[:300]}"
+        )
 
     def test_help_mentions_output_dir(self) -> None:
         proc = self._run("--help")
@@ -287,18 +284,18 @@ class TestPublishCLI:
     def test_publish_json_manifest_file_exists(self, tmp_path: Path) -> None:
         proc = self._run("--publish", "--json", "--output-dir", str(tmp_path))
         data = json.loads(proc.stdout)
-        assert Path(
-            data["manifest"]
-        ).exists(), f"Manifesto não existe: {data['manifest']}"
+        assert Path(data["manifest"]).exists(), (
+            f"Manifesto não existe: {data['manifest']}"
+        )
 
     def test_publish_json_created_at_is_iso(self, tmp_path: Path) -> None:
         proc = self._run("--publish", "--json", "--output-dir", str(tmp_path))
         data = json.loads(proc.stdout)
         created_at = data.get("created_at", "")
         # America/Sao_Paulo com offset (ISO 8601), não mais UTC com "Z"
-        assert (
-            datetime.fromisoformat(created_at).utcoffset() is not None
-        ), f"created_at inválido: {created_at}"
+        assert datetime.fromisoformat(created_at).utcoffset() is not None, (
+            f"created_at inválido: {created_at}"
+        )
 
     def test_publish_output_dir_flag(self, tmp_path: Path) -> None:
         custom_dir = tmp_path / "my-releases"

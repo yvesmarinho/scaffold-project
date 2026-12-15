@@ -159,22 +159,22 @@ def test_complete_objective_all_variables(tmp_path):
     poc_output = Path("/tmp/objetivo-poc-complete.yaml")
     poc_output.write_text(content)
 
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("✅ POC gerado com sucesso!")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
     print(f"📄 Arquivo gerado: {poc_output}")
     print(f"📊 Tamanho: {len(content)} bytes")
     print(f"📋 Linhas: {len(content.splitlines())}")
     print("\n🔍 Preview (primeiras 30 linhas):")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
     for i, line in enumerate(content.splitlines()[:30], 1):
         print(f"{i:3d} | {line}")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
     print("\n💡 Use este arquivo como base para:")
     print("   1. Validar template objetivo-init-template.yaml")
     print("   2. Criar objetivo.yaml para projetos reais")
     print("   3. Testar integração com SpecKit")
-    print(f"{'='*80}\n")
+    print(f"{'=' * 80}\n")
 
     # Retorna o path para uso em pytest
     return 0  # Success
@@ -214,10 +214,10 @@ def test_minimal_objective_required_only(tmp_path):
     poc_minimal = Path("/tmp/objetivo-poc-minimal.yaml")
     poc_minimal.write_text(content)
 
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("✅ POC Minimal gerado!")
     print(f"📄 Arquivo: {poc_minimal}")
-    print(f"{'='*80}\n")
+    print(f"{'=' * 80}\n")
 
     return 0  # Success
 

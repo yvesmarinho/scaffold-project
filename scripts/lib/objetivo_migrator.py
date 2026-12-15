@@ -280,14 +280,10 @@ class ObjetivoMigrator:
         """
         # Check for v2.0 indicators first (more specific)
         # Strong v2.0 signal: has version: "2.0" AND markdown sections
-        if 'version: "2.0"' in content and any(
-            f"## {i}️⃣" in content for i in [1, 2, 3]
-        ):
+        if 'version: "2.0"' in content and any(f"## {i}️⃣" in content for i in [1, 2, 3]):
             return "2.0"
 
-        if "version: '2.0'" in content and any(
-            f"## {i}️⃣" in content for i in [1, 2, 3]
-        ):
+        if "version: '2.0'" in content and any(f"## {i}️⃣" in content for i in [1, 2, 3]):
             return "2.0"
 
         # Check for v1.0 indicators - top-level YAML keys

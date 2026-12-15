@@ -67,7 +67,12 @@ def test_modo_invalido_levanta_erro_semantico(tmp_path: Path):
 
 def test_repo_inexistente_levanta_erro(tmp_path: Path):
     with pytest.raises(NotADirectoryError):
-        run_scan(tmp_path / "nao-existe", "history", which=_which_ok, runner=_fake_runner(0, []))
+        run_scan(
+            tmp_path / "nao-existe",
+            "history",
+            which=_which_ok,
+            runner=_fake_runner(0, []),
+        )
 
 
 # --- Dependência externa indisponível ----------------------------------------
@@ -88,7 +93,12 @@ def test_timeout_do_gitleaks_levanta_timeout(tmp_path: Path):
 
 def test_erro_de_execucao_levanta_execution_error(tmp_path: Path):
     with pytest.raises(GitleaksExecutionError):
-        run_scan(tmp_path, "history", which=_which_ok, runner=_fake_runner(2, None, "config inválida"))
+        run_scan(
+            tmp_path,
+            "history",
+            which=_which_ok,
+            runner=_fake_runner(2, None, "config inválida"),
+        )
 
 
 def test_relatorio_corrompido_levanta_execution_error(tmp_path: Path):
@@ -111,7 +121,9 @@ def test_comando_sempre_usa_redact_e_config(tmp_path: Path):
 
 
 def test_achados_sao_retornados_sem_o_segredo(tmp_path: Path):
-    result = run_scan(tmp_path, "history", which=_which_ok, runner=_fake_runner(1, [FINDING]))
+    result = run_scan(
+        tmp_path, "history", which=_which_ok, runner=_fake_runner(1, [FINDING])
+    )
     assert isinstance(result, ScanResult)
     assert result.leaks == 1
     assert result.findings[0].rule == "github-pat"
@@ -130,7 +142,9 @@ def test_sem_achados_resultado_limpo(tmp_path: Path):
 
 def test_cli_exit_1_com_vazamento(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("scripts.secrets_scan.shutil.which", _which_ok)
-    monkeypatch.setattr("scripts.secrets_scan.subprocess.run", _fake_runner(1, [FINDING]))
+    monkeypatch.setattr(
+        "scripts.secrets_scan.subprocess.run", _fake_runner(1, [FINDING])
+    )
     assert main(["--mode", "history", "--repo", str(tmp_path)]) == 1
 
 

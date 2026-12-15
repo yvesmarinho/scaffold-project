@@ -35,15 +35,15 @@ def test_profiles_applied_populated(tmp_path):
 
     # Verificações
     assert len(all_profiles) > 0, "profiles_applied não deveria estar vazio"
-    assert (
-        domain_profile in all_profiles
-    ), f"Perfil de domínio '{domain_profile}' deveria estar presente"
+    assert domain_profile in all_profiles, (
+        f"Perfil de domínio '{domain_profile}' deveria estar presente"
+    )
 
     # Verifica que transversais estão incluídos
     for transversal in SPECKIT_TRANSVERSAL_PROFILES:
-        assert (
-            transversal in all_profiles
-        ), f"Perfil transversal '{transversal}' deveria estar presente"
+        assert transversal in all_profiles, (
+            f"Perfil transversal '{transversal}' deveria estar presente"
+        )
 
 
 def test_profiles_applied_with_extras():
@@ -97,9 +97,9 @@ def test_profiles_calculation_matches_ui():
         # Lógica de new_project.py (deveria ser idêntica)
         new_project_result = [domain_profile] + extras + SPECKIT_TRANSVERSAL_PROFILES
 
-        assert (
-            ui_result == new_project_result
-        ), f"Cálculo de perfis diverge entre ui.py e new_project.py para domínio '{domain}'"
+        assert ui_result == new_project_result, (
+            f"Cálculo de perfis diverge entre ui.py e new_project.py para domínio '{domain}'"
+        )
 
 
 def test_scaffold_state_yaml_structure():
@@ -132,17 +132,17 @@ def test_scaffold_state_yaml_structure():
 
     # Verificações
     for key in expected_keys:
-        assert (
-            key in sample_state
-        ), f"Campo '{key}' deveria estar presente em .scaffold-state.yaml"
+        assert key in sample_state, (
+            f"Campo '{key}' deveria estar presente em .scaffold-state.yaml"
+        )
 
-    assert isinstance(
-        sample_state["profiles_applied"], list
-    ), "profiles_applied deveria ser uma lista"
+    assert isinstance(sample_state["profiles_applied"], list), (
+        "profiles_applied deveria ser uma lista"
+    )
 
-    assert (
-        len(sample_state["profiles_applied"]) > 0
-    ), "profiles_applied NÃO deveria estar vazio (BUG-#2 fix)"
+    assert len(sample_state["profiles_applied"]) > 0, (
+        "profiles_applied NÃO deveria estar vazio (BUG-#2 fix)"
+    )
 
 
 @pytest.mark.integration
@@ -216,12 +216,12 @@ def test_commit_order_logic():
         "git.create_initial_commit",
         "git.tag_scaffold",
     }, f"chamadas não encontradas em {fonte.name}: {linhas}"
-    assert (
-        linhas["write_scaffold_state"] < linhas["git.create_initial_commit"]
-    ), "Estado deve ser escrito ANTES do commit"
-    assert (
-        linhas["git.create_initial_commit"] < linhas["git.tag_scaffold"]
-    ), "Commit deve ser criado ANTES da tag"
+    assert linhas["write_scaffold_state"] < linhas["git.create_initial_commit"], (
+        "Estado deve ser escrito ANTES do commit"
+    )
+    assert linhas["git.create_initial_commit"] < linhas["git.tag_scaffold"], (
+        "Commit deve ser criado ANTES da tag"
+    )
 
 
 def test_profiles_not_empty_edge_cases():

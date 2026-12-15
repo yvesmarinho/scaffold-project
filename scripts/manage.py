@@ -1878,10 +1878,10 @@ class EnterpriseAnsibleApp(App[None]):
     def _run_command(self, cmd: str, label: str = "") -> None:
         """Run shell command with live output in RichLog."""
         log = self.query_one("#output-log", RichLog)
-        self.call_from_thread(log.write, f"\n[bold cyan]{'─'*60}[/bold cyan]")
+        self.call_from_thread(log.write, f"\n[bold cyan]{'─' * 60}[/bold cyan]")
         self.call_from_thread(log.write, f"[bold yellow]▶  {label}[/bold yellow]")
         self.call_from_thread(log.write, f"[dim]$ {cmd}[/dim]")
-        self.call_from_thread(log.write, f"[bold cyan]{'─'*60}[/bold cyan]")
+        self.call_from_thread(log.write, f"[bold cyan]{'─' * 60}[/bold cyan]")
 
         try:
             # shell=True intencional: comandos do menu podem usar sintaxe de shell;

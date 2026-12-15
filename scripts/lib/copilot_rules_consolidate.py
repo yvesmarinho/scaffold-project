@@ -92,9 +92,9 @@ def merge_markdown_sections(files: list[Path]) -> str:
 
     # Coletar cabeçalhos (tudo antes do primeiro ##)
     headers = []
-    all_sections: dict[str, tuple[str, int]] = (
-        {}
-    )  # título -> (conteúdo, prioridade_arquivo)
+    all_sections: dict[
+        str, tuple[str, int]
+    ] = {}  # título -> (conteúdo, prioridade_arquivo)
 
     for idx, file in enumerate(files):
         content = file.read_text(encoding="utf-8")

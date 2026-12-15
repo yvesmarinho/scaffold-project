@@ -176,6 +176,6 @@ def test_projeto_gerado_passa_tsc_jest_lint_build(tmp_path: Path) -> None:
             text=True,
             timeout=600,
         )
-        assert (
-            proc.returncode == 0
-        ), f"pnpm {' '.join(args)}:\n{proc.stdout[-3000:]}{proc.stderr[-2000:]}"
+        assert proc.returncode == 0, (
+            f"pnpm {' '.join(args)}:\n{proc.stdout[-3000:]}{proc.stderr[-2000:]}"
+        )

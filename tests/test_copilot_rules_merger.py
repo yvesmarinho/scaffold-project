@@ -245,7 +245,9 @@ def test_07_should_skip_if_already_updated(merger, sample_rules_v2):
     template_rules = merger._parse_rules_file(sample_rules_v2)
 
     decision = merger._should_merge(
-        template_rules, template_rules, ".copilot-rules.md"  # Existing == Template
+        template_rules,
+        template_rules,
+        ".copilot-rules.md",  # Existing == Template
     )
 
     assert not decision.should_merge
@@ -335,9 +337,9 @@ def test_12_full_merge_generates_valid_rules(
     # Validar arquivo mesclado
     merged_content = existing_path.read_text(encoding="utf-8")
     assert merged_content.startswith("# GitHub Copilot"), "Should have header"
-    assert (
-        "## 1." in merged_content or "## 2." in merged_content
-    ), "Should have sections"
+    assert "## 1." in merged_content or "## 2." in merged_content, (
+        "Should have sections"
+    )
     assert "Custom Project Rules" in merged_content, "Should preserve custom"
 
 

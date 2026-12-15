@@ -126,12 +126,12 @@ class ValidationResult:
     def detailed_report(self) -> str:
         """Generate detailed validation report"""
         lines = [
-            f"\n{'='*80}",
+            f"\n{'=' * 80}",
             f"Validation Report: {self.layer_from.value.upper()} → {self.layer_to.value.upper()}",
-            f"{'='*80}",
+            f"{'=' * 80}",
             f"Status: {'✅ PASSED' if self.passed else '❌ FAILED'}",
             f"Errors: {len(self.errors)} | Warnings: {len(self.warnings)} | Info: {len(self.infos)}",
-            f"{'='*80}\n",
+            f"{'=' * 80}\n",
         ]
 
         if self.errors:

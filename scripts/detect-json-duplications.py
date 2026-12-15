@@ -150,7 +150,7 @@ def main() -> None:
         if scan_file(file):
             issues_count += 1
 
-    log.info(f"\n{'='*60}")
+    log.info(f"\n{'=' * 60}")
     if issues_count > 0:
         log.warning(f"⚠️  {issues_count} file(s) com duplicações")
         log.warning("Execute: python scripts/fix-json-duplications.py .")
