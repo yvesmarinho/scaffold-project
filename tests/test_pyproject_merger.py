@@ -208,7 +208,9 @@ def test_06_should_skip_if_already_updated(merger, sample_pyproject_v2):
     template_proj = merger._parse_pyproject(sample_pyproject_v2)
 
     decision = merger._should_merge(
-        template_proj, template_proj, "pyproject.toml"  # Existing == Template
+        template_proj,
+        template_proj,
+        "pyproject.toml",  # Existing == Template
     )
 
     assert not decision.should_merge

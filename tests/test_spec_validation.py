@@ -211,9 +211,9 @@ class TestBusinessToProduct:
 
     def test_vision_too_long(self, temp_feature_dir, minimal_objetivo_yaml):
         """Should warn if product vision > 3 sentences"""
-        minimal_objetivo_yaml["produto"][
-            "visao_alto_nivel"
-        ] = "First sentence. Second sentence. Third sentence. Fourth sentence. Fifth sentence."
+        minimal_objetivo_yaml["produto"]["visao_alto_nivel"] = (
+            "First sentence. Second sentence. Third sentence. Fourth sentence. Fifth sentence."
+        )
 
         objetivo_file = temp_feature_dir / "objetivo.yaml"
         objetivo_file.write_text(yaml.dump(minimal_objetivo_yaml))
@@ -281,7 +281,8 @@ class TestProductToArchitecture:
         """Should warn if spec.md doesn't reference objetivo.yaml"""
         spec_file = temp_feature_dir / "spec.md"
         # Include P1 story to avoid error, test only warning
-        spec_file.write_text(dedent("""
+        spec_file.write_text(
+            dedent("""
             # Feature Spec
 
             No business context here.
@@ -289,7 +290,8 @@ class TestProductToArchitecture:
             ## User Stories
 
             **P1**: As a user, I want something.
-        """))
+        """)
+        )
 
         validator = SpecValidator(temp_feature_dir)
         result = validator.validate_layer_transition("product", "architecture")
@@ -302,14 +304,16 @@ class TestProductToArchitecture:
     def test_no_p1_stories(self, temp_feature_dir):
         """Should fail if no P1 user stories found"""
         spec_file = temp_feature_dir / "spec.md"
-        spec_file.write_text(dedent("""
+        spec_file.write_text(
+            dedent("""
             # Feature Spec
 
             ## User Stories
 
             ### US-001 *(P2)*
             As a user, I want something.
-        """))
+        """)
+        )
 
         validator = SpecValidator(temp_feature_dir)
         result = validator.validate_layer_transition("product", "architecture")
@@ -320,13 +324,15 @@ class TestProductToArchitecture:
     def test_no_acceptance_criteria_warning(self, temp_feature_dir):
         """Should warn if no Given/When/Then acceptance criteria"""
         spec_file = temp_feature_dir / "spec.md"
-        spec_file.write_text(dedent("""
+        spec_file.write_text(
+            dedent("""
             # Feature Spec
 
             **P1**: As a user, I want something.
 
             Requirements: Must do X, Y, Z.
-        """))
+        """)
+        )
 
         validator = SpecValidator(temp_feature_dir)
         result = validator.validate_layer_transition("product", "architecture")
@@ -337,7 +343,8 @@ class TestProductToArchitecture:
     def test_no_functional_requirements_warning(self, temp_feature_dir):
         """Should warn if no FR-001 numbered requirements"""
         spec_file = temp_feature_dir / "spec.md"
-        spec_file.write_text(dedent("""
+        spec_file.write_text(
+            dedent("""
             # Feature Spec
 
             **P1**: As a user, I want something.
@@ -349,7 +356,8 @@ class TestProductToArchitecture:
             Requirements:
             - Must do X
             - Must do Y
-        """))
+        """)
+        )
 
         validator = SpecValidator(temp_feature_dir)
         result = validator.validate_layer_transition("product", "architecture")
@@ -424,7 +432,8 @@ class TestArchitectureToImplementation:
     def test_adr_missing_alternatives(self, temp_feature_dir):
         """Should warn if ADR missing 'Alternatives Considered'"""
         plan_file = temp_feature_dir / "plan.md"
-        plan_file.write_text(dedent("""
+        plan_file.write_text(
+            dedent("""
             # Plan
 
             ### ADR-001: Test Decision
@@ -432,7 +441,8 @@ class TestArchitectureToImplementation:
             **Status**: Accepted
             **Decision**: We chose option A
             **Rationale**: It's the best
-        """))
+        """)
+        )
 
         validator = SpecValidator(temp_feature_dir)
         result = validator.validate_layer_transition("architecture", "implementation")
@@ -446,7 +456,8 @@ class TestArchitectureToImplementation:
     def test_no_component_design_warning(self, temp_feature_dir):
         """Should warn if no component design section"""
         plan_file = temp_feature_dir / "plan.md"
-        plan_file.write_text(dedent("""
+        plan_file.write_text(
+            dedent("""
             # Plan
 
             ### ADR-001: Test
@@ -454,7 +465,8 @@ class TestArchitectureToImplementation:
             **Alternatives Considered**: Option B
 
             Implementation steps here.
-        """))
+        """)
+        )
 
         validator = SpecValidator(temp_feature_dir)
         result = validator.validate_layer_transition("architecture", "implementation")
@@ -465,7 +477,8 @@ class TestArchitectureToImplementation:
     def test_no_implementation_strategy_warning(self, temp_feature_dir):
         """Should warn if no implementation strategy section"""
         plan_file = temp_feature_dir / "plan.md"
-        plan_file.write_text(dedent("""
+        plan_file.write_text(
+            dedent("""
             # Plan
 
             ### ADR-001: Test
@@ -473,7 +486,8 @@ class TestArchitectureToImplementation:
 
             ## Component Design
             Components here.
-        """))
+        """)
+        )
 
         validator = SpecValidator(temp_feature_dir)
         result = validator.validate_layer_transition("architecture", "implementation")

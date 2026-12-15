@@ -205,7 +205,9 @@ def test_06_should_skip_if_already_updated(merger, sample_workflow_v2):
     template_wf = merger._parse_workflow(sample_workflow_v2)
 
     decision = merger._should_merge(
-        template_wf, template_wf, "test.yml"  # Existing == Template
+        template_wf,
+        template_wf,
+        "test.yml",  # Existing == Template
     )
 
     assert not decision.should_merge

@@ -40,10 +40,10 @@ def flow_publish(args: argparse.Namespace) -> int:
 
     if use_json:
         output = {
-            "success":    True,
-            "version":    result.version,
-            "tarball":    str(result.tarball_path),
-            "manifest":   str(result.manifest_path),
+            "success": True,
+            "version": result.version,
+            "tarball": str(result.tarball_path),
+            "manifest": str(result.manifest_path),
             "file_count": result.file_count,
             "size_bytes": result.size_bytes,
             "created_at": result.created_at,

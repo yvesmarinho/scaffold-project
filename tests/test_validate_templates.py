@@ -216,8 +216,8 @@ if __name__ == "__main__":
             print(f"❌ {test.__name__}: Unexpected error: {e}")
             failed += 1
 
-    print(f"\n{'='*70}")
+    print(f"\n{'=' * 70}")
     print(f"Tests passed: {passed}/{len(tests)}")
-    print(f"{'='*70}")
+    print(f"{'=' * 70}")
 
     sys.exit(0 if failed == 0 else 1)

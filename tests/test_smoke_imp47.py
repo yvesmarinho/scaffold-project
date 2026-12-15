@@ -178,7 +178,10 @@ def test_config_from_state_nested_folder_bug_scenario():
     # NÃO deve criar pasta aninhada
     assert config.project_path == Path("/home/user/Vya-Jobs/enterprise-python-analysis")
     # Verifica que NÃO é a pasta aninhada
-    assert str(config.project_path) != "/home/user/Vya-Jobs/enterprise-python-analysis/enterprise-python-analysis"
+    assert (
+        str(config.project_path)
+        != "/home/user/Vya-Jobs/enterprise-python-analysis/enterprise-python-analysis"
+    )
 
 
 def test_config_from_state_preserves_other_fields():
@@ -268,7 +271,9 @@ def test_config_from_state_deeply_nested_path():
     config = config_from_state(state, override_target=override_target)
 
     assert config.target_dir == Path("/home/user/workspace/subdir1/subdir2")
-    assert config.project_path == Path("/home/user/workspace/subdir1/subdir2/deep-project")
+    assert config.project_path == Path(
+        "/home/user/workspace/subdir1/subdir2/deep-project"
+    )
 
 
 if __name__ == "__main__":

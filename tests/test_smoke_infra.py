@@ -50,7 +50,9 @@ def test_ci_workflow_skipped_if_exists(make_project_config, language: str) -> No
     generate_ci_workflow(cfg)
     result2 = generate_ci_workflow(cfg)
 
-    assert result2.status == "skipped", f"[{language}] deveria ser skipped, got={result2.status!r}"
+    assert result2.status == "skipped", (
+        f"[{language}] deveria ser skipped, got={result2.status!r}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -169,7 +171,9 @@ def test_runbook_contains_terraform_aws_section(make_project_config) -> None:
 
 def test_runbook_contains_python_fastapi_section(make_project_config) -> None:
     """Com python-fastapi em extra_profiles, RUNBOOK contém comandos FastAPI."""
-    cfg = make_project_config("programming", "python", extra_profiles=["python-fastapi"])
+    cfg = make_project_config(
+        "programming", "python", extra_profiles=["python-fastapi"]
+    )
     result = generate_runbook(cfg)
 
     content = result.path.read_text()
@@ -212,7 +216,9 @@ def test_runbook_generic_content_always_present(make_project_config) -> None:
 
 def test_runbook_unknown_profile_no_extra_sections(make_project_config) -> None:
     """Perfil desconhecido não injeta seções extras (sem crash)."""
-    cfg = make_project_config("programming", "python", extra_profiles=["unknown-profile"])
+    cfg = make_project_config(
+        "programming", "python", extra_profiles=["unknown-profile"]
+    )
     result = generate_runbook(cfg)
 
     content = result.path.read_text()

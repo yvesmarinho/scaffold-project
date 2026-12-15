@@ -113,9 +113,7 @@ def validate_pyproject_toml() -> bool:
         try:
             import tomli as tomllib  # type: ignore[import-not-found, no-redef]  # fallback Python<3.11 (requires-python>=3.12)
         except ImportError:
-            log.warning(
-                "⚠️  toml library not available (skipping pyproject.toml check)"
-            )
+            log.warning("⚠️  toml library not available (skipping pyproject.toml check)")
             return True  # Skip validation if no TOML parser
 
     try:

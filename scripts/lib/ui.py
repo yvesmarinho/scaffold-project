@@ -666,12 +666,9 @@ def _collect_extra_profiles(domain: str, language: str) -> list[str]:
     available_extras = [p for p in ALL_SELECTABLE_PROFILES if p != domain_profile]
 
     console.print(
-        f"\n  [cyan][8] Perfis adicionais além de "
-        f"[bold]{domain_profile}[/bold]?[/cyan]"
+        f"\n  [cyan][8] Perfis adicionais além de [bold]{domain_profile}[/bold]?[/cyan]"
     )
-    console.print(
-        "      [dim]devops-security incluído sempre — " "não aparece aqui[/dim]"
-    )
+    console.print("      [dim]devops-security incluído sempre — não aparece aqui[/dim]")
     console.print(
         f"      [bold cyan][1][/bold cyan]  "
         f"Apenas meu domínio ({domain_profile})  [dim](default)[/dim]"

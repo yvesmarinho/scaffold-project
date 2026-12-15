@@ -38,9 +38,9 @@ def test_templates_path_existe_ou_esta_marcado_pendente(name, data):
     if not path:
         return
     exists = (_ROOT / path).is_dir()
-    assert (
-        exists or data.get("templates_status") == "pendente"
-    ), f"{name}: templates_path inexistente sem templates_status: pendente"
+    assert exists or data.get("templates_status") == "pendente", (
+        f"{name}: templates_path inexistente sem templates_status: pendente"
+    )
 
 
 @pytest.mark.parametrize(

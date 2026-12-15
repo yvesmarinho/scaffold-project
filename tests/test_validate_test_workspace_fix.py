@@ -73,17 +73,17 @@ class TestBug20MCP:
             # Configuração HTTP nativa
             url = github_server.get("url")
             assert url, "Configuração HTTP deve ter campo 'url'"
-            assert (
-                "githubcopilot.com" in url or "github.com" in url
-            ), f"URL suspeita: {url}"
+            assert "githubcopilot.com" in url or "github.com" in url, (
+                f"URL suspeita: {url}"
+            )
         else:
             # Configuração via npx (também aceitável)
             command = github_server.get("command")
             args = github_server.get("args", [])
             assert command == "npx", f"Comando esperado 'npx', encontrado '{command}'"
-            assert (
-                "@modelcontextprotocol/server-github" in args
-            ), "Args devem incluir @modelcontextprotocol/server-github"
+            assert "@modelcontextprotocol/server-github" in args, (
+                "Args devem incluir @modelcontextprotocol/server-github"
+            )
 
     def test_github_server_no_obsolete_fields(self, workspace_path):
         """Verificar que campos obsoletos (stdio) foram removidos."""
@@ -124,12 +124,12 @@ class TestBug17TimeTracker:
         assert prompt is not None, "Nenhum wrapper de session-start encontrado"
 
         content = prompt.read_text(encoding="utf-8")
-        assert (
-            "python scripts/session-manager.py start --json" in content
-        ), "Wrapper de session-start não usa scripts/session-manager.py"
-        assert (
-            "Passo 6.5" not in content
-        ), "Wrapper de session-start ainda contém fluxo legado numerado"
+        assert "python scripts/session-manager.py start --json" in content, (
+            "Wrapper de session-start não usa scripts/session-manager.py"
+        )
+        assert "Passo 6.5" not in content, (
+            "Wrapper de session-start ainda contém fluxo legado numerado"
+        )
 
     def test_session_manager_script_exists(self, workspace_path):
         """Verificar que session-manager.py foi deployado."""
@@ -173,9 +173,9 @@ class TestBug18ObjetivoYaml:
         assert "project" in data, "objetivo.yaml deve ter seção 'project'"
         project = data["project"]
         assert "name" in project, "project deve ter campo 'name'"
-        assert (
-            project["name"] == "test-workspace-fix"
-        ), f"Nome do projeto incorreto: {project.get('name')}"
+        assert project["name"] == "test-workspace-fix", (
+            f"Nome do projeto incorreto: {project.get('name')}"
+        )
 
 
 class TestBug19GitValidators:
@@ -192,9 +192,9 @@ class TestBug19GitValidators:
         content = script.read_text(encoding="utf-8")
 
         # Check for basic Python syntax (no syntax errors on read)
-        assert (
-            "def " in content or "class " in content
-        ), "git_validators.py não contém funções ou classes Python"
+        assert "def " in content or "class " in content, (
+            "git_validators.py não contém funções ou classes Python"
+        )
 
 
 class TestCriticalFiles:
@@ -266,9 +266,9 @@ class TestScaffoldUpgradeLog:
         content = latest_log.read_text(encoding="utf-8")
 
         # Verificar que contém estatísticas de upgrade
-        assert (
-            "created:" in content or "skipped:" in content or "merged:" in content
-        ), f"Log {latest_log.name} não contém estatísticas de scaffold"
+        assert "created:" in content or "skipped:" in content or "merged:" in content, (
+            f"Log {latest_log.name} não contém estatísticas de scaffold"
+        )
 
 
 # ===========================================================================

@@ -76,18 +76,18 @@ def test_multiline_placeholder_expansion():
     assert "Feature 3: API endpoints" in content, "FEATURE_3 should be expanded"
 
     assert "100% test coverage" in content, "EXPECTED_OUTCOME_1 should be expanded"
-    assert (
-        "Zero security vulnerabilities" in content
-    ), "EXPECTED_OUTCOME_2 should be expanded"
+    assert "Zero security vulnerabilities" in content, (
+        "EXPECTED_OUTCOME_2 should be expanded"
+    )
 
     assert "PostgreSQL database" in content, "INFRASTRUCTURE_1 should be expanded"
     assert "Docker containers" in content, "INFRASTRUCTURE_2 should be expanded"
 
     # Verify NO unexpanded base placeholders remain
     assert "{{FEATURE}}" not in content, "Base FEATURE placeholder should be gone"
-    assert (
-        "{{EXPECTED_OUTCOME}}" not in content
-    ), "Base EXPECTED_OUTCOME placeholder should be gone"
+    assert "{{EXPECTED_OUTCOME}}" not in content, (
+        "Base EXPECTED_OUTCOME placeholder should be gone"
+    )
 
     print("✅ Multiline placeholder expansion works")
 
@@ -103,9 +103,9 @@ def test_default_placeholders():
     content = wizard._render_template(answers)
 
     # Verify defaults are applied
-    assert (
-        "Workflow baseado em objetivo.yaml" in content
-    ), "WORKFLOW_OBJETIVO should have default"
+    assert "Workflow baseado em objetivo.yaml" in content, (
+        "WORKFLOW_OBJETIVO should have default"
+    )
     assert "Geração automática" in content, "WORKFLOW_SPECIFY should have default"
 
     print("✅ Default placeholder values work")

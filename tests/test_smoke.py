@@ -55,9 +55,9 @@ def test_copilot_rules_smoke_created(
     cfg = make_project_config(domain, language)
     result = generate_copilot_rules(cfg)
 
-    assert (
-        result.status == "created"
-    ), f"[{domain}×{language}] status={result.status!r}: {result.message}"
+    assert result.status == "created", (
+        f"[{domain}×{language}] status={result.status!r}: {result.message}"
+    )
 
 
 @pytest.mark.parametrize("domain,language", COMBOS, ids=COMBO_IDS)
@@ -70,12 +70,12 @@ def test_copilot_rules_smoke_content(
     content = result.path.read_text(encoding="utf-8")
 
     assert len(content) > 200, f"[{domain}×{language}] conteúdo suspeitosamente curto"
-    assert (
-        cfg.project_name in content
-    ), f"[{domain}×{language}] project_name não substituído"
-    assert (
-        "{{" not in content
-    ), f"[{domain}×{language}] placeholder não-resolvido encontrado no output"
+    assert cfg.project_name in content, (
+        f"[{domain}×{language}] project_name não substituído"
+    )
+    assert "{{" not in content, (
+        f"[{domain}×{language}] placeholder não-resolvido encontrado no output"
+    )
     assert domain in content, f"[{domain}×{language}] domínio ausente no output"
     assert language in content, f"[{domain}×{language}] linguagem ausente no output"
 
@@ -89,9 +89,9 @@ def test_copilot_rules_smoke_idempotent(
     generate_copilot_rules(cfg)  # primeira vez: cria
     result2 = generate_copilot_rules(cfg)  # segunda vez: skip
 
-    assert (
-        result2.status == "skipped"
-    ), f"[{domain}×{language}] arquivo existente deveria ser pulado, got={result2.status!r}"
+    assert result2.status == "skipped", (
+        f"[{domain}×{language}] arquivo existente deveria ser pulado, got={result2.status!r}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -107,9 +107,9 @@ def test_copilot_instructions_smoke_created(
     cfg = make_project_config(domain, language)
     result = generate_copilot_instructions(cfg)
 
-    assert (
-        result.status == "created"
-    ), f"[{domain}×{language}] status={result.status!r}: {result.message}"
+    assert result.status == "created", (
+        f"[{domain}×{language}] status={result.status!r}: {result.message}"
+    )
 
 
 @pytest.mark.parametrize("domain,language", COMBOS, ids=COMBO_IDS)
@@ -123,12 +123,12 @@ def test_copilot_instructions_smoke_content(
 
     assert len(content) > 200, f"[{domain}×{language}] conteúdo suspeitosamente curto"
     assert cfg.project_name in content, f"[{domain}×{language}] project_name ausente"
-    assert (
-        "applyTo" in content
-    ), f"[{domain}×{language}] YAML frontmatter 'applyTo' ausente"
-    assert (
-        "{{" not in content
-    ), f"[{domain}×{language}] placeholder não-resolvido encontrado"
+    assert "applyTo" in content, (
+        f"[{domain}×{language}] YAML frontmatter 'applyTo' ausente"
+    )
+    assert "{{" not in content, (
+        f"[{domain}×{language}] placeholder não-resolvido encontrado"
+    )
 
 
 @pytest.mark.parametrize("domain,language", COMBOS, ids=COMBO_IDS)
@@ -140,6 +140,6 @@ def test_copilot_instructions_smoke_idempotent(
     generate_copilot_instructions(cfg)
     result2 = generate_copilot_instructions(cfg)
 
-    assert (
-        result2.status == "skipped"
-    ), f"[{domain}×{language}] esperado 'skipped', got={result2.status!r}"
+    assert result2.status == "skipped", (
+        f"[{domain}×{language}] esperado 'skipped', got={result2.status!r}"
+    )

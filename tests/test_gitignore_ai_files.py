@@ -27,7 +27,9 @@ sys.path.insert(0, str(_PROJECT_ROOT / "scripts"))
 
 from lib.project import _GITIGNORE  # noqa: E402
 
-pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git não disponível")
+pytestmark = pytest.mark.skipif(
+    shutil.which("git") is None, reason="git não disponível"
+)
 
 IGNORED = [
     ".claude/settings.local.json",

@@ -160,9 +160,9 @@ decisoes_iniciais:
             cwd=tmp_path,
         )
 
-        assert (
-            result.returncode == 0
-        ), f"Expected exit 0, got {result.returncode}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        assert result.returncode == 0, (
+            f"Expected exit 0, got {result.returncode}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        )
         assert "✅ Válido" in result.stdout or "sem erros" in result.stdout.lower()
 
     # Test 2: objetivo-validate on invalid file → exit 1 + error message
@@ -183,9 +183,9 @@ decisoes_iniciais:
             cwd=tmp_path,
         )
 
-        assert (
-            result.returncode == 1
-        ), f"Expected exit 1, got {result.returncode}\nstdout:\n{result.stdout}"
+        assert result.returncode == 1, (
+            f"Expected exit 1, got {result.returncode}\nstdout:\n{result.stdout}"
+        )
         assert "❌" in result.stdout or "erro" in result.stdout.lower()
         # Should mention missing sections
         assert "seção" in result.stdout.lower() or "section" in result.stdout.lower()
@@ -234,9 +234,9 @@ decisoes_iniciais:
             cwd=tmp_path,
         )
 
-        assert (
-            result.returncode == 0
-        ), f"Expected exit 0, got {result.returncode}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        assert result.returncode == 0, (
+            f"Expected exit 0, got {result.returncode}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        )
         assert output_file.exists(), "Output file not created"
 
         # Check generated file content
@@ -269,9 +269,9 @@ decisoes_iniciais:
         )
 
         assert result.returncode == 1
-        assert (
-            not output_file.exists()
-        ), "Output file should not be created on invalid input"
+        assert not output_file.exists(), (
+            "Output file should not be created on invalid input"
+        )
 
     # Test 6: objetivo-migrate → v2 created, v1 backed up
     def test_objetivo_migrate_creates_v2(
@@ -298,9 +298,9 @@ decisoes_iniciais:
             cwd=tmp_path,
         )
 
-        assert (
-            result.returncode == 0
-        ), f"Expected exit 0, got {result.returncode}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        assert result.returncode == 0, (
+            f"Expected exit 0, got {result.returncode}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        )
         assert backup_file.exists(), "Backup file (.v1) not created"
 
         # Check migrated file has v2.0 format

@@ -436,9 +436,9 @@ class TestValidateCLI:
             capture_output=True,
             text=True,
         )
-        assert (
-            "--validate" in proc.stdout
-        ), f"--validate ausente no --help; stdout: {proc.stdout}"
+        assert "--validate" in proc.stdout, (
+            f"--validate ausente no --help; stdout: {proc.stdout}"
+        )
 
     def test_validate_exits_zero(self):
         proc = self._run()

@@ -49,13 +49,12 @@ _SOC2_TPLDIR = _PROJECT_ROOT / "scaffold" / "templates" / "project" / "soc2-base
 
 
 class TestLgpdBaselineDescriptor:
-
     def test_descriptor_loads(self) -> None:
         """lgpd-baseline é carregado por load_all_descriptors."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
-        assert (
-            "lgpd-baseline" in descriptors
-        ), f"lgpd-baseline não encontrado. Carregados: {list(descriptors.keys())}"
+        assert "lgpd-baseline" in descriptors, (
+            f"lgpd-baseline não encontrado. Carregados: {list(descriptors.keys())}"
+        )
 
     def test_required_fields(self) -> None:
         """Descriptor contém name, layer, version, status, description."""
@@ -97,7 +96,6 @@ class TestLgpdBaselineDescriptor:
 
 
 class TestLgpdBaselineTemplates:
-
     def test_all_declared_templates_exist_on_disk(self) -> None:
         """Todos os templates declarados existem em scaffold/templates/project/lgpd-baseline/."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
@@ -115,16 +113,16 @@ class TestLgpdBaselineTemplates:
     def test_data_mapping_has_base_legal_section(self) -> None:
         """DATA-MAPPING.md contém seção de bases legais (Art. 7º)."""
         content = (_LGPD_TPLDIR / "docs" / "lgpd" / "DATA-MAPPING.md").read_text()
-        assert (
-            "Base Legal" in content or "base legal" in content.lower()
-        ), "DATA-MAPPING.md não tem seção de bases legais"
+        assert "Base Legal" in content or "base legal" in content.lower(), (
+            "DATA-MAPPING.md não tem seção de bases legais"
+        )
 
     def test_data_mapping_references_article_37(self) -> None:
         """DATA-MAPPING.md referencia o Art. 37 (obrigatoriedade do registro)."""
         content = (_LGPD_TPLDIR / "docs" / "lgpd" / "DATA-MAPPING.md").read_text()
-        assert (
-            "Art. 37" in content or "37" in content
-        ), "DATA-MAPPING.md não referencia o Art. 37 da LGPD"
+        assert "Art. 37" in content or "37" in content, (
+            "DATA-MAPPING.md não referencia o Art. 37 da LGPD"
+        )
 
     def test_incident_response_references_anpd(self) -> None:
         """INCIDENT-RESPONSE.md menciona a ANPD."""
@@ -134,9 +132,9 @@ class TestLgpdBaselineTemplates:
     def test_incident_response_has_72h_deadline(self) -> None:
         """INCIDENT-RESPONSE.md menciona prazo de 72 horas para notificação."""
         content = (_LGPD_TPLDIR / "docs" / "lgpd" / "INCIDENT-RESPONSE.md").read_text()
-        assert (
-            "72" in content
-        ), "INCIDENT-RESPONSE.md não menciona o prazo de 72h para notificação"
+        assert "72" in content, (
+            "INCIDENT-RESPONSE.md não menciona o prazo de 72h para notificação"
+        )
 
     def test_secret_scan_uses_gitleaks(self) -> None:
         """secret-scan.yml usa Gitleaks para detecção de segredos."""
@@ -195,9 +193,9 @@ class TestLgpdBaselineTemplates:
             r'token\s*=\s*["\'][^"\']+["\']',
         ]
         for pattern in hardcoded_patterns:
-            assert not re.search(
-                pattern, content, re.IGNORECASE
-            ), f"Possível credencial hardcoded (padrão: {pattern!r})"
+            assert not re.search(pattern, content, re.IGNORECASE), (
+                f"Possível credencial hardcoded (padrão: {pattern!r})"
+            )
 
     def test_makefile_lgpd_has_standard_targets(self) -> None:
         """Makefile.lgpd contém targets obrigatórios."""
@@ -215,13 +213,12 @@ class TestLgpdBaselineTemplates:
     def test_privacy_notice_has_titular_rights(self) -> None:
         """PRIVACY-NOTICE.md cobre os direitos dos titulares (Art. 18)."""
         content = (_LGPD_TPLDIR / "docs" / "lgpd" / "PRIVACY-NOTICE.md").read_text()
-        assert (
-            "Art. 18" in content or "direitos" in content.lower()
-        ), "PRIVACY-NOTICE.md não menciona os direitos dos titulares"
+        assert "Art. 18" in content or "direitos" in content.lower(), (
+            "PRIVACY-NOTICE.md não menciona os direitos dos titulares"
+        )
 
 
 class TestLgpdBaselineComposer:
-
     def test_no_conflicts_with_python_fastapi(self) -> None:
         """lgpd-baseline não conflita com python-fastapi."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
@@ -261,25 +258,25 @@ class TestLgpdBaselineComposer:
         composer.compose(["lgpd-baseline"], cfg)
         result2 = composer.compose(["lgpd-baseline"], cfg)
         assert result2.success
-        assert (
-            result2.created_count == 0
-        ), f"Segunda composição não é idempotente: created={result2.created_count}"
+        assert result2.created_count == 0, (
+            f"Segunda composição não é idempotente: created={result2.created_count}"
+        )
 
     def test_resolve_order_layer2_before_layer4(self) -> None:
         """python-fastapi (layer2) deve vir antes de lgpd-baseline (layer4)."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
         ordered = resolve_order(["lgpd-baseline", "python-fastapi"], descriptors)
-        assert ordered.index("python-fastapi") < ordered.index(
-            "lgpd-baseline"
-        ), f"layer2 deve preceder layer4. Ordem: {ordered}"
+        assert ordered.index("python-fastapi") < ordered.index("lgpd-baseline"), (
+            f"layer2 deve preceder layer4. Ordem: {ordered}"
+        )
 
     def test_resolve_order_layer3_before_layer4(self) -> None:
         """k8s-helm (layer3) deve vir antes de lgpd-baseline (layer4)."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
         ordered = resolve_order(["lgpd-baseline", "k8s-helm"], descriptors)
-        assert ordered.index("k8s-helm") < ordered.index(
-            "lgpd-baseline"
-        ), f"layer3 deve preceder layer4. Ordem: {ordered}"
+        assert ordered.index("k8s-helm") < ordered.index("lgpd-baseline"), (
+            f"layer3 deve preceder layer4. Ordem: {ordered}"
+        )
 
 
 # ===========================================================================
@@ -288,13 +285,12 @@ class TestLgpdBaselineComposer:
 
 
 class TestSoc2BaselineDescriptor:
-
     def test_descriptor_loads(self) -> None:
         """soc2-baseline é carregado por load_all_descriptors."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
-        assert (
-            "soc2-baseline" in descriptors
-        ), f"soc2-baseline não encontrado. Carregados: {list(descriptors.keys())}"
+        assert "soc2-baseline" in descriptors, (
+            f"soc2-baseline não encontrado. Carregados: {list(descriptors.keys())}"
+        )
 
     def test_required_fields(self) -> None:
         """Descriptor contém name, layer, version, status, description."""
@@ -336,7 +332,6 @@ class TestSoc2BaselineDescriptor:
 
 
 class TestSoc2BaselineTemplates:
-
     def test_all_declared_templates_exist_on_disk(self) -> None:
         """Todos os templates declarados existem em scaffold/templates/project/soc2-baseline/."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
@@ -369,16 +364,16 @@ class TestSoc2BaselineTemplates:
     def test_security_policy_requires_mfa(self) -> None:
         """SECURITY-POLICY.md exige MFA para acesso a sistemas."""
         content = (_SOC2_TPLDIR / "docs" / "soc2" / "SECURITY-POLICY.md").read_text()
-        assert (
-            "MFA" in content or "multifator" in content.lower()
-        ), "SECURITY-POLICY.md não menciona MFA"
+        assert "MFA" in content or "multifator" in content.lower(), (
+            "SECURITY-POLICY.md não menciona MFA"
+        )
 
     def test_risk_assessment_has_risk_register(self) -> None:
         """RISK-ASSESSMENT.md contém registro de riscos com probabilidade e impacto."""
         content = (_SOC2_TPLDIR / "docs" / "soc2" / "RISK-ASSESSMENT.md").read_text()
-        assert (
-            "Probabilidade" in content or "Prob." in content
-        ), "RISK-ASSESSMENT.md não tem coluna de Probabilidade"
+        assert "Probabilidade" in content or "Prob." in content, (
+            "RISK-ASSESSMENT.md não tem coluna de Probabilidade"
+        )
         assert "Impacto" in content, "RISK-ASSESSMENT.md não tem coluna de Impacto"
 
     def test_risk_assessment_references_cc3(self) -> None:
@@ -424,7 +419,6 @@ class TestSoc2BaselineTemplates:
 
 
 class TestSoc2BaselineComposer:
-
     def test_no_conflicts_with_python_fastapi(self) -> None:
         """soc2-baseline não conflita com python-fastapi."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
@@ -458,25 +452,25 @@ class TestSoc2BaselineComposer:
         composer.compose(["soc2-baseline"], cfg)
         result2 = composer.compose(["soc2-baseline"], cfg)
         assert result2.success
-        assert (
-            result2.created_count == 0
-        ), f"Segunda composição não é idempotente: created={result2.created_count}"
+        assert result2.created_count == 0, (
+            f"Segunda composição não é idempotente: created={result2.created_count}"
+        )
 
     def test_resolve_order_layer2_before_layer4(self) -> None:
         """python-fastapi (layer2) deve vir antes de soc2-baseline (layer4)."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
         ordered = resolve_order(["soc2-baseline", "python-fastapi"], descriptors)
-        assert ordered.index("python-fastapi") < ordered.index(
-            "soc2-baseline"
-        ), f"layer2 deve preceder layer4. Ordem: {ordered}"
+        assert ordered.index("python-fastapi") < ordered.index("soc2-baseline"), (
+            f"layer2 deve preceder layer4. Ordem: {ordered}"
+        )
 
     def test_resolve_order_layer3_before_layer4(self) -> None:
         """terraform-aws (layer3) deve vir antes de soc2-baseline (layer4)."""
         descriptors = load_all_descriptors(_DESCRIPTORS_DIR)
         ordered = resolve_order(["soc2-baseline", "terraform-aws"], descriptors)
-        assert ordered.index("terraform-aws") < ordered.index(
-            "soc2-baseline"
-        ), f"layer3 deve preceder layer4. Ordem: {ordered}"
+        assert ordered.index("terraform-aws") < ordered.index("soc2-baseline"), (
+            f"layer3 deve preceder layer4. Ordem: {ordered}"
+        )
 
     def test_no_conflicts_between_both_compliance_profiles(self) -> None:
         """lgpd-baseline e soc2-baseline podem coexistir sem conflitos."""

@@ -113,12 +113,12 @@ def test_tarball_gera_o_mesmo_projeto_que_o_repositorio(
     assert len(_arquivos(alvo_repo / "demo-pub")) > 100
     faltando = _arquivos(alvo_repo / "demo-pub") - _arquivos(alvo_pub / "demo-pub")
     sobrando = _arquivos(alvo_pub / "demo-pub") - _arquivos(alvo_repo / "demo-pub")
-    assert (
-        not faltando
-    ), f"ausentes no projeto gerado pelo tarball: {sorted(faltando)[:40]}"
-    assert (
-        not sobrando
-    ), f"extras no projeto gerado pelo tarball: {sorted(sobrando)[:40]}"
+    assert not faltando, (
+        f"ausentes no projeto gerado pelo tarball: {sorted(faltando)[:40]}"
+    )
+    assert not sobrando, (
+        f"extras no projeto gerado pelo tarball: {sorted(sobrando)[:40]}"
+    )
 
 
 def test_tarball_sem_caches_locais(extraido: Path) -> None:

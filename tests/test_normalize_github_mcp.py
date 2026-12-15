@@ -30,7 +30,6 @@ OFFICIAL_URL = OFFICIAL["url"]  # https://api.githubcopilot.com/mcp/
 
 
 class TestNormalizeGithubMcp:
-
     def test_oficial_sem_mudancas(self):
         """Servidor github já oficial não gera mudanças."""
         servers = {
@@ -173,7 +172,6 @@ class TestNormalizeGithubMcp:
 
 
 class TestApplyGithubNormalization:
-
     def test_arquivo_ja_oficial_nao_alterado(self, tmp_path):
         """Arquivo com servidor oficial não é reescrito."""
         mcp_file = tmp_path / "mcp.json"

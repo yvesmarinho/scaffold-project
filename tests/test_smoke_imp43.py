@@ -95,7 +95,6 @@ def _cleanup(*names: str) -> None:
 
 
 class TestFlowNewProfile:
-
     def setup_method(self):
         _cleanup(_TEST_NAME)
 
@@ -224,7 +223,6 @@ class TestFlowNewProfile:
 
 
 class TestCLINewProfile:
-
     def setup_method(self):
         _cleanup(_CLI_NAME)
 
@@ -370,7 +368,6 @@ class TestCLINewProfile:
 
 
 class TestValidateAfterNewProfile:
-
     def setup_method(self):
         _cleanup(_TEST_NAME)
 
@@ -390,6 +387,6 @@ class TestValidateAfterNewProfile:
         errors = [
             (r.name, i.field, i.message) for r in original_results for i in r.errors
         ]
-        assert (
-            errors == []
-        ), f"Erros em descritores originais após new-profile: {errors}"
+        assert errors == [], (
+            f"Erros em descritores originais após new-profile: {errors}"
+        )

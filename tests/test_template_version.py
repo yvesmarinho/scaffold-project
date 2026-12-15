@@ -28,7 +28,8 @@ class TestTemplateVersionParsing:
     def test_parse_valid_frontmatter(self, tmp_path: Path):
         """Parse template with valid YAML frontmatter."""
         template = tmp_path / "spec-template.md"
-        template.write_text(dedent("""
+        template.write_text(
+            dedent("""
             ---
             template_version: "1.2.3"
             last_updated: "2026-04-14"
@@ -36,7 +37,8 @@ class TestTemplateVersionParsing:
             ---
             # Specification Template
             Content here...
-        """).strip())
+        """).strip()
+        )
 
         result = template_version.parse_template_version(template)
 
@@ -50,12 +52,14 @@ class TestTemplateVersionParsing:
     def test_parse_minimal_frontmatter(self, tmp_path: Path):
         """Parse template with minimal required fields."""
         template = tmp_path / "plan-template.md"
-        template.write_text(dedent("""
+        template.write_text(
+            dedent("""
             ---
             template_version: "2.0.0"
             ---
             # Plan Template
-        """).strip())
+        """).strip()
+        )
 
         result = template_version.parse_template_version(template)
 
@@ -76,12 +80,14 @@ class TestTemplateVersionParsing:
     def test_parse_invalid_yaml(self, tmp_path: Path):
         """Return None when YAML is malformed."""
         template = tmp_path / "broken-template.md"
-        template.write_text(dedent("""
+        template.write_text(
+            dedent("""
             ---
             template_version: "1.0.0
             invalid :: yaml : here
             ---
-        """))
+        """)
+        )
 
         result = template_version.parse_template_version(template)
         assert result is None
@@ -89,12 +95,14 @@ class TestTemplateVersionParsing:
     def test_parse_missing_version_field(self, tmp_path: Path):
         """Return None when template_version field is missing."""
         template = tmp_path / "no-version.md"
-        template.write_text(dedent("""
+        template.write_text(
+            dedent("""
             ---
             last_updated: "2026-01-01"
             ---
             Content
-        """))
+        """)
+        )
 
         result = template_version.parse_template_version(template)
         assert result is None
@@ -176,20 +184,24 @@ class TestTemplateScanning:
     def test_scan_directory_with_versioned_templates(self, tmp_path: Path):
         """Scan directory with multiple versioned templates."""
         # Create test templates
-        (tmp_path / "spec-template.md").write_text(dedent("""
+        (tmp_path / "spec-template.md").write_text(
+            dedent("""
             ---
             template_version: "1.0.0"
             ---
             # Spec
-        """).strip())
+        """).strip()
+        )
 
-        (tmp_path / "plan-template.md").write_text(dedent("""
+        (tmp_path / "plan-template.md").write_text(
+            dedent("""
             ---
             template_version: "2.1.3"
             last_updated: "2026-04-14"
             ---
             # Plan
-        """).strip())
+        """).strip()
+        )
 
         result = template_version.scan_templates(tmp_path)
 
@@ -201,12 +213,14 @@ class TestTemplateScanning:
 
     def test_scan_directory_ignores_unversioned_files(self, tmp_path: Path):
         """Scan ignores files without version metadata."""
-        (tmp_path / "versioned.md").write_text(dedent("""
+        (tmp_path / "versioned.md").write_text(
+            dedent("""
             ---
             template_version: "1.0.0"
             ---
             Content
-        """).strip())
+        """).strip()
+        )
 
         (tmp_path / "unversioned.md").write_text("# No frontmatter")
         (tmp_path / "README.md").write_text("# Docs")

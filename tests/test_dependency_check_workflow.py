@@ -93,7 +93,9 @@ def test_dependency_check_workflow_has_pr_trigger():
 
     paths = pr_config["paths"]
     assert "pyproject.toml" in paths, "PR trigger não monitora pyproject.toml"
-    assert any("requirements" in p for p in paths), "PR trigger não monitora requirements*.txt"
+    assert any("requirements" in p for p in paths), (
+        "PR trigger não monitora requirements*.txt"
+    )
 
 
 def test_dependency_check_workflow_has_permissions():
@@ -107,7 +109,9 @@ def test_dependency_check_workflow_has_permissions():
 
     permissions = data["permissions"]
     assert permissions["contents"] == "read", "Permissão de contents incorreta"
-    assert permissions["issues"] == "write", "Permissão de issues incorreta (necessário para criar issues)"
+    assert permissions["issues"] == "write", (
+        "Permissão de issues incorreta (necessário para criar issues)"
+    )
 
 
 def test_dependency_check_workflow_has_main_job():
@@ -141,11 +145,20 @@ def test_dependency_check_workflow_has_steps():
     step_names = [step.get("name", "") for step in steps]
 
     assert any("Checkout" in name for name in step_names), "Sem step de checkout"
-    assert any("Setup Python" in name or "Python" in name for name in step_names), "Sem step de setup Python"
+    assert any("Setup Python" in name or "Python" in name for name in step_names), (
+        "Sem step de setup Python"
+    )
     assert any("pip-audit" in name for name in step_names), "Sem step de pip-audit"
-    assert any("desatualizadas" in name.lower() or "outdated" in name.lower() for name in step_names), "Sem step de dependências desatualizadas"
-    assert any("artifact" in name.lower() for name in step_names), "Sem step de upload artifacts"
-    assert any("issue" in name.lower() for name in step_names), "Sem step de criação de issues"
+    assert any(
+        "desatualizadas" in name.lower() or "outdated" in name.lower()
+        for name in step_names
+    ), "Sem step de dependências desatualizadas"
+    assert any("artifact" in name.lower() for name in step_names), (
+        "Sem step de upload artifacts"
+    )
+    assert any("issue" in name.lower() for name in step_names), (
+        "Sem step de criação de issues"
+    )
 
 
 def test_process_outdated_script_exists():
@@ -172,7 +185,7 @@ def test_process_outdated_script_processes_json():
     # Criar JSON temporário
     test_data = [
         {"name": "package1", "version": "1.0.0", "latest_version": "2.0.0"},
-        {"name": "package2", "version": "0.5.0", "latest_version": "0.9.0"}
+        {"name": "package2", "version": "0.5.0", "latest_version": "0.9.0"},
     ]
 
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -184,10 +197,7 @@ def test_process_outdated_script_processes_json():
 
         # Executar script
         result = subprocess.run(
-            ["python3", str(script)],
-            cwd=tmpdir_path,
-            capture_output=True,
-            text=True
+            ["python3", str(script)], cwd=tmpdir_path, capture_output=True, text=True
         )
 
         # Verificar se houve erro
@@ -241,10 +251,7 @@ def test_process_audit_script_processes_json_no_vulns():
 
         # Executar script
         result = subprocess.run(
-            ["python3", str(script)],
-            cwd=tmpdir,
-            capture_output=True,
-            text=True
+            ["python3", str(script)], cwd=tmpdir, capture_output=True, text=True
         )
 
         # Deve retornar exit code 0 (sem vulnerabilidades)
@@ -270,13 +277,9 @@ def test_process_audit_script_processes_json_with_vulns():
             {
                 "name": "vulnerable-package",
                 "id": "CVE-2024-1234",
-                "fix_versions": ["2.0.0"]
+                "fix_versions": ["2.0.0"],
             },
-            {
-                "name": "another-package",
-                "id": "CVE-2024-5678",
-                "fix_versions": []
-            }
+            {"name": "another-package", "id": "CVE-2024-5678", "fix_versions": []},
         ]
     }
 
@@ -289,10 +292,7 @@ def test_process_audit_script_processes_json_with_vulns():
 
         # Executar script
         result = subprocess.run(
-            ["python3", str(script)],
-            cwd=tmpdir,
-            capture_output=True,
-            text=True
+            ["python3", str(script)], cwd=tmpdir, capture_output=True, text=True
         )
 
         # Deve retornar exit code 1 (vulnerabilidades encontradas)
@@ -308,7 +308,10 @@ def test_process_audit_script_processes_json_with_vulns():
         assert count == "2", f"Contagem incorreta: {count}"
 
         # Deve mencionar vulnerabilidades críticas
-        assert "Vulnerabilidades Críticas" in result.stderr or "vulnerabilidade" in result.stderr.lower()
+        assert (
+            "Vulnerabilidades Críticas" in result.stderr
+            or "vulnerabilidade" in result.stderr.lower()
+        )
 
 
 def test_dependency_check_workflow_creates_artifacts():
@@ -353,7 +356,9 @@ def test_dependency_check_workflow_creates_issues():
         content = f.read()
 
     # Verificar que usa github-script para criar issues
-    assert "actions/github-script" in content, "Workflow não usa github-script para criar issues"
+    assert "actions/github-script" in content, (
+        "Workflow não usa github-script para criar issues"
+    )
 
     # Verificar que cria issues com labels corretos
     assert "'security'" in content, "Issue não tem label 'security'"

@@ -140,7 +140,9 @@ def test_objetivo_init_grava_historico_no_diretorio_da_variavel(
     monkeypatch.setenv(_ENV, str(tmp_path / "env-logs"))
     monkeypatch.chdir(tmp_path)  # se usar o caminho relativo, cai em tmp_path/logs
 
-    _log_objetivo_init(tmp_path / "objetivo.yaml", WizardAnswers(project_name="x"), True)
+    _log_objetivo_init(
+        tmp_path / "objetivo.yaml", WizardAnswers(project_name="x"), True
+    )
 
     assert (tmp_path / "env-logs" / "scaffolds.yaml").exists()
     assert not (tmp_path / "logs").exists()

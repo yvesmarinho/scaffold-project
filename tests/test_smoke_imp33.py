@@ -181,9 +181,9 @@ class TestDevopsInfrastructureDescriptor:
         infra_result = next(
             (r for r in report.results if r.name == "devops-infrastructure"), None
         )
-        assert (
-            infra_result is not None
-        ), "devops-infrastructure não encontrado no report"
+        assert infra_result is not None, (
+            "devops-infrastructure não encontrado no report"
+        )
         assert infra_result.status in ("ok",), (
             f"devops-infrastructure status inesperado: {infra_result.status}; "
             f"issues: {[i.message for i in infra_result.issues]}"
@@ -275,16 +275,16 @@ class TestValidateZeroWarnings:
     def test_validate_zero_warnings_cli_json(self):
         """--validate --json deve reportar warnings == 0."""
         data = self._run_json()
-        assert (
-            data.get("warnings", data.get("total_warnings", -1)) == 0
-        ), f"--validate --json retornou warnings != 0: {data}"
+        assert data.get("warnings", data.get("total_warnings", -1)) == 0, (
+            f"--validate --json retornou warnings != 0: {data}"
+        )
 
     def test_validate_thirteen_profiles_cli(self):
         """Todos os perfis registrados devem ser encontrados."""
         data = self._run_json()
-        assert (
-            data["profiles_checked"] == 22
-        ), f"Esperado 22 perfis, obtido {data['profiles_checked']}"
+        assert data["profiles_checked"] == 22, (
+            f"Esperado 22 perfis, obtido {data['profiles_checked']}"
+        )
 
     def test_validate_no_errors(self):
         """Nenhum descriptor deve ter erros após IMP-33."""

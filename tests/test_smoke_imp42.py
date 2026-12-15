@@ -80,15 +80,15 @@ class TestMakefileSbomTarget:
     @pytest.mark.parametrize("profile", ["python-fastapi", "python-flask"])
     def test_cyclonedx_bom_in_python_sbom(self, profile):
         content = _makefile(profile).read_text()
-        assert (
-            "cyclonedx" in content
-        ), f"cyclonedx not referenced in {profile}/Makefile sbom target"
+        assert "cyclonedx" in content, (
+            f"cyclonedx not referenced in {profile}/Makefile sbom target"
+        )
 
     def test_cyclonedx_npm_in_typescript_sbom(self):
         content = _makefile("typescript-next").read_text()
-        assert (
-            "cyclonedx-npm" in content
-        ), "cyclonedx-npm not referenced in typescript-next/Makefile"
+        assert "cyclonedx-npm" in content, (
+            "cyclonedx-npm not referenced in typescript-next/Makefile"
+        )
 
     @pytest.mark.parametrize("profile", ["python-fastapi", "python-flask"])
     def test_sbom_in_phony_python(self, profile):
@@ -99,9 +99,9 @@ class TestMakefileSbomTarget:
     def test_sbom_in_phony_typescript(self):
         content = _makefile("typescript-next").read_text()
         phony_block = content[content.find(".PHONY:") : content.find(".PHONY:") + 200]
-        assert (
-            "sbom" in phony_block
-        ), "sbom missing from .PHONY in typescript-next/Makefile"
+        assert "sbom" in phony_block, (
+            "sbom missing from .PHONY in typescript-next/Makefile"
+        )
 
     @pytest.mark.parametrize("profile", ["python-fastapi", "python-flask"])
     def test_ci_target_includes_sbom_python(self, profile):
@@ -145,16 +145,16 @@ class TestDescriptorCC8Enforces:
     def test_layer2_descriptor_has_cc8_sbom(self, name):
         d = _descriptor(name)
         enforces = self._get_enforces(d)
-        assert self._has_cc8_sbom(
-            enforces
-        ), f"{name}.yaml: no CC8 SBOM entry found in security.enforces"
+        assert self._has_cc8_sbom(enforces), (
+            f"{name}.yaml: no CC8 SBOM entry found in security.enforces"
+        )
 
     def test_soc2_baseline_has_cc8_sbom(self):
         d = _descriptor("soc2-baseline")
         enforces = self._get_enforces(d)
-        assert self._has_cc8_sbom(
-            enforces
-        ), "soc2-baseline.yaml: no CC8 SBOM entry found in security.enforces"
+        assert self._has_cc8_sbom(enforces), (
+            "soc2-baseline.yaml: no CC8 SBOM entry found in security.enforces"
+        )
 
     @pytest.mark.parametrize(
         "name", ["python-fastapi", "python-flask", "typescript-next"]
@@ -173,9 +173,9 @@ class TestDescriptorCC8Enforces:
             None,
         )
         assert cc8_sbom is not None, f"{name}: CC8 SBOM enforces entry not found"
-        assert (
-            cc8_sbom.get("automated") is True
-        ), f"{name}: CC8 SBOM entry should be automated=true"
+        assert cc8_sbom.get("automated") is True, (
+            f"{name}: CC8 SBOM entry should be automated=true"
+        )
 
 
 # ===========================================================================
@@ -190,9 +190,9 @@ class TestDescriptorCiTargets:
     def test_sbom_in_ci_targets(self, name):
         d = _descriptor(name)
         ci_targets = d.get("ci_targets", [])
-        assert (
-            "sbom" in ci_targets
-        ), f"{name}.yaml: 'sbom' not listed in ci_targets (got: {ci_targets})"
+        assert "sbom" in ci_targets, (
+            f"{name}.yaml: 'sbom' not listed in ci_targets (got: {ci_targets})"
+        )
 
 
 # ===========================================================================
@@ -206,17 +206,17 @@ class TestDescriptorSbomFileReference:
         d = _descriptor(name)
         files = d.get("generates", {}).get("files", [])
         paths = [f.get("path", "") for f in files]
-        assert (
-            "sbom.json" in paths
-        ), f"{name}.yaml: sbom.json not found in generates.files (got: {paths})"
+        assert "sbom.json" in paths, (
+            f"{name}.yaml: sbom.json not found in generates.files (got: {paths})"
+        )
 
     def test_sbom_json_in_typescript_templates(self):
         d = _descriptor("typescript-next")
         templates = d.get("templates", [])
         paths = [t.get("path", "") for t in templates]
-        assert (
-            "sbom.json" in paths
-        ), f"typescript-next.yaml: sbom.json not found in templates (got: {paths})"
+        assert "sbom.json" in paths, (
+            f"typescript-next.yaml: sbom.json not found in templates (got: {paths})"
+        )
 
 
 # ===========================================================================
@@ -237,6 +237,6 @@ class TestCiWorkflowSbom:
 
     def test_ci_template_sbom_grep_command(self):
         content = _CI_TEMPLATE.read_text()
-        assert (
-            'grep -q "^sbom:"' in content
-        ), "ci-template.yml should verify sbom target via grep"
+        assert 'grep -q "^sbom:"' in content, (
+            "ci-template.yml should verify sbom target via grep"
+        )

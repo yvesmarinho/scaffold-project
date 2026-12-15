@@ -43,17 +43,26 @@ from .upgrade import flow_upgrade
 
 # Marcadores de linguagem, em ordem de precedência
 _LANGUAGE_MARKERS: list[tuple[str, list[str]]] = [
-    ("python",     ["pyproject.toml", "uv.lock", "setup.py", "requirements.txt", "Pipfile"]),
+    (
+        "python",
+        ["pyproject.toml", "uv.lock", "setup.py", "requirements.txt", "Pipfile"],
+    ),
     ("typescript", ["tsconfig.json", "package.json"]),
-    ("go",         ["go.mod"]),
+    ("go", ["go.mod"]),
 ]
 
 # Marcadores de infraestrutura (globs relativos ao alvo)
 _INFRA_MARKER_GLOBS: list[str] = [
-    "*.tf", "terraform/**/*.tf", "infra/**/*.tf",
-    "Chart.yaml", "charts/*/Chart.yaml", "helm/**/Chart.yaml",
-    "ansible.cfg", "playbooks/*.yml",
-    "k8s/**/*.yaml", "kubernetes/**/*.yaml",
+    "*.tf",
+    "terraform/**/*.tf",
+    "infra/**/*.tf",
+    "Chart.yaml",
+    "charts/*/Chart.yaml",
+    "helm/**/Chart.yaml",
+    "ansible.cfg",
+    "playbooks/*.yml",
+    "k8s/**/*.yaml",
+    "kubernetes/**/*.yaml",
 ]
 
 
@@ -108,7 +117,9 @@ def flow_adopt(args: argparse.Namespace) -> int:
     use_json: bool = getattr(args, "json_output", False)
     ci_mode: bool = getattr(args, "ci", False)
 
-    target = (Path(args.target_dir) if getattr(args, "target_dir", None) else Path.cwd()).resolve()
+    target = (
+        Path(args.target_dir) if getattr(args, "target_dir", None) else Path.cwd()
+    ).resolve()
 
     if not target.is_dir():
         msg = f"Diretório alvo não existe: {target}"
@@ -134,7 +145,9 @@ def flow_adopt(args: argparse.Namespace) -> int:
     domain = getattr(args, "domain", None) or detect_domain(target)
     name = _kebab(getattr(args, "name", None) or target.name)
     title = getattr(args, "title", None) or name.replace("-", " ").title()
-    description = getattr(args, "description", None) or f"Projeto {name} adotado pelo scaffold"
+    description = (
+        getattr(args, "description", None) or f"Projeto {name} adotado pelo scaffold"
+    )
     ai_assistant = getattr(args, "ai_assistant", None) or "both"
 
     if not use_json:
@@ -191,7 +204,9 @@ def flow_adopt(args: argparse.Namespace) -> int:
             return 1
 
     shared_dir = (
-        Path(args.shared_dir) if getattr(args, "shared_dir", None) else get_default_shared_dir()
+        Path(args.shared_dir)
+        if getattr(args, "shared_dir", None)
+        else get_default_shared_dir()
     )
 
     cfg = ProjectConfig(
@@ -216,7 +231,9 @@ def flow_adopt(args: argparse.Namespace) -> int:
     write_scaffold_state(cfg, profiles_applied=[])
 
     if not use_json:
-        console.print("  [green]✅ .scaffold-state.yaml criado — aplicando template...[/green]\n")
+        console.print(
+            "  [green]✅ .scaffold-state.yaml criado — aplicando template...[/green]\n"
+        )
 
     # Delegar ao pipeline idempotente do upgrade
     args.target_dir = str(target)

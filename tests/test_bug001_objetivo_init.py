@@ -103,9 +103,9 @@ class TestBug001OutScopeConditional:
         assert 'out-scope: "{{OUT_SCOPE}}"' not in rendered
         # Pode contar linhas para validar que foi removida
         lines = [line for line in rendered.splitlines() if "out-scope" in line]
-        assert (
-            len(lines) == 0
-        ), f"out-scope não deveria aparecer, mas encontrado: {lines}"
+        assert len(lines) == 0, (
+            f"out-scope não deveria aparecer, mas encontrado: {lines}"
+        )
 
     def test_template_includes_out_scope_when_provided(self, tmp_path):
         """Quando out-scope é fornecido, deve ser incluído."""

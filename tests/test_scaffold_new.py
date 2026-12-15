@@ -99,9 +99,7 @@ def test_scaffold_new_basic(scaffold_script: Path, temp_workspace: Path):
 
     # Verificar que comando executou com sucesso
     assert result.returncode == 0, (
-        f"scaffold new failed:\n"
-        f"STDOUT:\n{result.stdout}\n"
-        f"STDERR:\n{result.stderr}"
+        f"scaffold new failed:\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
     )
 
     # DEBUG: listar conteúdo do workspace
@@ -115,9 +113,9 @@ def test_scaffold_new_basic(scaffold_script: Path, temp_workspace: Path):
     assert (temp_workspace / "src").is_dir(), "src/ não criado"
 
     # Verificar arquivos críticos
-    assert (
-        temp_workspace / ".scaffold-state.yaml"
-    ).is_file(), ".scaffold-state.yaml ausente"
+    assert (temp_workspace / ".scaffold-state.yaml").is_file(), (
+        ".scaffold-state.yaml ausente"
+    )
     assert (temp_workspace / "README.md").is_file(), "README.md ausente"
     assert (temp_workspace / ".gitignore").is_file(), ".gitignore ausente"
     # Note: pyproject.toml não é criado por padrão - depende do profile/language específico
@@ -330,15 +328,15 @@ def test_scaffold_new_scaffold_state(scaffold_script: Path, temp_workspace: Path
     # Verificar estrutura do state file (.scaffold-state.yaml v1.0+)
     # Estrutura: project.name, project.domain, project.language, created_at, profiles_applied
     assert "project" in state, "project section ausente"
-    assert (
-        state["project"]["name"] == "test-new-project"
-    ), f"project.name incorreto: {state['project']['name']}"
-    assert (
-        state["project"]["domain"] == "programming"
-    ), f"project.domain incorreto: {state['project']['domain']}"
-    assert (
-        state["project"]["language"] == "python"
-    ), f"project.language incorreto: {state['project']['language']}"
+    assert state["project"]["name"] == "test-new-project", (
+        f"project.name incorreto: {state['project']['name']}"
+    )
+    assert state["project"]["domain"] == "programming", (
+        f"project.domain incorreto: {state['project']['domain']}"
+    )
+    assert state["project"]["language"] == "python", (
+        f"project.language incorreto: {state['project']['language']}"
+    )
     assert "created_at" in state, "created_at ausente"
     assert "profiles_applied" in state, "profiles_applied ausente"
 

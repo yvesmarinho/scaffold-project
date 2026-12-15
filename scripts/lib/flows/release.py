@@ -21,9 +21,15 @@ def flow_release(args: argparse.Namespace) -> int:
 
     if not version:
         if use_json:
-            print(_json.dumps({"error": "VERSION obrigatório para --release"}, ensure_ascii=False))
+            print(
+                _json.dumps(
+                    {"error": "VERSION obrigatório para --release"}, ensure_ascii=False
+                )
+            )
         else:
-            console.print("\n  [bold red]❌ --release requer VERSION (ex: --release 1.1.0)[/bold red]\n")
+            console.print(
+                "\n  [bold red]❌ --release requer VERSION (ex: --release 1.1.0)[/bold red]\n"
+            )
         return 1
 
     output_dir = Path(output_dir_arg) if output_dir_arg else _PROJECT_ROOT / "dist"
@@ -42,15 +48,21 @@ def flow_release(args: argparse.Namespace) -> int:
     )
 
     if use_json:
-        print(_json.dumps({
-            "success":     result.success,
-            "version":     result.version,
-            "dry_run":     dry_run,
-            "steps_done":  result.steps_done,
-            "errors":      result.errors,
-            "tarball":     str(result.tarball) if result.tarball else None,
-            "tag_created": result.tag_created,
-        }, indent=2, ensure_ascii=False))
+        print(
+            _json.dumps(
+                {
+                    "success": result.success,
+                    "version": result.version,
+                    "dry_run": dry_run,
+                    "steps_done": result.steps_done,
+                    "errors": result.errors,
+                    "tarball": str(result.tarball) if result.tarball else None,
+                    "tag_created": result.tag_created,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
         return 0 if result.success else 1
 
     if result.success:

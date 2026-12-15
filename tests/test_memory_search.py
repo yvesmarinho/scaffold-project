@@ -89,7 +89,7 @@ def test_basic_search():
 
     assert result.returncode == 0
     output = result.stdout + result.stderr
-    assert ("Found" in output or "JWT Authentication" in result.stdout)
+    assert "Found" in output or "JWT Authentication" in result.stdout
 
 
 def test_search_with_category_filter():

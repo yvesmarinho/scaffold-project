@@ -312,7 +312,7 @@ def run_release(
     if dry_run:
         tarball_path = (
             output_dir
-            / f"enterprise-template-v{version}-{release_date.replace('-','')}.tar.gz"
+            / f"enterprise-template-v{version}-{release_date.replace('-', '')}.tar.gz"
         )
         result.steps_done.append(
             f"[dry-run] publish: tarball seria gerado em {tarball_path}"

@@ -70,9 +70,9 @@ def test_write_scaffold_state_saves_template_bases(tmp_path):
     assert state["template_versions"]["spec-template.md"] == "1.0.0"
 
     # BUG-03 FIX: Verify template_bases exists (IMP-65 Phase 3)
-    assert (
-        "template_bases" in state
-    ), "template_bases missing from .scaffold-state.yaml (BUG-03)"
+    assert "template_bases" in state, (
+        "template_bases missing from .scaffold-state.yaml (BUG-03)"
+    )
     assert "spec-template.md" in state["template_bases"]
 
     # Verify base content structure
