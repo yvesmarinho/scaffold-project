@@ -1,7 +1,7 @@
 """
 lib/project.py — Criação de estrutura de pastas e arquivos base.
 
-Parte do scripts/scaffold.py — Enterprise Scaffold Project Template.
+Parte do scripts/scaffold.py — Scaffold Project Template.
 """
 
 from __future__ import annotations

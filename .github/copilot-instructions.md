@@ -4,7 +4,7 @@ applyTo: "**"
 
 # GitHub Copilot — Instruções do Projeto
 
-**Projeto**: `scaffold-project` — Enterprise Scaffold Project Template
+**Projeto**: `scaffold-project` — Scaffold Project Template
 **Regras completas**: [`.copilot-rules.md`](../.copilot-rules.md) (7 seções)
 **Sessão**: gerenciada no nível global (sem scripts no projeto) — registro da sessão no vault Obsidian `claude_memory` via MCP `obsidian`
 

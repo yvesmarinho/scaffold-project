@@ -1,4 +1,4 @@
-# 🗺️ Project Knowledge Map — Enterprise Scaffold Project Template
+# 🗺️ Project Knowledge Map — Scaffold Project Template
 
 **Versão**: 1.1
 **Gerado em**: 2026-03-01

@@ -1,7 +1,7 @@
 <!-- Criado em: 14/03/2026 11:40 -->
-<!-- Modificado em: 15/12/2026 11:15 -->
+<!-- Modificado em: 15/12/2026 12:02 -->
 
-# QUICKSTART — Enterprise Scaffold Project Template
+# QUICKSTART — Scaffold Project Template
 
 > **3 minutos para o seu primeiro projeto.**
 > Guia direto ao ponto: pré-requisitos, primeiro uso e fluxos mais comuns.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# new-project — Wrapper conveniente para Enterprise Scaffold Project Template scaffold
+# new-project — Wrapper conveniente para Scaffold Project Template scaffold
 #
 # Uso:
 #   new-project                          # Modo interativo

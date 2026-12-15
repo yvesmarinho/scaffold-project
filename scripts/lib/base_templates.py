@@ -1,7 +1,7 @@
 """
 lib/base_templates.py — templates base dos projetos gerados (ADR-003, fatia 3).
 
-Parte do scripts/scaffold.py — Enterprise Scaffold Project Template.
+Parte do scripts/scaffold.py — Scaffold Project Template.
 
 Os arquivos que antes eram strings em ``project.py`` vivem em
 ``scaffold/templates/base/*.tmpl``. Este módulo:

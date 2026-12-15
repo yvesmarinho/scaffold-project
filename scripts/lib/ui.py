@@ -1,7 +1,7 @@
 """
 lib/ui.py — Interface com usuário: prompts Rich, menus e validação.
 
-Parte do scripts/scaffold.py — Enterprise Scaffold Project Template.
+Parte do scripts/scaffold.py — Scaffold Project Template.
 """
 
 from __future__ import annotations

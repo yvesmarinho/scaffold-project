@@ -1,4 +1,4 @@
-# 📑 Project Index - Enterprise Scaffold Project Template
+# 📑 Project Index - Scaffold Project Template
 
 **Last Updated**: 2026-07-02 — Agent objetivo-init agnóstico + session-end ✅
 **Project Status**: 🟢 Production — v1.7.1 Released + Objetivo-Init Evolution + Test Suite + Memory System

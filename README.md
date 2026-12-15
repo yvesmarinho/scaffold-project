@@ -1,7 +1,7 @@
 <!-- Criado em: 27/01/2026 15:13 -->
-<!-- Modificado em: 15/12/2026 11:15 -->
+<!-- Modificado em: 15/12/2026 12:02 -->
 
-# 🚀 Enterprise Scaffold Project Template
+# 🚀 Scaffold Project Template
 
 A production-ready, scalable project template designed to accelerate development of enterprise applications across multiple programming languages, incorporating industry best practices, design patterns, and modern development tools.
 

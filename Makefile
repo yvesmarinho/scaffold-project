@@ -1,4 +1,4 @@
-# Enterprise Scaffold Project Template - Makefile
+# Scaffold Project Template - Makefile
 # This Makefile automates the creation of the complete project structure
 # and provides common development tasks
 
@@ -17,7 +17,7 @@ NC := \033[0m # No Color
 ## help: Display this help message
 help:
 	@echo "$(BLUE)╔════════════════════════════════════════════════════════════╗$(NC)"
-	@echo "$(BLUE)║  Enterprise Scaffold Project Template - Makefile Help      ║$(NC)"
+	@echo "$(BLUE)║  Scaffold Project Template - Makefile Help                 ║$(NC)"
 	@echo "$(BLUE)╚════════════════════════════════════════════════════════════╝$(NC)"
 	@echo ""
 	@echo "$(GREEN)Available targets:$(NC)"
@@ -494,7 +494,7 @@ setup-node:
 		echo "{" > package.json; \
 		echo "  \"name\": \"scaffold-project\"," >> package.json; \
 		echo "  \"version\": \"1.0.0\"," >> package.json; \
-		echo "  \"description\": \"Enterprise Scaffold Project Template\"," >> package.json; \
+		echo "  \"description\": \"Scaffold Project Template\"," >> package.json; \
 		echo "  \"main\": \"dist/index.js\"," >> package.json; \
 		echo "  \"scripts\": {" >> package.json; \
 		echo "    \"dev\": \"nodemon src/index.ts\"," >> package.json; \
