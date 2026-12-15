@@ -3,8 +3,8 @@
 NOME: legacy_migrations.py
 TITULO: Migrações de projetos gerados por versões antigas do scaffold
 DATA: 26/11/2026 13:55
-MODIFICADO: 08/12/2026 15:58
-VERSÃO: 1.1.0
+MODIFICADO: 15/12/2026 12:28
+VERSÃO: 1.2.0
 DEPEND: (stdlib)
 STATUS: DEV
 
@@ -19,18 +19,24 @@ ADR-007: o gerenciamento de sessão passou a ser global (obsidian-claude-system)
 libs, skills, prompts e agente de sessão), mas preserva ``docs/SESSIONS/`` e
 ``.session-time/history.csv``, que são registro do projeto.
 
+Projetos gerados usam ruff (15/12/2026). ``migrate_formatter_to_ruff`` tira
+black, flake8 e isort da configuração do VS Code de projetos antigos, que o
+merge aditivo do ``settings.json`` não remove.
+
 Histórico:
     1.0.0 (26/11/2026): archive_legacy_prompts.
     1.1.0 (08/12/2026): remove_legacy_session_files (ADR-007).
+    1.2.0 (15/12/2026): migrate_formatter_to_ruff (black/flake8/isort → ruff).
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 from .config import CreatedItem, ProjectConfig
@@ -220,6 +226,184 @@ def remove_legacy_session_files(config: ProjectConfig) -> list[CreatedItem]:
                 kind=tipo,
                 status="removed",
                 message=f"{rel}: sessão agora é global (ADR-007)",
+            )
+        )
+    return itens
+
+
+# ---------------------------------------------------------------------------
+# black / flake8 / isort → ruff (15/12/2026)
+# ---------------------------------------------------------------------------
+
+FORMATTER_BLACK = "ms-python.black-formatter"
+FORMATTER_RUFF = "charliermarsh.ruff"
+LEGACY_SETTING_PREFIXES: tuple[str, ...] = ("python.linting.", "flake8.", "isort.")
+LEGACY_EXTENSIONS: tuple[str, ...] = (
+    FORMATTER_BLACK,
+    "ms-python.flake8",
+    "ms-python.isort",
+)
+
+
+def _limpar_settings(settings: dict[str, Any], python: bool) -> list[str]:
+    """Aplica a migração num dict de settings; devolve o que mudou."""
+    mudancas = [k for k in settings if k.startswith(LEGACY_SETTING_PREFIXES)]
+    for chave in mudancas:
+        del settings[chave]
+    if settings.get("editor.defaultFormatter") == FORMATTER_BLACK:
+        del settings["editor.defaultFormatter"]
+        mudancas.append("editor.defaultFormatter (black)")
+    bloco = settings.get("[python]")
+    if isinstance(bloco, dict):
+        if bloco.get("editor.defaultFormatter") == FORMATTER_BLACK:
+            bloco["editor.defaultFormatter"] = FORMATTER_RUFF
+            mudancas.append("[python] formatter black → ruff")
+    elif python and mudancas:
+        settings["[python]"] = {"editor.defaultFormatter": FORMATTER_RUFF}
+        mudancas.append("[python] formatter ruff")
+    return mudancas
+
+
+def _limpar_recomendacoes(recomendacoes: list[Any], python: bool) -> list[str]:
+    """Troca as extensões antigas pelo ruff, in-place; devolve o que mudou."""
+    removidas = [e for e in recomendacoes if e in LEGACY_EXTENSIONS]
+    if not removidas:
+        return []
+    recomendacoes[:] = [e for e in recomendacoes if e not in LEGACY_EXTENSIONS]
+    if python and FORMATTER_RUFF not in recomendacoes:
+        recomendacoes.append(FORMATTER_RUFF)
+    return [f"extensão {e}" for e in removidas]
+
+
+class _JsonInvalido(ValueError):
+    """Arquivo que não é JSON puro (ex.: comentários) ou de forma inesperada."""
+
+
+def _migrar_dados(nome: str, dados: Any, python: bool) -> list[str]:
+    if not isinstance(dados, dict):
+        raise _JsonInvalido("a raiz não é um objeto JSON")
+    if nome == "settings.json":
+        return _limpar_settings(dados, python)
+    if nome == "extensions.json":
+        rec = dados.get("recommendations", [])
+        if not isinstance(rec, list):
+            raise _JsonInvalido("recommendations não é uma lista")
+        return _limpar_recomendacoes(rec, python)
+    # <projeto>.code-workspace: settings + extensions.recommendations
+    mudancas: list[str] = []
+    settings = dados.get("settings")
+    if isinstance(settings, dict):
+        mudancas += _limpar_settings(settings, python)
+    extensoes = dados.get("extensions")
+    if isinstance(extensoes, dict):
+        rec = extensoes.get("recommendations", [])
+        if not isinstance(rec, list):
+            raise _JsonInvalido("extensions.recommendations não é uma lista")
+        mudancas += _limpar_recomendacoes(rec, python)
+    return mudancas
+
+
+def migrate_formatter_to_ruff(config: ProjectConfig) -> list[CreatedItem]:
+    """
+    Tira black, flake8 e isort da configuração do VS Code de um projeto antigo.
+
+    Arquivos: ``.vscode/settings.json``, ``.vscode/extensions.json`` e
+    ``<projeto>.code-workspace``. Remove ``python.linting.*``, ``flake8.*``,
+    ``isort.*``, o ``editor.defaultFormatter`` com black e as extensões
+    black-formatter, flake8 e isort; em projeto Python, o bloco ``[python]``
+    passa a formatar com o ruff. O resto do arquivo é preservado.
+
+    Idempotente. JSON com comentários (JSONC) ou de forma inesperada não é
+    reescrito: vira ``warning`` pedindo ajuste à mão. ``.vscode`` que aponta
+    para fora do projeto vira ``skipped``. Falha de escrita vira ``error`` e o
+    lote continua.
+
+    :param config: Configuração do projeto (usa ``project_path``,
+        ``project_name`` e ``language``).
+    :type config: ProjectConfig
+    :return: Um item por arquivo alterado ou com problema; lista vazia se não
+        havia nada a migrar.
+    :rtype: list[CreatedItem]
+
+    :Example:
+
+    >>> s = {"isort.args": [], "minha": 1}
+    >>> _limpar_settings(s, python=False)
+    ['isort.args']
+    >>> s
+    {'minha': 1}
+    """
+    raiz = config.project_path
+    raiz_real = raiz.resolve()
+    python = config.language == "python"
+    alvos = [
+        raiz / ".vscode" / "settings.json",
+        raiz / ".vscode" / "extensions.json",
+        raiz / f"{config.project_name}.code-workspace",
+    ]
+    itens: list[CreatedItem] = []
+    for arquivo in alvos:
+        if not arquivo.is_file():
+            continue
+        rel = arquivo.relative_to(raiz).as_posix()
+        if not arquivo.parent.resolve().is_relative_to(raiz_real):
+            log.warning("Ignorado (pasta aponta para fora do projeto): %s", rel)
+            itens.append(
+                CreatedItem(
+                    path=arquivo,
+                    kind="file",
+                    status="skipped",
+                    message=f"{rel}: a pasta aponta para fora do projeto; ajuste à mão",
+                )
+            )
+            continue
+        try:
+            dados = json.loads(arquivo.read_text(encoding="utf-8"))
+            mudancas = _migrar_dados(arquivo.name, dados, python)
+        except (
+            OSError,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+            _JsonInvalido,
+        ) as erro:
+            log.warning("Não migrado para ruff (%s): %s", rel, erro)
+            itens.append(
+                CreatedItem(
+                    path=arquivo,
+                    kind="file",
+                    status="warning",
+                    message=(
+                        f"{rel}: não é JSON puro ({type(erro).__name__}); "
+                        "troque black/flake8/isort por ruff à mão"
+                    ),
+                )
+            )
+            continue
+        if not mudancas:
+            continue
+        try:
+            arquivo.write_text(
+                json.dumps(dados, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+        except OSError as erro:
+            log.error("Falha ao gravar %s: %s", rel, erro)
+            itens.append(
+                CreatedItem(
+                    path=arquivo,
+                    kind="file",
+                    status="error",
+                    message=f"não foi possível gravar {rel}: {type(erro).__name__}",
+                )
+            )
+            continue
+        log.info("Formatter migrado para ruff: %s (%s)", rel, ", ".join(mudancas))
+        itens.append(
+            CreatedItem(
+                path=arquivo,
+                kind="file",
+                status="updated",
+                message=f"{rel}: black/flake8/isort → ruff ({', '.join(mudancas)})",
             )
         )
     return itens

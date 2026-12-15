@@ -214,6 +214,9 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     results.append(vscode.generate_extensions(cfg))
     results.append(vscode.generate_tasks(cfg))
     results.append(vscode.generate_launch(cfg))
+    # Projetos gerados usam ruff (15/12/2026): o merge acima é aditivo e não
+    # remove black/flake8/isort; esta migração remove.
+    results.extend(legacy_migrations.migrate_formatter_to_ruff(cfg))
 
     if not use_json:
         console.print("  [blue]🤖 Verificando assets SpecKit...[/blue]")
