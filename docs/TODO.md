@@ -1,8 +1,31 @@
 # ✅ TODO - Enterprise Scaffold Project Template
 
-**Last Updated**: 01/12/2026 16:18 — MCP do vault migrado para `obsidian` (ADR-008)
+**Last Updated**: 15/12/2026 11:43 — update-core (#98, PR #99) e achados do /code-review no diff de `.vscode/`
 **Project**: Enterprise Scaffold Project Template
 **Status**: 🟢 Active Development
+
+---
+
+## 🎯 Próxima Sessão (2026-12-15+)
+
+### update-core (issue #98, PR #99 — mergeado em 15/12/2026)
+
+- [x] ~~`make update-core` / `scripts/bin/update-core`: core global da sessão por versão fixada (`scaffold/core-version` = `v0.4.0`), clone dedicado, `--dry-run`, `--force`~~: ✅ 15/12/2026 11:33 — PR #99 (`5e879a0`), ADR-009 **Proposto**
+- [ ] Validação real nesta máquina: `make update-core` (clona e para pedindo `obsidian.json`) → link `~/.local/share/obsidian-claude-system/src/.secrets/obsidian.json` → arquivo do checkout de desenvolvimento → `make update-core` → `ocs sessao saude --json` e `make update-core ARGS=--dry-run` "em dia"
+- [ ] QUICKSTART, seção "Core global": documentar a opção do **link** para o `obsidian.json` existente (hoje só diz "copie")
+- [ ] Aceitar o ADR-009 (hoje Proposto)
+- [ ] Decidir se o `--upgrade` de um projeto avisa quando o core está atrasado (reaproveitar `DiagnosticarCore`, sem instalar)
+- [ ] Procurar nomes antigos das skills de sessão (`/close-session`, `/today`, `/close-day`, `/backlog`, `/dashboard`…) na documentação e mensagens do scaffold e trocar pelos `ocs-*` (v0.4.0 do core)
+- [ ] Avaliar no core (issue no obsidian-claude-system, não patch aqui): link `~/.config/obsidian-claude-system/obsidian.json` aponta para dentro do clone — apagar o clone quebra a configuração
+
+### Achados do `/code-review` (15/12/2026) no diff não commitado de `.vscode/` e `.code-workspace` (troca flake8 → ruff)
+
+- [ ] **`.vscode/settings.json:36` — formatter divergente do pre-commit**: o editor formata com `ruff format`, mas o pre-commit e o CI rodam `black`; o hook pode reformatar e rejeitar o que o editor acabou de salvar ("files were modified by this hook"). Corrigir: manter `ms-python.black-formatter` como `defaultFormatter` (ruff só para lint/`fixAll`) **ou** trocar o hook black por `ruff format` no pre-commit e no CI
+- [ ] **`.vscode/settings.json:32` — chaves obsoletas (pré-existente)**: `python.linting.enabled` e `python.linting.mypyEnabled` não fazem mais nada na extensão Python (o diff só tirou `flake8Enabled`); dão a impressão de mypy ativo no editor. Corrigir: remover as `python.linting.*` e, se necessário, configurar `mypy-type-checker.*`
+- [ ] **`.vscode/settings.json:39` — dois ordenadores de import (nit)**: `source.organizeImports.ruff` + `isort.args: [--profile, black]` e a extensão `ms-python.isort` ativos, com regras diferentes → avisos conflitantes. Corrigir: remover `isort.args` e a recomendação `ms-python.isort` (ou `isort.check: false`)
+- [ ] **`.vscode/extensions.json:20` — recomendações redundantes (nit)**: ruff recomendado junto com `ms-python.black-formatter` e `ms-python.isort`. Alinhar às ferramentas escolhidas no primeiro item
+- [ ] **`.vscode/settings.json:1` e `.vscode/extensions.json` — sem `_meta` (nit)**: regra global de cabeçalho em `.json` (`"_meta": {"criado_em", "modificado_em"}`) não cumprida. Adicionar com data do sistema (America/Sao_Paulo) **ou** registrar exceção explícita para configs do VS Code
+- [ ] **`scaffold-project.code-workspace:4` — nome divergente (nit)**: workspace renomeado para "Scaffold Project Template", mas README, QUICKSTART, Makefile (incl. `description` do `package.json` gerado, `Makefile:501`), CHANGELOG, `.github/copilot-instructions.md` e `scaffold/profiles/README.md` seguem com "Enterprise Scaffold Project Template". Reverter o rename **ou** atualizar o nome em todos
 
 ---
 
