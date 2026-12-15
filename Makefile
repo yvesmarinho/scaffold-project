@@ -2,7 +2,7 @@
 # This Makefile automates the creation of the complete project structure
 # and provides common development tasks
 
-.PHONY: help init structure dirs docs github specify src tests scripts config docker clean install-deps test test-cov test-quick lint format
+.PHONY: help init structure dirs docs github specify src tests scripts config docker clean install-deps update-core test test-cov test-quick lint format
 
 # Colors for output
 BLUE := \033[0;34m
@@ -536,6 +536,10 @@ setup-node:
 		echo "}" >> tsconfig.json; \
 	fi
 	@echo "$(GREEN)✅ Node.js project setup complete$(NC)"
+
+## update-core: Install/update the global session core (ARGS="--dry-run" to compare only)
+update-core:
+	@python3 scripts/update_core.py $(ARGS)
 
 ## install-deps: Install project dependencies
 install-deps:

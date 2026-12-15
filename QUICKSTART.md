@@ -1,5 +1,5 @@
 <!-- Criado em: 14/03/2026 11:40 -->
-<!-- Modificado em: 26/11/2026 13:24 -->
+<!-- Modificado em: 15/12/2026 11:15 -->
 
 # QUICKSTART — Enterprise Scaffold Project Template
 
@@ -37,6 +37,57 @@ new-project --list-profiles
 ```
 
 📖 **Guia completo**: [docs/NEW_PROJECT_COMMAND.md](docs/NEW_PROJECT_COMMAND.md)
+
+---
+
+## 🧩 Core global da sessão (`update-core`)
+
+A sessão do Claude Code (`ocs`, skills `ocs-*`, hooks e timer `ocs-dashboard`) é
+mantida no [obsidian-claude-system](https://github.com/yvesmarinho/obsidian-claude-system).
+O scaffold só fixa a versão em `scaffold/core-version` e chama o instalador de lá
+([ADR-009](docs/adr/ADR-009-core-global-distribuido-por-versao-fixada.md)).
+
+### Máquina nova
+
+1. Na raiz do scaffold-project, sem `sudo`, rode o update-core:
+   ```bash
+   make update-core
+   ```
+   Na primeira rodada ele clona o core em `~/.local/share/obsidian-claude-system/src`
+   e para com `falta …/.secrets/obsidian.json`. É o esperado: o update-core não cria
+   segredos.
+2. Coloque o arquivo de configuração da REST API do Obsidian nesse caminho, sem `sudo`:
+   ```bash
+   mkdir -p ~/.local/share/obsidian-claude-system/src/.secrets
+   # copie seu obsidian.json para essa pasta (não versionado)
+   ```
+3. Rode de novo:
+   ```bash
+   make update-core
+   ```
+   Esperado: `✅ Core vX.Y.Z instalado (…)` e saída 0.
+4. Confira:
+   ```bash
+   ~/.local/bin/ocs sessao saude --json
+   ```
+   Esperado: `"registrando": true` e `"erros_24h": 0`.
+
+### Atualizar
+
+1. Troque a tag em `scaffold/core-version` (ex.: `v0.4.0` → `v0.5.0`) num PR.
+2. Veja se a instalação está atrasada, sem instalar:
+   ```bash
+   make update-core ARGS=--dry-run
+   ```
+3. Instale:
+   ```bash
+   make update-core
+   ```
+
+Códigos de saída: 0 ok; 1 falha (git/gh/uv ausente, clone, tag inexistente, segredo
+ausente, falha do `ocs-instalar`); 2 recusa (trava do `ocs-instalar` ou
+`core-version` inválido). Na saída 2 por skill antiga editada à mão, rode
+`make update-core ARGS=--force` (o `ocs-instalar` guarda um backup antes).
 
 ---
 
