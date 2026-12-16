@@ -237,7 +237,21 @@ def consolidate_copilot_rules(
 
     Returns:
         Path do arquivo consolidado (.copilot-rules.md) ou None se não havia arquivos
+        ou se ``.copilot-rules.md`` é symlink (nada é consolidado)
+
+    Nunca grava através de symlink: se ``.copilot-rules.md`` aponta para fora
+    (o antigo ``.copilot-shared``), gravar nele alteraria o arquivo de todos os
+    projetos ligados ao mesmo alvo
+    (docs/bugs/BUG-copilot-rules-consolidacao-escreve-no-shared.md). A
+    migração ``legacy_migrations.detach_shared_copilot_rules`` desfaz o
+    symlink antes; aqui é só a trava.
     """
+    if (project_root / ".copilot-rules.md").is_symlink():
+        log.warning(
+            ".copilot-rules.md é symlink: consolidação ignorada para não gravar no alvo"
+        )
+        return None
+
     # Detectar arquivos
     found_files = detect_copilot_rules_files(project_root)
 

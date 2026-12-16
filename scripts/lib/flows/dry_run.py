@@ -69,10 +69,10 @@ def _build_manifest(cfg: ProjectConfig) -> list[dict]:
         },
         *lang_files,
         {
-            "step": "setup_symlinks",
-            "op": "symlink",
+            "step": "copy_copilot_instructions",
+            "op": "create",
             "path": ".copilot-rules.md",
-            "desc": "→ .copilot-shared/.copilot-rules.md",
+            "desc": "Regras genéricas do Copilot (cópia do template)",
         },
         {
             "step": "generate_rules",

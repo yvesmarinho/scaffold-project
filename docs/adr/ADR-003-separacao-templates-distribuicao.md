@@ -1,9 +1,9 @@
 <!-- Criado em: 24/11/2026 11:19 -->
-<!-- Modificado em: 26/11/2026 13:24 -->
+<!-- Modificado em: 16/12/2026 10:04 -->
 
 # ADR-003: Separação dos templates de distribuição dos arquivos do próprio repositório
 
-- **Status**: Aceito (25/11/2026, pelo dono do projeto, sem ajustes); implementado por completo em 26/11/2026 (fatias 1–7)
+- **Status**: Aceito (25/11/2026, pelo dono do projeto, sem ajustes); fatias 1–7 implementadas em 26/11/2026; a decisão 6 ficou pela metade e foi concluída a partir de 16/12/2026 (ver "Decisão 6" abaixo)
 - **Data**: 2026-11-24
 - **Decisores**: mantenedor do scaffold-project
 - **Contexto relacionado**: [INVENTARIO-templates.md](../analysis/INVENTARIO-templates.md); item do backlog em `docs/planning/lembrete.md`
@@ -167,6 +167,13 @@ Fatia 7:
 - **Mantido**: a entrada `^\.github/templates/` da allowlist do `.gitleaks.toml`, porque a varredura do histórico (`make secrets-scan`) ainda passa por commits em que os templates moravam lá.
 - **Teste novo** (`tests/test_sem_symlinks_compat.py`): os caminhos antigos não existem e nenhum arquivo ativo os cita. Documentos históricos (CHANGELOG, TODO, bugs, debates, ADRs) ficam fora da checagem.
 - **Verificação**: os 3 projetos de referência ficaram idênticos à saída da fatia 6. 2055 passed.
+
+Decisão 6 (`.copilot-shared` → conteúdo versionado), revisão de 16/12/2026:
+- **O que faltava**: a fatia 5 criou `scaffold/templates/copilot/copilot-rules.md`, mas o plugin Copilot continuou chamando `links.setup_symlinks`. Onde o `.copilot-shared` existia, o projeto recebia um symlink para o arquivo externo, e a cópia versionada era pulada. A saída dependia da máquina.
+- **Bug achado junto**: a consolidação do `--upgrade` gravava através desse symlink e misturava, no arquivo compartilhado, as regras específicas de vários projetos. Ver `docs/bugs/BUG-copilot-rules-consolidacao-escreve-no-shared.md`.
+- **Decisão do dono do projeto (16/12/2026)**: concluir a decisão 6. A versão do repositório é a única fonte. O conteúdo externo foi comparado antes: as seções genéricas eram mais antigas que as do repositório, e o resto eram regras de outros projetos. Nada dele entrou no template.
+- **Fatia A** (correção): sem symlink na criação nem no upgrade. A migração `detach_shared_copilot_rules` troca o symlink pela cópia, com backup do conteúdo anterior. A consolidação não grava mais através de symlink.
+- **Fatia B** (limpeza, pendente): remover `--shared-dir`, a pergunta interativa, `--check-links`, `links.py`, `ProjectConfig.shared_dir`, o alvo `setup-shared` do Makefile, os scripts de `scaffold/setup/` e a documentação.
 
 ## Pontos para decisão do usuário (resolvidos em 25/11/2026)
 - Aprovar a estrutura-alvo, em especial `runtime/` e o uso de wrappers no lugar de duplicação.

@@ -1,6 +1,6 @@
 # GitHub Copilot — Regras Comportamentais
 
-> Este arquivo é genérico — compartilhado via `.copilot-shared/`. Para regras específicas do projeto ativo, ver `.copilot-rules-[projeto].md`.
+> Este arquivo é genérico — copiado do scaffold (`scaffold/templates/copilot/copilot-rules.md`). Para regras específicas do projeto ativo, ver `.copilot-rules-[projeto].md`.
 
 **Status:** ATIVO — Aplicar em todas as sessões
 **Última atualização:** 2026-12-01

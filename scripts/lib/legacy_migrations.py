@@ -3,8 +3,8 @@
 NOME: legacy_migrations.py
 TITULO: Migrações de projetos gerados por versões antigas do scaffold
 DATA: 26/11/2026 13:55
-MODIFICADO: 15/12/2026 15:08
-VERSÃO: 1.3.0
+MODIFICADO: 16/12/2026 10:08
+VERSÃO: 1.4.0
 DEPEND: (stdlib)
 STATUS: DEV
 
@@ -23,11 +23,16 @@ Projetos gerados usam ruff (15/12/2026). ``migrate_formatter_to_ruff`` tira
 black, flake8 e isort da configuração do VS Code de projetos antigos, que o
 merge aditivo do ``settings.json`` não remove.
 
+ADR-003, decisão 6 (concluída em 16/12/2026): ``.copilot-rules.md`` vem só
+do template versionado. ``detach_shared_copilot_rules`` troca o symlink
+antigo para o ``.copilot-shared`` externo por uma cópia do template.
+
 Histórico:
     1.0.0 (26/11/2026): archive_legacy_prompts.
     1.1.0 (08/12/2026): remove_legacy_session_files (ADR-007).
     1.2.0 (15/12/2026): migrate_formatter_to_ruff (black/flake8/isort → ruff).
     1.3.0 (15/12/2026): remove_empty_readme_blocks (blocos vazios Auto-Added).
+    1.4.0 (16/12/2026): detach_shared_copilot_rules (ADR-003, decisão 6).
 """
 
 from __future__ import annotations
@@ -41,6 +46,7 @@ from pathlib import Path
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
+from .backup import caminho_backup
 from .config import CreatedItem, ProjectConfig
 
 log = logging.getLogger(__name__)
@@ -479,3 +485,76 @@ def remove_empty_readme_blocks(config: ProjectConfig) -> list[CreatedItem]:
             )
         )
     return itens
+
+
+# ---------------------------------------------------------------------------
+# .copilot-rules.md: symlink para o .copilot-shared → cópia do template
+# (ADR-003, decisão 6 — 16/12/2026)
+# ---------------------------------------------------------------------------
+
+COPILOT_RULES = ".copilot-rules.md"
+
+
+def detach_shared_copilot_rules(
+    config: ProjectConfig, template: Path
+) -> list[CreatedItem]:
+    """
+    Troca o symlink ``.copilot-rules.md`` → ``.copilot-shared`` pela cópia do template.
+
+    Projetos gerados antes de 16/12/2026 ligavam ``.copilot-rules.md`` ao
+    arquivo externo ``~/Documentos/DevOps/.copilot-shared/rules/``. O conteúdo
+    apontado vai para ``.copilot-rules.md.backup`` (nome livre escolhido por
+    ``caminho_backup``); o arquivo externo não é alterado. Symlink quebrado
+    vira cópia sem backup. Arquivo comum (inclusive editado) não é tocado.
+
+    A ordem garante que nada se perde: o backup e a cópia nova são gravados
+    antes de o symlink sair; qualquer falha deixa o symlink no lugar e vira
+    item ``error``.
+
+    :param config: Configuração do projeto (usa ``project_path``).
+    :type config: ProjectConfig
+    :param template: ``scaffold/templates/copilot/copilot-rules.md``.
+    :type template: Path
+    :return: Um item ``updated`` ou ``error``; lista vazia se não há symlink.
+    :rtype: list[CreatedItem]
+
+    :Example:
+
+    >>> COPILOT_RULES
+    '.copilot-rules.md'
+    """
+    link = config.project_path / COPILOT_RULES
+    if not link.is_symlink():
+        return []
+    if not template.is_file():
+        log.error("Template do copilot-rules ausente: %s", template)
+        return [
+            CreatedItem(
+                path=link,
+                kind="file",
+                status="error",
+                message=f"template ausente ({template}); symlink mantido",
+            )
+        ]
+    novo = link.with_name(COPILOT_RULES + ".novo")
+    try:
+        mensagem = "symlink para o .copilot-shared trocado pela cópia do template"
+        if link.exists():
+            backup = caminho_backup(link)
+            shutil.copyfile(link, backup)
+            mensagem += f"; conteúdo anterior em {backup.name}"
+        shutil.copyfile(template, novo)
+        novo.replace(link)
+    except OSError as error:
+        log.error("Falha ao trocar o symlink %s: %s", COPILOT_RULES, error)
+        novo.unlink(missing_ok=True)
+        return [
+            CreatedItem(
+                path=link,
+                kind="file",
+                status="error",
+                message=f"{COPILOT_RULES}: não foi possível trocar o symlink: {type(error).__name__}",
+            )
+        ]
+    log.info("%s: %s", COPILOT_RULES, mensagem)
+    return [CreatedItem(path=link, kind="file", status="updated", message=mensagem)]
