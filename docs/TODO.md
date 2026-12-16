@@ -1,12 +1,24 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 16/12/2026 10:50 — novo item: estrutura e dados iniciais do graphify no projeto gerado
+**Last Updated**: 16/12/2026 12:27 — plano de conclusão (v2.0.0) e decisões D1–D8 registrados
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
 ---
 
 ## 🎯 Próxima Sessão (2026-12-16+)
+
+### Plano de conclusão — v2.0.0 (16/12/2026)
+
+- Plano: [PLANO-ACAO-CONCLUSAO-2026-12-16.md](planning/PLANO-ACAO-CONCLUSAO-2026-12-16.md) — fases 0 a 6, critérios de "concluído" e ordem de execução
+- Decisões D1–D8 respondidas em 16/12/2026: [questionário](planning/QUESTIONARIO-DECISOES-PLANO-2026-12-16.md) (resumo na seção 4 do plano)
+- [x] ~~Fase 0 — decisões D1–D8~~: ✅ 16/12/2026 — v2.0.0; ADR-009 aceito após validação real; `scripts/manage.py` só removido; backups do upgrade no `.gitignore` gerado; aviso de core atrasado; graphify extraído na criação (upgrade: seção + item no TODO do projeto); `.copilot-shared` arquivado após upgrade dos 3 projetos; IMP-45 e IMP-65 P2 descartados, IMP-65 P1 e IMP-47 para o pós-2.0
+- [ ] Fase 1 — higiene do backlog e do repositório (descartar/mover IMP-45, IMP-65 P1/P2, IMP-47; item duplicado do `objetivo-init`; remover `scripts/manage.py`; CHANGELOG sem `[1.7.1]`/`[9.9.9]` duplicados)
+- [ ] Fase 2 — gates de qualidade (cobertura em subprocesso, catraca no CI até 90% em `scripts/lib/`, mypy/ruff limpos)
+- [ ] Fase 3 — `--upgrade` confiável (achados da validação de 15/12 + teste de upgrade duplo)
+- [ ] Fase 4 — core `ocs` e Obsidian (update-core validado, ADR-009, nomes `ocs-*`, aviso de core, registro do projeto no Obsidian, graphify)
+- [ ] Fase 5 — release v2.0.0
+- [ ] Fase 6 — operacional fora do repositório
 
 ### Consolidação do `docs/planning/lembrete.md` (removido em 16/12/2026)
 
@@ -27,10 +39,10 @@ Revisão item a item do lembrete: todos já estavam migrados para a seção "Do 
 
 - [ ] Criar a estrutura e os dados iniciais do graphify no projeto gerado (`scaffold.py new`), para o projeto já nascer com o grafo de conhecimento (`graphify-out/`)
   - Hoje o scaffold só ignora `graphify-out/` no `.gitignore` gerado (`scaffold/templates/base/gitignore.tmpl`); não cria nem popula nada
-  - Decidir: rodar a extração inicial na criação (`graphify update .`, só AST, sem custo de API) ou só preparar a estrutura e orientar no resumo final
+  - ✅ Decidido em 16/12/2026 (D6): **rodar a extração inicial na criação** (`graphify update .`, só AST, sem custo de API)
   - Incluir a seção `## graphify` no `CLAUDE.md` gerado (regras de uso: `graphify query`/`path`/`explain` e `graphify update .` depois de alterar código), como no `CLAUDE.md` do usuário
   - graphify ausente na máquina não pode quebrar a criação do projeto (aviso + segue); opt-out para CI/testes (`--ci` não roda a extração)
-  - Avaliar o `--upgrade`: projetos existentes sem `graphify-out/` recebem a estrutura/seção do `CLAUDE.md`?
+  - ✅ Decidido em 16/12/2026 (D6): no `--upgrade`, acrescentar a seção `## graphify` ao `CLAUDE.md` **sem extrair** e registrar no `docs/TODO.md` do projeto um item para rodar a extração
 
 ## 🎯 Próxima Sessão (2026-12-15+)
 
