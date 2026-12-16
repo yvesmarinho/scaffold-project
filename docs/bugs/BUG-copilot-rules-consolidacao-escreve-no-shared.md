@@ -1,5 +1,5 @@
 <!-- Criado em: 16/12/2026 10:04 -->
-<!-- Modificado em: 16/12/2026 10:05 -->
+<!-- Modificado em: 16/12/2026 12:47 -->
 
 # BUG: a consolidação do `--upgrade` gravava no `.copilot-shared` e misturava regras de vários projetos
 
@@ -33,7 +33,7 @@
 - **Criação e upgrade**: o plugin Copilot não cria mais o symlink. `.copilot-rules.md` é sempre a cópia do template versionado (`project.copy_copilot_instructions`).
 - **Migração** `legacy_migrations.detach_shared_copilot_rules`, chamada pelo `--upgrade` antes dos plugins:
   - troca o symlink pela cópia do template;
-  - guarda o conteúdo apontado em `.copilot-rules.md.backup` (`caminho_backup`, sem apagar backup anterior diferente);
+  - guarda o conteúdo apontado em `.copilot-rules.md.backup` (`caminho_backup`, sem apagar backup anterior diferente) **só quando o alvo fica dentro do projeto**. Revisão de 16/12/2026: com o alvo externo, o backup só copiava o arquivo contaminado (nomes de servidor e IP de outros projetos) para mais um lugar, e o conteúdo continua no alvo, que não é alterado;
   - não altera o arquivo externo;
   - symlink quebrado vira cópia sem backup;
   - arquivo comum, mesmo editado, não é tocado;

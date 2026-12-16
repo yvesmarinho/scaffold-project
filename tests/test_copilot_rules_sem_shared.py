@@ -3,7 +3,7 @@
 NOME: test_copilot_rules_sem_shared.py
 TITULO: .copilot-rules.md vem só do template versionado (ADR-003, decisão 6)
 DATA: 16/12/2026 10:00
-MODIFICADO: 16/12/2026 10:01
+MODIFICADO: 16/12/2026 12:46
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -106,7 +106,18 @@ def test_migracao_sem_arquivo_nao_faz_nada(cfg):
     assert not (cfg.project_path / ".copilot-rules.md").exists()
 
 
-def test_migracao_troca_symlink_pela_copia_e_guarda_backup(cfg, shared_rules):
+def _backups(cfg) -> list[Path]:
+    return sorted(cfg.project_path.glob(".copilot-rules.md*.backup"))
+
+
+def test_migracao_alvo_externo_troca_pela_copia_sem_backup(cfg, shared_rules):
+    """
+    O alvo fora do projeto não é alterado: o conteúdo anterior continua lá.
+
+    Um backup dentro do projeto só copiaria o arquivo externo (no caso real,
+    contaminado com dados de infraestrutura de outros projetos) para mais um
+    lugar.
+    """
     link = _ligar_ao_shared(cfg, shared_rules)
 
     itens = detach_shared_copilot_rules(cfg, TEMPLATE)
@@ -114,8 +125,47 @@ def test_migracao_troca_symlink_pela_copia_e_guarda_backup(cfg, shared_rules):
     assert [i.status for i in itens] == ["updated"]
     assert not link.is_symlink()
     assert link.read_bytes() == TEMPLATE.read_bytes()
+    assert _backups(cfg) == []
+    assert str(shared_rules) in itens[0].message
+
+
+def test_migracao_alvo_externo_por_symlink_relativo_sem_backup(cfg, shared_rules):
+    """O layout antigo do scaffold criava o symlink com caminho relativo."""
+    link = cfg.project_path / ".copilot-rules.md"
+    link.symlink_to(Path("..") / ".copilot-shared" / "rules" / ".copilot-rules.md")
+    assert link.exists()
+
+    itens = detach_shared_copilot_rules(cfg, TEMPLATE)
+
+    assert [i.status for i in itens] == ["updated"]
+    assert _backups(cfg) == []
+
+
+def test_migracao_alvo_externo_via_pasta_do_projeto_sem_backup(cfg, shared_rules):
+    """Caminho que parece interno, mas passa por uma pasta-symlink para fora."""
+    (cfg.project_path / "regras").symlink_to(shared_rules.parent)
+    link = cfg.project_path / ".copilot-rules.md"
+    link.symlink_to(cfg.project_path / "regras" / ".copilot-rules.md")
+
+    detach_shared_copilot_rules(cfg, TEMPLATE)
+
+    assert _backups(cfg) == []
+
+
+def test_migracao_alvo_dentro_do_projeto_guarda_backup(cfg):
+    """Alvo dentro do projeto: é conteúdo do projeto, e o backup preserva."""
+    alvo = cfg.project_path / "docs" / "regras.md"
+    alvo.parent.mkdir()
+    alvo.write_text("regras do projeto\n", encoding="utf-8")
+    link = cfg.project_path / ".copilot-rules.md"
+    link.symlink_to(alvo)
+
+    itens = detach_shared_copilot_rules(cfg, TEMPLATE)
+
+    assert [i.status for i in itens] == ["updated"]
+    assert link.read_bytes() == TEMPLATE.read_bytes()
     backup = cfg.project_path / ".copilot-rules.md.backup"
-    assert backup.read_text(encoding="utf-8") == SHARED_CONTENT
+    assert backup.read_text(encoding="utf-8") == "regras do projeto\n"
     assert not backup.is_symlink()
 
 
