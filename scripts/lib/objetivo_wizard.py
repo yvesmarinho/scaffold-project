@@ -308,11 +308,11 @@ class ObjetivoWizard:
         questions.append(
             WizardQuestion(
                 id="q9_profiles",
-                section=9,
+                section=12,  # ## 1️⃣2️⃣ Equipe e Papéis (decisão D1 de 16/12/2026)
                 priority="P1",
                 prompt="Perfis/roles necessários (dba, devops, etc)",
                 example="dba_architect (expert)\npython_developer (senior)\ndevops_engineer (intermediate)",
-                placeholder="{{PROFILE_ROLE_1}}",
+                placeholder="{{PROFILE_ROLE}}",  # Will expand to PROFILE_ROLE_1, PROFILE_ROLE_2, etc
                 multiline=True,
                 required=False,
             )
@@ -479,6 +479,7 @@ class ObjetivoWizard:
                 "CONSTRAINT",
                 "INFRASTRUCTURE",
                 "EXPECTED_OUTCOME",
+                "PROFILE_ROLE",
             ]:
                 # Lista: um item por linha, nas vagas numeradas do template
                 # ({{X_1}}, {{X_2}}...). 16/12/2026: resposta de um item só ia
