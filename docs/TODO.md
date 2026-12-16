@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 16/12/2026 10:27 — ADR-003 decisão 6 concluída (fatias A e B): o gerador não conhece mais o `.copilot-shared`
+**Last Updated**: 16/12/2026 10:50 — novo item: estrutura e dados iniciais do graphify no projeto gerado
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -22,6 +22,15 @@ Revisão item a item do lembrete: todos já estavam migrados para a seção "Do 
 - [ ] **Decisão do usuário (fora do repo)** — `~/Documentos/DevOps/.copilot-shared/rules/.copilot-rules.md` está contaminado com regras de vários projetos (inclui nomes de servidor e IP): apagar/arquivar o arquivo ou a pasta inteira depois que os projetos ligados a ele passarem pelo `--upgrade`
 - [ ] Projetos já gerados nesta máquina com `.copilot-rules.md` → symlink: rodar o `--upgrade` em cada um (a migração troca o symlink e guarda o backup); levantar a lista com `find ~/Documentos -maxdepth 4 -name .copilot-rules.md -type l`
 - [ ] Avaliar uma seção genérica "Segurança (P0)" no template `copilot-rules.md` (o externo tinha: nunca credencial em arquivo versionado, `${env:VAR}` no `mcp.json`, `.secrets/` no `.gitignore`); hoje o template só cobre a sanitização antes de gravar no vault
+
+### graphify nos projetos gerados (pedido em 16/12/2026)
+
+- [ ] Criar a estrutura e os dados iniciais do graphify no projeto gerado (`scaffold.py new`), para o projeto já nascer com o grafo de conhecimento (`graphify-out/`)
+  - Hoje o scaffold só ignora `graphify-out/` no `.gitignore` gerado (`scaffold/templates/base/gitignore.tmpl`); não cria nem popula nada
+  - Decidir: rodar a extração inicial na criação (`graphify update .`, só AST, sem custo de API) ou só preparar a estrutura e orientar no resumo final
+  - Incluir a seção `## graphify` no `CLAUDE.md` gerado (regras de uso: `graphify query`/`path`/`explain` e `graphify update .` depois de alterar código), como no `CLAUDE.md` do usuário
+  - graphify ausente na máquina não pode quebrar a criação do projeto (aviso + segue); opt-out para CI/testes (`--ci` não roda a extração)
+  - Avaliar o `--upgrade`: projetos existentes sem `graphify-out/` recebem a estrutura/seção do `CLAUDE.md`?
 
 ## 🎯 Próxima Sessão (2026-12-15+)
 
