@@ -355,6 +355,14 @@ def create_structure(config: ProjectConfig) -> list[CreatedItem]:
             # Ref: Fix BUG de hook pre-commit bloqueando .git-hooks/ (2026-04-29)
             if file_rel == ".git-hooks/pre-commit.secrets":
                 content = _prepare_content(template, file_rel, config)
+                # Igual e executável: nada a fazer (upgrade idempotente, 16/12/2026)
+                if file_path.read_text(encoding="utf-8") == content and os.access(
+                    file_path, os.X_OK
+                ):
+                    results.append(
+                        CreatedItem(path=file_path, kind="file", status="skipped")
+                    )
+                    continue
                 file_path.write_text(content, encoding="utf-8")
                 file_path.chmod(0o755)  # rwxr-xr-x
                 results.append(
@@ -382,6 +390,10 @@ def create_structure(config: ProjectConfig) -> list[CreatedItem]:
             content = _prepare_content(template, file_rel, config)
             file_path.parent.mkdir(parents=True, exist_ok=True)
             file_path.write_text(content, encoding="utf-8")
+            if file_rel == ".git-hooks/pre-commit.secrets":
+                # mesma permissão que o upgrade aplica; sem ela o 1º upgrade
+                # sempre "atualizava" o hook (16/12/2026)
+                file_path.chmod(0o755)
             results.append(
                 CreatedItem(
                     path=file_path,
