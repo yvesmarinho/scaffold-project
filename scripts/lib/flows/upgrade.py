@@ -201,6 +201,15 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         console.print("  [blue]📁 Verificando estrutura...[/blue]")
     results.extend(project.create_structure(cfg))
 
+    # ADR-003, decisão 6: .copilot-rules.md deixa de ser symlink para o
+    # .copilot-shared externo (antes do plugin e da consolidação, que não
+    # podem gravar através do symlink).
+    results.extend(
+        legacy_migrations.detach_shared_copilot_rules(
+            cfg, project._COPILOT_TEMPLATES / "copilot-rules.md"
+        )
+    )
+
     # Upgrade de cada AI ativo via plugins (symlinks, regras, instruções, config)
     for plugin in resolve_plugins(cfg.ai_assistant):
         if not use_json:

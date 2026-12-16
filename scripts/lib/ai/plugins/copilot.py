@@ -5,22 +5,22 @@ NOME..: copilot.py
 LANG..: Python3
 TITULO: Plugin de integração do GitHub Copilot no scaffold
 DATA..: 23/06/2026 10:00
-MODIFICADO: 24/11/2026 15:00
-VERSÃO: 0.1.0
+MODIFICADO: 16/12/2026 10:08
+VERSÃO: 0.2.0
 HOST..: local
 LOCAL.: scripts/lib/ai/plugins/
 OBS...: Encapsula toda a lógica de setup do GitHub Copilot:
         - Diretório docs/copilot
-        - Symlinks .copilot-*
         - Regras e instruções Copilot
         - Cópia de copilot-instructions
 
-DEPEND: scripts/lib/links.py, scripts/lib/templates.py, scripts/lib/project.py
+DEPEND: scripts/lib/templates.py, scripts/lib/project.py
 
 -------------------------------------------------------------------------
 Modifications.....:
  Date          Rev    Author           Description
  23/06/2026    1      scaffold         Elaboração
+ 16/12/2026    2      scaffold         Sem symlink para .copilot-shared (ADR-003, decisão 6)
 
 -------------------------------------------------------------------------
 STATUS: DEV
@@ -40,7 +40,7 @@ class CopilotPlugin(AIPlugin):
     """
     Plugin de integração do GitHub Copilot no scaffold.
 
-    Cria symlinks .copilot-*, gera regras e instruções Copilot,
+    Copia .copilot-rules.md do template, gera regras e instruções Copilot,
     e copia os arquivos de instrução do template para o projeto.
     """
 
@@ -114,7 +114,7 @@ class CopilotPlugin(AIPlugin):
         """
         Executa setup completo do GitHub Copilot em projeto recém-criado.
 
-        Configura symlinks, gera regras, gera instruções e copia
+        Gera regras, gera instruções e copia
         os arquivos de instrução do template.
 
         :param config: Configuração do projeto.
@@ -122,10 +122,9 @@ class CopilotPlugin(AIPlugin):
         :return: Lista de itens criados.
         :rtype: list[CreatedItem]
         """
-        from ... import links, project, templates
+        from ... import project, templates
 
         results: list[CreatedItem] = []
-        results.extend(links.setup_symlinks(config))
         results.append(templates.generate_copilot_rules(config))
         results.append(templates.generate_copilot_instructions(config))
         results.extend(project.copy_copilot_instructions(config))
@@ -142,10 +141,9 @@ class CopilotPlugin(AIPlugin):
         :return: Lista de itens processados.
         :rtype: list[CreatedItem]
         """
-        from ... import links, project, templates
+        from ... import project, templates
 
         results: list[CreatedItem] = []
-        results.extend(links.setup_symlinks(config))
         results.append(templates.generate_copilot_rules(config))
         results.append(templates.generate_copilot_instructions(config))
         results.extend(project.copy_copilot_instructions(config, force=force))

@@ -32,8 +32,8 @@ requires:
 generates:
   files:
     - path: ".copilot-rules.md"
-      source: ".copilot-shared/.copilot-rules.md"
-      description: "Regras genéricas compartilhadas do Copilot (symlink ou cópia)"
+      source: "project.py:copy_copilot_instructions()"
+      description: "Regras genéricas do Copilot (cópia de scaffold/templates/copilot/copilot-rules.md)"
       required: true
       when: null
 
