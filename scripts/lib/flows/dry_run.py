@@ -13,42 +13,7 @@ def _build_manifest(cfg: ProjectConfig) -> list[dict]:
     """Retorna a sequência de operações que flow_new_project executaria."""
     domain_profile = DOMAIN_DEFAULT_PROFILES.get(cfg.domain, cfg.domain)
 
-    lang_files: list[dict] = []
-    if cfg.language == "python":
-        lang_files = [
-            {
-                "step": "create_structure",
-                "op": "create",
-                "path": "pyproject.toml",
-                "desc": "Configuração Python PEP 621 + uv",
-            }
-        ]
-    elif cfg.language == "typescript":
-        lang_files = [
-            {
-                "step": "create_structure",
-                "op": "create",
-                "path": "package.json",
-                "desc": "Configuração Node.js",
-            }
-        ]
-    elif cfg.language == "go":
-        lang_files = [
-            {
-                "step": "create_structure",
-                "op": "create",
-                "path": "go.mod",
-                "desc": "Módulo Go",
-            }
-        ]
-
     ops: list[dict] = [
-        {
-            "step": "create_structure",
-            "op": "mkdir",
-            "path": ".session-docs/",
-            "desc": "Estrutura de pastas padrão",
-        },
         {
             "step": "create_structure",
             "op": "create",
@@ -67,7 +32,6 @@ def _build_manifest(cfg: ProjectConfig) -> list[dict]:
             "path": ".gitignore",
             "desc": "Gitignore padrão",
         },
-        *lang_files,
         {
             "step": "copy_copilot_instructions",
             "op": "create",
@@ -150,7 +114,10 @@ def flow_dry_run(args: argparse.Namespace) -> int:
     try:
         cfg = collect_project_info(ci_mode=ci_mode, **overrides)
     except ValueError as e:
-        console.print(f"\n  [bold red]❌ Erro:[/bold red] {e}\n")
+        if use_json:
+            print(_json.dumps({"dry_run": True, "error": str(e)}, ensure_ascii=False))
+        else:
+            console.print(f"\n  [bold red]❌ Erro:[/bold red] {e}\n")
         return 1
 
     manifest = _build_manifest(cfg)

@@ -6,8 +6,8 @@
 
 # Catraca de cobertura de scripts/lib/ (fase 2 do plano de conclusão): sobe a
 # cada PR até 90 e nunca desce. Manter igual ao --cov-fail-under do
-# .github/workflows/ci-template.yml. Medido em 16/12/2026: 81,02% → 84,08% → 86,03% → 88,25% → 89,30% → 89,62%.
-COV_MIN := 89
+# .github/workflows/ci-template.yml. Medido em 16/12/2026: 81,02% → 84,08% → 86,03% → 88,25% → 89,30% → 89,62% → 90,97%.
+COV_MIN := 90
 
 # Colors for output
 BLUE := \033[0;34m

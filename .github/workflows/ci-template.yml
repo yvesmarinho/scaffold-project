@@ -54,7 +54,7 @@ jobs:
       # Cobertura de scripts/lib/ (inclui subprocessos; config no pyproject.toml).
       # Catraca: igual ao COV_MIN do Makefile; sobe a cada PR até 90, nunca desce.
       - name: Run full test suite (com cobertura)
-        run: uv run pytest tests/ --tb=short --cov-fail-under=89
+        run: uv run pytest tests/ --tb=short --cov-fail-under=90
 
       - name: Cobertura no resumo do job
         if: always()

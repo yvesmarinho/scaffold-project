@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import argparse
 import re
-from datetime import date
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from ..ui import console
 
@@ -13,6 +14,7 @@ _PROFILE_DESCRIPTORS_DIR = (
     Path(__file__).parent.parent.parent.parent / "scaffold" / "profiles"
 )
 _KEBAB_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+_SP = ZoneInfo("America/Sao_Paulo")
 
 # ---------------------------------------------------------------------------
 # Template YAML
@@ -207,7 +209,14 @@ def _prompt_layer() -> str:
     )
     console.print("  [dim]t — transversal (aplica a todos: devops-security)[/dim]")
     console.print()
-    valid = {"1": "1", "2": "layer2", "3": "layer3", "4": "layer4", "t": "transversal"}
+    # "1" é core: o composer e o validator leem a string "1" como layer2
+    valid = {
+        "1": "core",
+        "2": "layer2",
+        "3": "layer3",
+        "4": "layer4",
+        "t": "transversal",
+    }
     while True:
         choice = input("  Camada [1/2/3/4/t]: ").strip().lower()
         if choice in valid:
@@ -227,6 +236,28 @@ def _prompt_name() -> str:
         console.print(
             "  [red]Nome inválido. Use apenas letras minúsculas, números e hífens.[/red]"
         )
+
+
+def _hoje(agora: datetime | None = None) -> str:
+    """
+    Data de hoje (AAAA-MM-DD) em America/Sao_Paulo.
+
+    :Example:
+
+    >>> from datetime import UTC
+    >>> _hoje(datetime(2026, 12, 17, 1, 30, tzinfo=UTC))
+    '2026-12-16'
+    """
+    instante = agora if agora is not None else datetime.now(_SP)
+    return instante.astimezone(_SP).date().isoformat()
+
+
+def _exibir(path: Path) -> Path:
+    """Caminho relativo ao diretório atual quando possível; senão, absoluto."""
+    try:
+        return path.relative_to(Path.cwd())
+    except ValueError:
+        return path
 
 
 # ---------------------------------------------------------------------------
@@ -249,7 +280,11 @@ def flow_new_profile(args: argparse.Namespace) -> int:
                 "--new-profile requer um nome (ex: --new-profile my-profile)", use_json
             )
             return 1
-        profile_name = _prompt_name()
+        try:
+            profile_name = _prompt_name()
+        except (EOFError, KeyboardInterrupt):
+            _emit_cancel(use_json)
+            return 1
 
     # Validar nome
     if not _KEBAB_RE.match(profile_name):
@@ -264,7 +299,11 @@ def flow_new_profile(args: argparse.Namespace) -> int:
         if ci_mode:
             layer = "layer2"  # default sensato em --ci
         else:
-            layer = _prompt_layer()
+            try:
+                layer = _prompt_layer()
+            except (EOFError, KeyboardInterrupt):
+                _emit_cancel(use_json)
+                return 1
 
     # --- Caminhos --------------------------------------------------------------
     yaml_path = _PROFILE_DESCRIPTORS_DIR / f"{profile_name}.yaml"
@@ -280,7 +319,7 @@ def flow_new_profile(args: argparse.Namespace) -> int:
         return 1
 
     # --- Gerar arquivos -------------------------------------------------------
-    today = date.today().isoformat()
+    today = _hoje()
     yaml_content = _DESCRIPTOR_YAML_TEMPLATE.format(
         name=profile_name,
         layer=layer,
@@ -300,10 +339,8 @@ def flow_new_profile(args: argparse.Namespace) -> int:
 
     if not use_json:
         console.print()
-        console.print(
-            f"  [green]✅ Criado:[/green] {yaml_path.relative_to(Path.cwd())}"
-        )
-        console.print(f"  [green]✅ Criado:[/green] {md_path.relative_to(Path.cwd())}")
+        console.print(f"  [green]✅ Criado:[/green] {_exibir(yaml_path)}")
+        console.print(f"  [green]✅ Criado:[/green] {_exibir(md_path)}")
         console.print()
         console.print("  [bold]Próximos passos:[/bold]")
         console.print(
@@ -359,6 +396,14 @@ def flow_new_profile(args: argparse.Namespace) -> int:
         console.print("  [green]✅ Validação OK[/green]\n")
 
     return 0
+
+
+def _emit_cancel(use_json: bool) -> None:
+    _emit_error(
+        "Cancelado: sem resposta no terminal. Para rodar sem perguntas: "
+        "--new-profile NOME --profile-layer LAYER --ci",
+        use_json,
+    )
 
 
 def _emit_error(msg: str, use_json: bool) -> None:

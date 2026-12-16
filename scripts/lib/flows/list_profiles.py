@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json as _json
+import sys
 from pathlib import Path
 
 from ..ui import console
@@ -63,7 +64,11 @@ def flow_list_profiles(args: argparse.Namespace) -> int:
                     }
                 )
             except Exception as exc:
-                console.print(f"  [red]⚠ Erro ao ler {yaml_file.name}: {exc}[/red]")
+                if use_json:
+                    # stdout é só o JSON; o aviso vai para o stderr
+                    print(f"⚠ Erro ao ler {yaml_file.name}: {exc}", file=sys.stderr)
+                else:
+                    console.print(f"  [red]⚠ Erro ao ler {yaml_file.name}: {exc}[/red]")
     else:
         msg = f"Diretório não encontrado: {_PROFILE_DESCRIPTORS_DIR}"
         if use_json:
