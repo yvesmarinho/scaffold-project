@@ -4,6 +4,11 @@
 
 .PHONY: help init structure dirs docs github specify src tests scripts config docker clean install-deps update-core runtime-hashes test test-cov test-quick lint format
 
+# Catraca de cobertura de scripts/lib/ (fase 2 do plano de conclusão): sobe a
+# cada PR até 90 e nunca desce. Manter igual ao --cov-fail-under do
+# .github/workflows/ci-template.yml. Medido em 16/12/2026: 81,02%.
+COV_MIN := 81
+
 # Colors for output
 BLUE := \033[0;34m
 GREEN := \033[0;32m
@@ -39,18 +44,14 @@ init:
 ## test-quick: Run tests without coverage (fast)
 test-quick:
 	@echo "$(BLUE)🧪 Running tests (no coverage)...$(NC)"
-	@pytest tests/ --tb=short -q
+	@uv run pytest tests/ --tb=short -q --no-cov
 
 ## test: Run tests with coverage (default CI behavior)
 test:
 	@echo "$(BLUE)🧪 Running tests with coverage...$(NC)"
-	@pytest tests/ \
-		--cov=src \
-		--cov=scripts/lib \
+	@uv run pytest tests/ \
 		--cov-report=html:htmlcov \
-		--cov-report=term-missing:skip-covered \
-		--cov-report=xml:coverage.xml \
-		--cov-fail-under=80
+		--cov-fail-under=$(COV_MIN)
 
 ## test-cov: Alias for test (with coverage)
 test-cov: test
