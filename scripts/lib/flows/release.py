@@ -37,7 +37,7 @@ def flow_release(args: argparse.Namespace) -> int:
     if not use_json:
         mode_label = "[bold yellow]DRY-RUN[/bold yellow] " if dry_run else ""
         console.print(
-            f"\n  [bold cyan]🚀 {mode_label}Iniciando release v{version}...[/bold cyan]\n"
+            f"\n  [bold cyan]🚀 {mode_label}Iniciando release v{version.lstrip('v')}...[/bold cyan]\n"
         )
 
     result = _run_release(
