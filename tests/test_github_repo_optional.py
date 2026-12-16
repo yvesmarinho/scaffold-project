@@ -26,7 +26,6 @@ def test_apply_placeholders_with_github_repo():
         domain="programming",
         language="python",
         github_repo="https://github.com/org/test-project",
-        shared_dir=Path("/tmp/shared"),
         target_dir=Path("/tmp/target"),
         created_at="2026-04-29T10:00:00",
     )
@@ -47,7 +46,6 @@ def test_apply_placeholders_without_github_repo():
         domain="programming",
         language="python",
         github_repo=None,  # Repositório não configurado
-        shared_dir=Path("/tmp/shared"),
         target_dir=Path("/tmp/target"),
         created_at="2026-04-29T10:00:00",
     )
@@ -72,7 +70,6 @@ def test_github_security_files_with_repo(tmp_path):
         domain="programming",
         language="python",
         github_repo="https://github.com/org/test-project",
-        shared_dir=Path("/tmp/shared"),
         target_dir=tmp_path,  # Pai do diretório do projeto
         created_at="2026-04-29T10:00:00",
     )
@@ -111,7 +108,6 @@ def test_github_security_files_without_repo(tmp_path):
         domain="programming",
         language="python",
         github_repo=None,  # Repositório não configurado
-        shared_dir=Path("/tmp/shared"),
         target_dir=tmp_path,  # Pai do diretório do projeto
         created_at="2026-04-29T10:00:00",
     )
@@ -152,7 +148,6 @@ def test_github_security_files_detect_drift_without_force(tmp_path):
         domain="programming",
         language="python",
         github_repo="https://github.com/org/test-project",
-        shared_dir=Path("/tmp/shared"),
         target_dir=tmp_path,
         created_at="2026-04-29T10:00:00",
     )
@@ -182,7 +177,6 @@ def test_github_security_files_refresh_with_force(tmp_path):
         domain="programming",
         language="python",
         github_repo="https://github.com/org/test-project",
-        shared_dir=Path("/tmp/shared"),
         target_dir=tmp_path,
         created_at="2026-04-29T10:00:00",
     )
@@ -211,7 +205,6 @@ def test_project_config_github_repo_none():
         domain="programming",
         language="python",
         github_repo=None,
-        shared_dir=Path("/tmp/shared"),
         target_dir=Path("/tmp/target"),
         created_at="2026-04-29T10:00:00",
     )
@@ -231,7 +224,6 @@ def test_project_config_github_repo_empty_string():
         domain="programming",
         language="python",
         github_repo="",  # String vazia
-        shared_dir=Path("/tmp/shared"),
         target_dir=Path("/tmp/target"),
         created_at="2026-04-29T10:00:00",
     )

@@ -71,7 +71,6 @@ def make_project_config(tmp_path: Path):
             domain=domain,
             language=language,
             github_repo=None,
-            shared_dir=tmp_path / "shared",
             target_dir=target,
             created_at="2026-03-07T00:00:00",
             extra_profiles=extra_profiles or [],

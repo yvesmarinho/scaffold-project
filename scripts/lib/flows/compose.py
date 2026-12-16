@@ -36,7 +36,6 @@ def flow_compose_profiles(args: argparse.Namespace) -> int:
         "language": args.language,
         "ai_assistant": getattr(args, "ai_assistant", None),
         "repo": args.repo,
-        "shared_dir": args.shared_dir,
         "target_dir": args.target_dir,
     }
     overrides = {k: v for k, v in overrides.items() if v is not None}

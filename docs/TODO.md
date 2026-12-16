@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 16/12/2026 10:04 — ADR-003 decisão 6: `.copilot-rules.md` sem symlink para o `.copilot-shared` (fatia A)
+**Last Updated**: 16/12/2026 10:27 — ADR-003 decisão 6 concluída (fatias A e B): o gerador não conhece mais o `.copilot-shared`
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -18,7 +18,7 @@ Revisão item a item do lembrete: todos já estavam migrados para a seção "Do 
 ### ADR-003, decisão 6 — `.copilot-shared` → só o template versionado (decisão do usuário em 16/12/2026)
 
 - [x] ~~**Fatia A** — `.copilot-rules.md` sem symlink para o `.copilot-shared` na criação e no upgrade; migração `detach_shared_copilot_rules` (symlink → cópia do template, backup do conteúdo anterior); consolidação não grava através de symlink~~: ✅ 16/12/2026 — [BUG](bugs/BUG-copilot-rules-consolidacao-escreve-no-shared.md), `tests/test_copilot_rules_sem_shared.py`
-- [ ] **Fatia B** — remover o resto do `.copilot-shared` do gerador: `--shared-dir` (aceitar com aviso de obsoleto por um tempo, para não quebrar quem passa a flag), pergunta interativa "Diretório compartilhado" (`ui.py`, `copilot.collect_config`), `--check-links` (`flows/check_links.py`), `links.py`, `ProjectConfig.shared_dir`/`get_default_shared_dir`/`SHARED_COPILOT_FILES`, `shared_dir` gravado no `.scaffold-state.yaml` (`project.py`), alvo `setup-shared` do Makefile, `scaffold/setup/init-new-project.sh` e `setup-project-links.sh`, `_EXTERNAL_SOURCES` do `validate-test-runs.py`, testes do BUG-09 e docs (`MIGRATION-GUIDE`, `TEMPLATE_USAGE`, `PROJECT-KNOWLEDGE-MAP`)
+- [x] ~~**Fatia B** — remover o resto do `.copilot-shared` do gerador: `--shared-dir` (aceitar com aviso de obsoleto por um tempo, para não quebrar quem passa a flag), pergunta interativa "Diretório compartilhado" (`ui.py`, `copilot.collect_config`), `--check-links` (`flows/check_links.py`), `links.py`, `ProjectConfig.shared_dir`/`get_default_shared_dir`/`SHARED_COPILOT_FILES`, `shared_dir` gravado no `.scaffold-state.yaml` (`project.py`), alvo `setup-shared` do Makefile, `scaffold/setup/init-new-project.sh` e `setup-project-links.sh`, `_EXTERNAL_SOURCES` do `validate-test-runs.py`, testes do BUG-09 e docs (`MIGRATION-GUIDE`, `TEMPLATE_USAGE`, `PROJECT-KNOWLEDGE-MAP`)~~: ✅ 16/12/2026 — `tests/test_sem_copilot_shared.py`; `--shared-dir`, `shared_dir` no `--config` e `check` seguem aceitos com aviso de obsoleto (sem efeito); ganchos `collect_config`/`get_config_defaults` dos plugins também removidos (só serviam ao `shared_dir`)
 - [ ] **Decisão do usuário (fora do repo)** — `~/Documentos/DevOps/.copilot-shared/rules/.copilot-rules.md` está contaminado com regras de vários projetos (inclui nomes de servidor e IP): apagar/arquivar o arquivo ou a pasta inteira depois que os projetos ligados a ele passarem pelo `--upgrade`
 - [ ] Projetos já gerados nesta máquina com `.copilot-rules.md` → symlink: rodar o `--upgrade` em cada um (a migração troca o symlink e guarda o backup); levantar a lista com `find ~/Documentos -maxdepth 4 -name .copilot-rules.md -type l`
 - [ ] Avaliar uma seção genérica "Segurança (P0)" no template `copilot-rules.md` (o externo tinha: nunca credencial em arquivo versionado, `${env:VAR}` no `mcp.json`, `.secrets/` no `.gitignore`); hoje o template só cobre a sanitização antes de gravar no vault

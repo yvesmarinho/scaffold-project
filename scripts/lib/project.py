@@ -2102,7 +2102,6 @@ def write_scaffold_state(
         },
         "paths": {
             "target_dir": str(config.target_dir),
-            "shared_dir": str(config.shared_dir),
         },
         "profiles_applied": merged_profiles,
         "template_versions": template_versions,  # IMP-65 Fase 1
@@ -2185,12 +2184,6 @@ def config_from_state(
         # Modo normal: usa target_dir do state
         target = Path(paths.get("target_dir", "."))
 
-    shared = Path(
-        paths.get(
-            "shared_dir", str(Path.home() / "Documentos" / "DevOps" / ".copilot-shared")
-        )
-    )
-
     return ProjectConfig(
         project_name=project_name,
         project_title=proj.get("title", proj.get("name", "Unknown")),
@@ -2198,7 +2191,6 @@ def config_from_state(
         domain=proj.get("domain", "programming"),
         language=proj.get("language", "python"),
         github_repo=proj.get("github_repo") or None,
-        shared_dir=shared,
         target_dir=target,
         created_at=state.get(
             "created_at", datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")

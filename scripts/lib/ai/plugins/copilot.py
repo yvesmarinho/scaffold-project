@@ -5,7 +5,7 @@ NOME..: copilot.py
 LANG..: Python3
 TITULO: Plugin de integração do GitHub Copilot no scaffold
 DATA..: 23/06/2026 10:00
-MODIFICADO: 16/12/2026 10:08
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 0.2.0
 HOST..: local
 LOCAL.: scripts/lib/ai/plugins/
@@ -73,42 +73,6 @@ class CopilotPlugin(AIPlugin):
         []
         """
         return []
-
-    def collect_config(self, defaults: dict) -> dict:
-        """
-        Coleta configuração do Copilot (modo interativo).
-
-        Solicita ao usuário o diretório compartilhado (.copilot-shared).
-
-        :param defaults: Defaults mesclados (CLI + JSON config).
-        :type defaults: dict
-        :return: Dict com chave "shared_dir".
-        :rtype: dict
-        """
-        from rich.prompt import Prompt
-
-        from ...config import get_default_shared_dir
-
-        shared_dir_str = Prompt.ask(
-            "  [cyan]Diretório compartilhado[/cyan] [dim](.copilot-shared)[/dim]",
-            default=str(defaults.get("shared_dir") or get_default_shared_dir()),
-        ).strip()
-        return {"shared_dir": shared_dir_str}
-
-    def get_config_defaults(self, overrides: dict) -> dict:
-        """
-        Retorna defaults de configuração do Copilot (modo CI).
-
-        :param overrides: Overrides vindos do CLI.
-        :type overrides: dict
-        :return: Dict com chave "shared_dir".
-        :rtype: dict
-        """
-        from ...config import get_default_shared_dir
-
-        return {
-            "shared_dir": str(overrides.get("shared_dir") or get_default_shared_dir())
-        }
 
     def setup(self, config: ProjectConfig) -> list[CreatedItem]:
         """

@@ -11,7 +11,7 @@ scaffold.py — Enterprise Project Scaffold — Entry Point
 
 Subcomandos (v1.1+ — preferido):
   scaffold.py new                           # Novo Projeto (interativo)
-  scaffold.py check                         # verifica symlinks e sai
+  scaffold.py check                         # obsoleto (ADR-003): não há symlinks
   scaffold.py list-profiles [--json]        # lista perfis disponíveis
   scaffold.py validate [--json]             # valida profile-descriptors
   scaffold.py dry-run --name X --domain Y --language Z [--json]
@@ -46,7 +46,6 @@ from lib.config import SCAFFOLD_VERSION
 from lib.flows import (
     _load_descriptor,
     flow_adopt,
-    flow_check_links,
     flow_check_templates,
     flow_compose_profiles,
     flow_diff_template,
@@ -165,7 +164,7 @@ def build_parser() -> argparse.ArgumentParser:
     action_group.add_argument(
         "--check",
         action="store_true",
-        help="verifica symlinks .copilot-* e sai",
+        help="obsoleto, sem efeito: .copilot-rules.md não é mais symlink (ADR-003)",
     )
     action_group.add_argument(
         "--check-templates",
@@ -442,7 +441,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--shared-dir",
         metavar="PATH",
         dest="shared_dir",
-        help="caminho para .copilot-shared",
+        help="obsoleto, sem efeito: .copilot-rules.md vem do template (ADR-003)",
     )
     fields_group.add_argument(
         "--target-dir",
@@ -517,6 +516,24 @@ _LEGACY_FLAG_DEPRECATIONS: dict[str, str] = {
 }
 
 
+_MOTIVO_SEM_SHARED = (
+    ".copilot-rules.md é copiado do template do scaffold, sem symlink para o "
+    ".copilot-shared (ADR-003, decisão 6)"
+)
+
+
+def _avisar_obsoleto(mensagem: str) -> None:
+    """
+    Avisa no stderr que uma opção legada não tem mais efeito.
+
+    Vai para o stderr para não poluir a saída ``--json`` no stdout.
+
+    :param mensagem: Texto do aviso, sem o prefixo.
+    :type mensagem: str
+    """
+    print(f"⚠️  {mensagem}", file=sys.stderr)
+
+
 def _warn_legacy_flags(argv: list[str]) -> None:
     """Emits a DeprecationWarning for each legacy flat flag found in argv."""
     for flag, suggestion in _LEGACY_FLAG_DEPRECATIONS.items():
@@ -543,6 +560,11 @@ def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
 
+    if getattr(args, "shared_dir", None):
+        _avisar_obsoleto(
+            "--shared-dir está obsoleto e não tem efeito: " + _MOTIVO_SEM_SHARED
+        )
+
     # --config: carrega configuração de arquivo YAML e injeta em args
     if getattr(args, "config", None):
         try:
@@ -551,8 +573,11 @@ def main() -> int:
                 yaml_val = cfg_data.get(key)
                 if yaml_val is not None and getattr(args, key, None) is None:
                     setattr(args, key, str(yaml_val))
-            if "shared_dir" in cfg_data and args.shared_dir is None:
-                args.shared_dir = cfg_data["shared_dir"]
+            if "shared_dir" in cfg_data:
+                _avisar_obsoleto(
+                    "shared_dir no --config está obsoleto e é ignorado: "
+                    + _MOTIVO_SEM_SHARED
+                )
             if "target_dir" in cfg_data and args.target_dir is None:
                 args.target_dir = cfg_data["target_dir"]
             args.ci = True  # força modo não-interativo
@@ -628,9 +653,12 @@ def main() -> int:
     if getattr(args, "objetivo_migrate", False):
         return flow_objetivo_migrate(args)
 
-    # --check: verifica links e sai
+    # --check: obsoleto (ADR-003, decisão 6) — não há mais symlinks
     if args.check:
-        return flow_check_links(args)
+        _avisar_obsoleto(
+            "o comando check está obsoleto e não verifica nada: " + _MOTIVO_SEM_SHARED
+        )
+        return 0
 
     # --check-templates: detecta drift de templates e sai (IMP-65 Fase 1)
     if getattr(args, "check_templates", False):
@@ -659,10 +687,6 @@ def main() -> int:
         if choice == "1":
             rc = flow_new_project(args)
             return rc
-        elif choice == "2":
-            rc = flow_check_links(args)
-            # não sai — volta ao menu após check
-            continue
         elif choice == "3":
             rc = flow_generate_rules(args)
             continue

@@ -4,6 +4,12 @@ Esta pasta contém **scripts de setup legados** que foram absorvidos pelo `scrip
 
 ---
 
+## ✅ Scripts removidos em 16/12/2026
+
+Os três scripts abaixo (`init-new-project.sh`, `setup-project-links.sh` e `check-project-links.sh`) foram **removidos**. Eles ligavam `.copilot-rules.md` ao diretório externo `~/Documentos/DevOps/.copilot-shared` por symlink. Desde a conclusão da decisão 6 do [ADR-003](../../docs/adr/ADR-003-separacao-templates-distribuicao.md), o `.copilot-rules.md` é uma cópia de `scaffold/templates/copilot/copilot-rules.md`, e não existe mais symlink para criar nem verificar. O `--upgrade` troca o symlink de projetos antigos pela cópia. O texto abaixo fica como registro histórico.
+
+---
+
 ## 🚫 Status: DEPRECATED
 
 Todos os scripts nesta pasta são **mantidos apenas para referência e compatibilidade**. O uso recomendado é através de `scripts/scaffold.py`.

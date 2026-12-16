@@ -5,7 +5,7 @@ NOME..: claude.py
 LANG..: Python3
 TITULO: Plugin de integração do Claude Code (Anthropic) no scaffold
 DATA..: 23/06/2026 10:00
-MODIFICADO: 24/11/2026 15:00
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 0.1.0
 HOST..: local
 LOCAL.: scripts/lib/ai/plugins/
@@ -73,36 +73,6 @@ class ClaudePlugin(AIPlugin):
         from ...project import get_claude_files
 
         return get_claude_files()
-
-    def collect_config(self, defaults: dict) -> dict:
-        """
-        Coleta configuração específica do Claude Code (modo interativo).
-
-        O Claude Code não requer prompts adicionais além dos padrão.
-
-        :param defaults: Defaults mesclados (CLI + JSON config).
-        :type defaults: dict
-        :return: Dict vazio (sem prompts extras).
-        :rtype: dict
-
-        >>> ClaudePlugin().collect_config({})
-        {}
-        """
-        return {}
-
-    def get_config_defaults(self, overrides: dict) -> dict:
-        """
-        Retorna defaults de configuração do Claude Code (modo CI).
-
-        :param overrides: Overrides vindos do CLI.
-        :type overrides: dict
-        :return: Dict vazio (sem defaults extras).
-        :rtype: dict
-
-        >>> ClaudePlugin().get_config_defaults({})
-        {}
-        """
-        return {}
 
     def setup(self, config: ProjectConfig) -> list[CreatedItem]:
         """

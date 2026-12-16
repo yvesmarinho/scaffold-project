@@ -3,7 +3,7 @@
 NOME: test_upgrade_projetos_antigos.py
 TITULO: O --upgrade migra projetos antigos (branch dev e .github/prompts/)
 DATA: 26/11/2026 13:55
-MODIFICADO: 26/11/2026 16:15
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 1.0.0
 DEPEND: pytest, git
 STATUS: DEV
@@ -264,7 +264,7 @@ def test_upgrade_cria_dev_e_arquiva_prompts(tmp_path: Path) -> None:
     proc = _scaffold(
         "new", "--ci", "--name", "p-antigo", "--domain", "programming",
         "--language", "python", "--ai-assistant", "copilot",
-        "--shared-dir", str(tmp_path / "_shared"), "--target-dir", str(tmp_path),
+        "--target-dir", str(tmp_path),
         cwd=tmp_path,
     )  # fmt: skip
     assert proc.returncode == 0, proc.stderr[-1500:]

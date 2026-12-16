@@ -70,7 +70,7 @@ Ao executar `scaffold.py --upgrade [--target-dir /caminho/projecto]`, o scaffold
 ### ✅ Cria ficheiros ausentes
 
 - **Estrutura de directórios** — pastas padrão do projecto que não existam
-- **Symlinks** para `.copilot-shared/` — recria se quebrados ou ausentes
+- **`.copilot-rules.md` como symlink** para o antigo `.copilot-shared/` — troca pela cópia do template e guarda o conteúdo anterior em `.copilot-rules.md.backup` (desde 16/12/2026, ADR-003 decisão 6)
 - **`.copilot-rules.md`** — gera a partir do template (se ausente)
 - **`.github/copilot-instructions.md`** — gera a partir do template (se ausente)
 - **`.vscode/settings.json`**, **`mcp.json`**, **`extensions.json`**, **`tasks.json`**, **`launch.json`** — gera cada um que não exista
@@ -327,7 +327,7 @@ project:
 profiles_applied: []
 paths:
   target_dir: /caminho/projecto
-  shared_dir: ~/Documentos/DevOps/.copilot-shared
+  # shared_dir: ~/Documentos/DevOps/.copilot-shared  # estados antigos; ignorado desde 16/12/2026
 ```
 
 ### Ficheiro customizado sobrescrito por engano

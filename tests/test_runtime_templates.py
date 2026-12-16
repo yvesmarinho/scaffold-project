@@ -100,8 +100,6 @@ def test_runtime_dir_ausente_gera_erro_nomeado(monkeypatch, make_project_config)
 @pytest.fixture(scope="module")
 def projeto(tmp_path_factory) -> Path:
     tmp = tmp_path_factory.mktemp("rt")
-    shared = tmp / "shared"
-    shared.mkdir()
     target = tmp / "proj"
     result = subprocess.run(
         [
@@ -121,8 +119,6 @@ def projeto(tmp_path_factory) -> Path:
             "--repo",
             "https://github.com/org/proj",
             "--no-github-setup",
-            "--shared-dir",
-            str(shared),
             "--target-dir",
             str(target),
         ],

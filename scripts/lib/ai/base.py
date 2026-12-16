@@ -5,7 +5,7 @@ NOME..: base.py
 LANG..: Python3
 TITULO: Classe base abstrata para plugins de assistente de IA
 DATA..: 23/06/2026 10:00
-MODIFICADO: 24/11/2026 15:00
+MODIFICADO: 16/12/2026 10:26
 VERSÃO: 0.1.0
 HOST..: local
 LOCAL.: scripts/lib/ai/
@@ -83,47 +83,6 @@ class AIPlugin(ABC):
         []
         """
         return []
-
-    # ------------------------------------------------------------------
-    # Configuração interativa
-    # ------------------------------------------------------------------
-
-    def collect_config(self, defaults: dict) -> dict:
-        """
-        Modo interativo: exibe prompts específicos deste AI e retorna um dict
-        com os valores coletados que serão mesclados na construção de ProjectConfig.
-
-        Chaves retornadas comuns: "shared_dir".
-
-        :param defaults: Defaults mesclados (CLI + JSON config).
-        :type defaults: dict
-        :return: Dict de configuração específica do plugin.
-        :rtype: dict
-
-        >>> AIPlugin().collect_config({})
-        {}
-        """
-        return {}
-
-    def get_config_defaults(self, overrides: dict) -> dict:
-        """
-        Modo CI/headless: retorna valores padrão sem prompts interativos.
-
-        Mesmo contrato que collect_config(), sem exibir nada ao usuário.
-
-        :param overrides: Overrides vindos do CLI / .scaffold-config.json.
-        :type overrides: dict
-        :return: Dict de configuração com valores padrão.
-        :rtype: dict
-
-        >>> AIPlugin().get_config_defaults({})
-        {}
-        """
-        return {}
-
-    # ------------------------------------------------------------------
-    # Operações de setup / upgrade
-    # ------------------------------------------------------------------
 
     @abstractmethod
     def setup(self, config: ProjectConfig) -> list[CreatedItem]:

@@ -33,9 +33,7 @@ from .config import (
     CreatedItem,
     DomainType,
     LanguageType,
-    LinkStatus,
     ProjectConfig,
-    get_default_shared_dir,
     get_default_target_dir,
     load_user_config,
 )
@@ -125,13 +123,12 @@ def show_menu() -> str:
     """
     while True:
         console.print("  [bold cyan][1][/bold cyan]  Novo Projeto")
-        console.print("  [bold cyan][2][/bold cyan]  Verificar Links (.copilot-*)")
         console.print("  [bold cyan][3][/bold cyan]  Gerar .copilot-rules-[projeto].md")
         console.print("  [bold cyan][5][/bold cyan]  Upgrade (re-aplicar template)")
         console.print("  [bold cyan][4][/bold cyan]  Sair")
         console.print()
         choice = Prompt.ask(
-            "  Escolha", choices=["1", "2", "3", "4", "5"], show_choices=False
+            "  Escolha", choices=["1", "3", "4", "5"], show_choices=False
         )
         return choice
 
@@ -200,7 +197,7 @@ def _collect_ci(overrides: dict) -> ProjectConfig:
         )
 
     # Validar ai_assistant via registry de plugins
-    from .ai import get_valid_values, resolve_plugins
+    from .ai import get_valid_values
 
     ai_assistant_raw = overrides.get("ai_assistant") or "both"
     valid = get_valid_values()
@@ -209,19 +206,6 @@ def _collect_ci(overrides: dict) -> ProjectConfig:
             f"--ai-assistant inválido: '{ai_assistant_raw}'. Válidos: {valid}"
         )
 
-    # Coleta defaults de configuração de cada plugin ativo (ex: shared_dir do Copilot)
-    plugin_config: dict = {}
-    for plugin in resolve_plugins(ai_assistant_raw):
-        plugin_config.update(plugin.get_config_defaults(overrides))
-
-    # shared_dir: plugin_config tem prioridade, depois overrides, depois default
-    shared_dir_raw = overrides.get("shared_dir") or plugin_config.get("shared_dir")
-    shared_dir = (
-        Path(shared_dir_raw).expanduser().resolve()
-        if shared_dir_raw
-        else get_default_shared_dir().resolve()
-    )
-
     return ProjectConfig(
         project_name=name,
         project_title=overrides.get("title") or _to_title(name),
@@ -229,7 +213,6 @@ def _collect_ci(overrides: dict) -> ProjectConfig:
         domain=domain,
         language=language,
         github_repo=overrides.get("repo") or None,
-        shared_dir=shared_dir,
         target_dir=target_dir,
         created_at=_iso_now(),
         extra_profiles=_parse_extra_profiles(
@@ -408,17 +391,6 @@ def _collect_interactive(defaults: dict) -> ProjectConfig:
         or None
     )
 
-    # Coleta configuração específica de cada plugin ativo (ex: shared_dir do Copilot)
-    from .ai import resolve_plugins
-
-    plugin_config: dict = {}
-    for plugin in resolve_plugins(ai_assistant):
-        plugin_config.update(plugin.collect_config(defaults))
-
-    shared_dir_str = plugin_config.get("shared_dir") or str(
-        defaults.get("shared_dir") or get_default_shared_dir()
-    )
-
     target_dir_str = Prompt.ask(
         "  [cyan]Diretório alvo[/cyan] [dim](onde criar o projeto)[/dim]",
         default=str(defaults.get("target_dir") or get_default_target_dir()),
@@ -441,7 +413,6 @@ def _collect_interactive(defaults: dict) -> ProjectConfig:
         domain=cast(DomainType, domain),
         language=cast(LanguageType, language),
         github_repo=github_repo,
-        shared_dir=Path(shared_dir_str).expanduser().resolve(),
         target_dir=target_dir,
         created_at=_iso_now(),
         extra_profiles=_collect_extra_profiles(domain, language),
@@ -762,7 +733,6 @@ def confirm_summary(config: ProjectConfig) -> bool:
     table.add_row("Domínio", config.domain)
     table.add_row("Linguagem", config.language)
     table.add_row("Repositório", config.github_repo or "[dim](não informado)[/dim]")
-    table.add_row("Shared dir", str(config.shared_dir))
     table.add_row("Target dir", str(config.target_dir))
     table.add_row("Project path", str(config.project_path))
 
@@ -814,7 +784,7 @@ def _relative(path: Path, project_path: Path) -> str:
 
 def _write_log_to_dir(
     logs_dir: Path,
-    items: Sequence[CreatedItem | LinkStatus],
+    items: Sequence[CreatedItem],
     project_path: Path,
     operation: str,
     now: datetime,
@@ -831,7 +801,7 @@ def _write_log_to_dir(
 
             stats: dict[str, int] = {}
             for item in items:
-                s: str = item.status if isinstance(item, CreatedItem) else item.status
+                s: str = item.status
                 stats[s] = stats.get(s, 0) + 1
 
             f.write("## Statistics\n")
@@ -863,11 +833,6 @@ def _write_log_to_dir(
                     if item.message:
                         f.write(f" | {item.message}")
                     f.write("\n")
-                else:
-                    target_str = str(item.target) if item.target else "(no target)"
-                    f.write(
-                        f"[{item.status.upper()}] symlink | {item.name} -> {target_str}\n"
-                    )
         return log_file
     except Exception as e:
         console.print(
@@ -877,7 +842,7 @@ def _write_log_to_dir(
 
 
 def save_operation_log(
-    items: Sequence[CreatedItem | LinkStatus],
+    items: Sequence[CreatedItem],
     project_path: Path,
     operation: str = "scaffold",
     log_dir: Path | None = None,
@@ -926,7 +891,7 @@ def save_operation_log(
 
 
 def print_final_summary(
-    items: Sequence[CreatedItem | LinkStatus],
+    items: Sequence[CreatedItem],
     project_path: Path | None = None,
     save_log: bool = True,
     log_dir: Path | None = None,
@@ -952,8 +917,6 @@ def print_final_summary(
         "skipped": "[yellow]skipped[/yellow]",
         "error": "[red]error[/red]",
         "ok": "[green]ok[/green]",
-        "broken": "[red]broken[/red]",
-        "missing": "[yellow]missing[/yellow]",
     }
 
     for item in items:
@@ -981,16 +944,6 @@ def print_final_summary(
                     str(path),  # Path relativo completo ou nome do arquivo
                     status_styles.get(item.status, item.status),
                     item.message or "",
-                )
-            )
-        else:  # LinkStatus
-            target_str = str(item.target) if item.target else ""
-            folders["(symlinks)"].append(
-                (
-                    "symlink",
-                    item.name,
-                    status_styles.get(item.status, item.status),
-                    target_str,
                 )
             )
 
@@ -1035,7 +988,7 @@ def print_final_summary(
     # Estatísticas resumidas
     stats = {"created": 0, "skipped": 0, "error": 0, "ok": 0}
     for item in items:
-        status = item.status if isinstance(item, CreatedItem) else item.status
+        status = item.status
         stats[status] = stats.get(status, 0) + 1
 
     summary_parts = []

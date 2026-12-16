@@ -2,7 +2,7 @@
 tests/test_flow_adopt.py — Testes do comando `scaffold adopt` (projetos legados).
 
 Criado em: 15/07/2026 14:30
-Modificado em: 15/07/2026 14:30
+Modificado em: 16/12/2026 10:27
 
 Cobertura:
   detect_language: python, typescript, go, other (e precedência python > ts)
@@ -52,7 +52,6 @@ def _args(target: Path, **overrides) -> argparse.Namespace:
         "language": None,
         "ai_assistant": None,
         "repo": None,
-        "shared_dir": None,
     }
     base.update(overrides)
     return argparse.Namespace(**base)

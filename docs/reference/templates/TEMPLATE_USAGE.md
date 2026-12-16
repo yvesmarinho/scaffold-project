@@ -1,5 +1,7 @@
 # 📘 Como Usar Este Template
 
+> ⚠️ **Obsoleto em parte (16/12/2026):** tudo o que este documento diz sobre `~/Documentos/DevOps/.copilot-shared`, symlinks `.copilot-*`, `--shared-dir`, `shared_dir`, o menu "[2] Verificar Links", o comando `check` e os alvos `make init-new-project`, `setup-shared-configs`, `setup-project-links` e `check-project-links` deixou de valer. Desde a decisão 6 do [ADR-003](../../adr/ADR-003-separacao-templates-distribuicao.md), o `.copilot-rules.md` é uma cópia de `scaffold/templates/copilot/copilot-rules.md`. `--shared-dir`, `shared_dir` no `--config` e `check` ainda são aceitos, mas não fazem nada e mostram um aviso.
+
 Este documento explica como usar o **scaffold-project** como template para criar novos projetos rapidamente, mantendo todas as melhores práticas e configurações compartilhadas.
 
 ## 📋 Índice

@@ -122,10 +122,6 @@ def test_settings_globais_sem_chaves_invalidas():
 
 
 def _generate(tmp_path: Path, ai: str) -> Path:
-    # --shared-dir vazio: reproduz o CI (sem .copilot-shared), onde
-    # .copilot-rules.md é copiado do repositório em vez de virar symlink.
-    shared = tmp_path / "shared-vazio"
-    shared.mkdir(exist_ok=True)
     target = tmp_path / f"proj-{ai}"
     env = {**os.environ, "PATH": os.environ["PATH"]}
     result = subprocess.run(
@@ -143,8 +139,6 @@ def _generate(tmp_path: Path, ai: str) -> Path:
             "python",
             "--ai-assistant",
             ai,
-            "--shared-dir",
-            str(shared),
             "--target-dir",
             str(target),
         ],
