@@ -4,7 +4,7 @@ flow_adopt — adota um projeto legado (sem .scaffold-state.yaml) no scaffold.
 NOME: adopt.py
 TITULO: Flow de adoção de projetos legados
 DATA: 15/07/2026 10:20
-MODIFICADO: 15/07/2026 16:10
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 1.0.0
 DEPEND: lib.project, lib.config, lib.flows.upgrade
 STATUS: DEV
@@ -35,7 +35,6 @@ from ..config import (
     DomainType,
     LanguageType,
     ProjectConfig,
-    get_default_shared_dir,
 )
 from ..project import read_scaffold_state, write_scaffold_state
 from ..ui import console
@@ -203,12 +202,6 @@ def flow_adopt(args: argparse.Namespace) -> int:
             )
             return 1
 
-    shared_dir = (
-        Path(args.shared_dir)
-        if getattr(args, "shared_dir", None)
-        else get_default_shared_dir()
-    )
-
     cfg = ProjectConfig(
         project_name=name,
         project_title=title,
@@ -216,7 +209,6 @@ def flow_adopt(args: argparse.Namespace) -> int:
         domain=cast(DomainType, domain),
         language=cast(LanguageType, language),
         github_repo=getattr(args, "repo", None),
-        shared_dir=shared_dir,
         target_dir=target,
         created_at=datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(),
         ai_assistant=cast(AiAssistantType, ai_assistant),

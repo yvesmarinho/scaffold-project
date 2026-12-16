@@ -29,7 +29,6 @@ def _config(tmp_path: Path, language: str) -> ProjectConfig:
         domain="programming",
         language=language,  # type: ignore[arg-type]
         github_repo="https://github.com/org/proj",
-        shared_dir=Path("/tmp/shared"),
         target_dir=tmp_path,
         created_at="2026-12-07T12:00:00",
     )

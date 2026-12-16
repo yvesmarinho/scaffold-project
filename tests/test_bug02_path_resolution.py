@@ -1,7 +1,7 @@
 """
 test_bug02_path_resolution.py — Testes para BUG-02 (compose path resolution).
 
-Valida que target_dir e shared_dir são sempre resolvidos como caminhos absolutos,
+Valida que target_dir é sempre resolvido como caminho absoluto,
 independentemente do diretório de trabalho atual.
 """
 
@@ -53,42 +53,6 @@ class TestBug02PathResolution:
             # Validar que não contém componentes '..' (foi normalizado)
             assert ".." not in config.target_dir.parts, (
                 f"BUG-02: target_dir não deve conter '..': {config.target_dir}"
-            )
-
-        finally:
-            os.chdir(original_cwd)
-
-    def test_shared_dir_resolved_as_absolute_ci_mode(self, tmp_path):
-        """
-        BUG-02: shared_dir deve ser resolvido como caminho absoluto no modo CI.
-        """
-        shared_rel = Path("../shared-files")
-
-        overrides = {
-            "name": "test-project",
-            "domain": "programming",
-            "language": "python",
-            "shared_dir": str(shared_rel),
-        }
-
-        # Executar de subdiretório
-        subdir = tmp_path / "subdir"
-        subdir.mkdir()
-
-        original_cwd = Path.cwd()
-        try:
-            os.chdir(subdir)
-
-            config = collect_project_info(ci_mode=True, **overrides)
-
-            # Validar que shared_dir é absoluto
-            assert config.shared_dir.is_absolute(), (
-                f"BUG-02: shared_dir deve ser absoluto, mas é relativo: {config.shared_dir}"
-            )
-
-            # Validar que não contém componentes '..'
-            assert ".." not in config.shared_dir.parts, (
-                f"BUG-02: shared_dir não deve conter '..': {config.shared_dir}"
             )
 
         finally:
@@ -154,7 +118,6 @@ class TestBug02PathResolution:
             "1",  # language (1=python)
             "1",  # ai_assistant (1=both)
             "",  # github_repo
-            str(tmp_path / "shared"),  # shared_dir (via CopilotPlugin.collect_config)
             str(target_rel),  # target_dir
             "1",  # extra_profiles mode
             "1",  # layer2 profile (skip)

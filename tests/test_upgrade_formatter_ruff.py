@@ -3,7 +3,7 @@
 NOME: test_upgrade_formatter_ruff.py
 TITULO: O --upgrade tira black/flake8/isort da config do VS Code de projetos antigos
 DATA: 15/12/2026 12:40
-MODIFICADO: 15/12/2026 12:28
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -261,7 +261,7 @@ def test_upgrade_real_limpa_projeto_antigo(tmp_path: Path) -> None:
     proc = _scaffold(
         "new", "--ci", "--name", "p-black", "--domain", "programming",
         "--language", "python", "--ai-assistant", "copilot",
-        "--shared-dir", str(tmp_path / "_shared"), "--target-dir", str(tmp_path),
+        "--target-dir", str(tmp_path),
         cwd=tmp_path,
     )  # fmt: skip
     assert proc.returncode == 0, proc.stderr[-1500:]

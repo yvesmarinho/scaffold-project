@@ -46,7 +46,6 @@ def test_write_scaffold_state_saves_template_bases(tmp_path):
         domain="programming",
         language="python",
         target_dir=tmp_path,
-        shared_dir=tmp_path / "shared",
         github_repo="",
         created_at="2026-04-23T10:00:00Z",
     )
@@ -98,7 +97,6 @@ def test_write_scaffold_state_handles_missing_templates_gracefully(tmp_path):
         domain="programming",
         language="python",
         target_dir=tmp_path,
-        shared_dir=tmp_path / "shared",
         github_repo="",
         created_at="2026-04-23T10:00:00Z",
     )
@@ -156,7 +154,6 @@ def test_write_scaffold_state_saves_multiple_template_bases(tmp_path):
         domain="programming",
         language="python",
         target_dir=tmp_path,
-        shared_dir=tmp_path / "shared",
         github_repo="",
         created_at="2026-04-23T10:00:00Z",
     )
@@ -215,7 +212,6 @@ def test_bug03_regression_compose_creates_template_bases(tmp_path):
         domain="programming",
         language="python",
         target_dir=tmp_path,
-        shared_dir=tmp_path / "shared",
         github_repo="",
         created_at="2026-04-23T10:00:00Z",
     )

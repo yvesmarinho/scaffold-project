@@ -27,7 +27,6 @@ SPECKIT_SYNC_DATE = "2026-03-05"
 # ---------------------------------------------------------------------------
 # Caminhos padrão
 # ---------------------------------------------------------------------------
-DEFAULT_SHARED_DIR = Path.home() / "Documentos" / "DevOps" / ".copilot-shared"
 DEFAULT_TARGET_DIR = Path.home()
 
 # ---------------------------------------------------------------------------
@@ -72,23 +71,6 @@ def get_default_target_dir() -> Path:
 
     return DEFAULT_TARGET_DIR
 
-
-def get_default_shared_dir() -> Path:
-    """Retorna o diretório de arquivos compartilhados (.copilot-shared)."""
-    config = load_user_config()
-    shared_dir_str = config.get("defaults", {}).get("shared_dir")
-
-    if shared_dir_str:
-        expanded = os.path.expanduser(shared_dir_str)
-        return Path(expanded)
-
-    return DEFAULT_SHARED_DIR
-
-
-# Pós-IMP-13: apenas um arquivo copilot ativo (consolidado de 5 → 1)
-SHARED_COPILOT_FILES: list[str] = [
-    ".copilot-rules.md",
-]
 
 # ---------------------------------------------------------------------------
 # Tipos
@@ -139,7 +121,6 @@ class ProjectConfig:
     domain: DomainType  # programming | infrastructure | analysis
     language: LanguageType  # python | typescript | go | other
     github_repo: str | None  # URL GitHub ou None
-    shared_dir: Path  # caminho para .copilot-shared
     target_dir: Path  # diretório PAI onde criar a pasta do projeto
     created_at: str  # ISO8601 timestamp
     # perfis extras além do domínio (D-21)
@@ -191,15 +172,6 @@ class CreatedItem:
         "removed",
     ]
     message: str = ""
-
-
-@dataclass
-class LinkStatus:
-    """Resultado da verificação de um symlink .copilot-*."""
-
-    name: str
-    target: Path | None
-    status: Literal["ok", "broken", "missing"]
 
 
 # ---------------------------------------------------------------------------

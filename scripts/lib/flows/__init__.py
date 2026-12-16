@@ -1,7 +1,6 @@
 """lib/flows — UI flow wrappers (argparse.Namespace → int) para scaffold.py."""
 
 from .adopt import flow_adopt
-from .check_links import flow_check_links
 from .check_templates import flow_check_templates
 from .compose import flow_compose_profiles
 from .diff_template import flow_diff_template
@@ -28,7 +27,6 @@ __all__ = [
     "flow_adopt",
     "flow_dry_run",
     "flow_generate_infra",
-    "flow_check_links",
     "flow_check_templates",
     "flow_diff_template",
     "flow_merge_template",

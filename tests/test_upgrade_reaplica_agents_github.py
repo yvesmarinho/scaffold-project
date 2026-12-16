@@ -3,7 +3,7 @@
 NOME: test_upgrade_reaplica_agents_github.py
 TITULO: O upgrade reaplica agents e templates GitHub como a criação
 DATA: 26/11/2026 12:40
-MODIFICADO: 26/11/2026 12:13
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -69,8 +69,6 @@ def projeto(tmp_path: Path) -> Path:
         "python",
         "--ai-assistant",
         "copilot",
-        "--shared-dir",
-        str(tmp_path / "_shared"),
         "--target-dir",
         str(tmp_path),
         cwd=tmp_path,

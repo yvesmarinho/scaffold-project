@@ -19,7 +19,6 @@ def flow_generate_infra(args: argparse.Namespace) -> int:
         "domain": args.domain,
         "language": args.language,
         "repo": args.repo,
-        "shared_dir": args.shared_dir,
         "target_dir": args.target_dir,
     }
     overrides = {k: v for k, v in overrides.items() if v is not None}

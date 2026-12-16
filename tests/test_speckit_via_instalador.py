@@ -3,7 +3,7 @@
 NOME: test_speckit_via_instalador.py
 TITULO: Tudo do SpecKit vem do instalador oficial (`specify init`)
 DATA: 26/11/2026 12:20
-MODIFICADO: 26/11/2026 11:52
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 1.0.0
 DEPEND: pytest, specify (só nos testes e2e)
 STATUS: DEV
@@ -207,8 +207,6 @@ def _novo(tmp_path: Path, nome: str, ai: str) -> Path:
         "python",
         "--ai-assistant",
         ai,
-        "--shared-dir",
-        str(tmp_path / "_shared"),
         "--target-dir",
         str(tmp_path),
         cwd=tmp_path,

@@ -216,7 +216,6 @@ def test_config_from_state_preserves_other_fields():
 
     # Paths corretos
     assert config.target_dir == Path("/projects")
-    assert config.shared_dir == Path("/shared")
     assert config.project_path == Path("/projects/test-project")
 
     # Metadata preservado

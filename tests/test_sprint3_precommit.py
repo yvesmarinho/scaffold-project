@@ -67,7 +67,6 @@ def test_setup_secrets_security_activates_hook():
             domain="programming",
             language="python",
             github_repo=None,
-            shared_dir=Path("/tmp/shared"),
             target_dir=target_dir,
             created_at=datetime.now().isoformat(),
         )
@@ -140,7 +139,6 @@ def test_hook_activation_without_git_hooks_dir():
             domain="programming",
             language="python",
             github_repo=None,
-            shared_dir=Path("/tmp/shared"),
             target_dir=target_dir,
             created_at=datetime.now().isoformat(),
         )
@@ -200,7 +198,6 @@ def test_hook_activation_handles_copy_error():
             domain="programming",
             language="python",
             github_repo=None,
-            shared_dir=Path("/tmp/shared"),
             target_dir=target_dir,
             created_at=datetime.now().isoformat(),
         )

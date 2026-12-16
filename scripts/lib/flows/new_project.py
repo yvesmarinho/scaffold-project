@@ -23,7 +23,6 @@ def flow_new_project(args: argparse.Namespace) -> int:
         "domain": args.domain,
         "language": args.language,
         "repo": args.repo,
-        "shared_dir": args.shared_dir,
         "target_dir": args.target_dir,
         "extra_profiles": getattr(args, "extra_profiles", None),
         "ai_assistant": getattr(args, "ai_assistant", None),
@@ -209,7 +208,6 @@ def flow_new_project(args: argparse.Namespace) -> int:
             language=cfg.language,
             ai_assistant=cfg.ai_assistant,
             repo=cfg.github_repo,
-            shared_dir=getattr(args, "shared_dir", None),
             target_dir=str(cfg.project_path),
         )
 

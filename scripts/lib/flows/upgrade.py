@@ -7,7 +7,7 @@ import json as _json
 from pathlib import Path
 
 from .. import composer as _composer_module
-from .. import git, legacy_migrations, links, project, templates, vscode
+from .. import git, legacy_migrations, project, templates, vscode
 from ..ai import resolve_plugins
 from ..copilot_rules_consolidate import consolidate_copilot_rules
 from ..project import config_from_state, read_scaffold_state, write_scaffold_state
@@ -187,14 +187,6 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         console.print()
 
     results = []
-
-    # Em JSON mode, redireciona consoles dos módulos lib para stderr para evitar
-    # que warnings de setup (ex: symlink ausente) poluam o output JSON.
-    if use_json:
-        from rich.console import Console as _RichConsole
-
-        _stderr_console = _RichConsole(stderr=True, highlight=False)
-        links.console = _stderr_console
 
     # Re-aplica todos os passos de geração (idempotentes por design)
     if not use_json:

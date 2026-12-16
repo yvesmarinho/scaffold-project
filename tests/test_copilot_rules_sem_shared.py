@@ -44,9 +44,9 @@ def cfg(make_project_config):
 
 
 @pytest.fixture
-def shared_rules(cfg) -> Path:
+def shared_rules(tmp_path) -> Path:
     """Arquivo compartilhado externo, no layout antigo (``rules/``)."""
-    arquivo = cfg.shared_dir / "rules" / ".copilot-rules.md"
+    arquivo = tmp_path / ".copilot-shared" / "rules" / ".copilot-rules.md"
     arquivo.parent.mkdir(parents=True)
     arquivo.write_text(SHARED_CONTENT, encoding="utf-8")
     return arquivo

@@ -5,7 +5,7 @@ NOME..: validate-test-runs.py
 LANG..: Python3
 TITULO: Valida a estrutura dos projetos gerados pelo rotation script
 DATA..: 24/06/2026 14:30
-MODIFICADO: 24/11/2026 15:00
+MODIFICADO: 16/12/2026 10:27
 VERSÃO: 0.1.0
 HOST..: local
 LOCAL.: scripts/bin/
@@ -247,8 +247,6 @@ def _check_profile_files(
     results = []
     # Marcadores de entradas não-físicas (geradas por código ou shared)
     _INLINE_MARKERS = ("inline", "()", "templates.py:", "generate_")
-    # Fontes gerenciadas externamente pelo --check (symlinks do .copilot-shared/)
-    _EXTERNAL_SOURCES = (".copilot-shared/",)
 
     for profile_name in profiles:
         descriptor = _load_profile_descriptor(profile_name)
@@ -282,10 +280,6 @@ def _check_profile_files(
 
             # Pula entradas geradas por código (não são arquivos físicos em templates/)
             if any(marker in source for marker in _INLINE_MARKERS):
-                continue
-
-            # Pula symlinks gerenciados externamente pelo --check
-            if any(source.startswith(ext) for ext in _EXTERNAL_SOURCES):
                 continue
 
             # Substitui placeholder {project_name}

@@ -113,7 +113,6 @@ def test_project_path_detects_in_place_upgrade(tmp_path: Path):
         domain="programming",
         language="python",
         github_repo=None,
-        shared_dir=tmp_path / ".copilot-shared",
         target_dir=project_dir,  # TEM .scaffold-state.yaml
         created_at="2026-05-12T00:00:00Z",
     )
@@ -147,7 +146,6 @@ def test_project_path_normal_mode_concatenates(tmp_path: Path):
         domain="programming",
         language="python",
         github_repo=None,
-        shared_dir=tmp_path / ".copilot-shared",
         target_dir=parent,  # NÃO tem .scaffold-state.yaml
         created_at="2026-05-12T00:00:00Z",
     )

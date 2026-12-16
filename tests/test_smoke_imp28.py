@@ -48,7 +48,7 @@ _STATE_FILENAME = ".scaffold-state.yaml"
 # ---------------------------------------------------------------------------
 
 
-def _make_cfg(tmp_path: Path, shared: Path | None = None) -> ProjectConfig:
+def _make_cfg(tmp_path: Path) -> ProjectConfig:
     """Cria um ProjectConfig mínimo para testes."""
     from datetime import datetime
 
@@ -61,7 +61,6 @@ def _make_cfg(tmp_path: Path, shared: Path | None = None) -> ProjectConfig:
         domain="programming",
         language="python",
         github_repo="https://github.com/test/test-proj",
-        shared_dir=shared or tmp_path / "shared",
         target_dir=project_dir,
         created_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         extra_profiles=[],
@@ -152,7 +151,7 @@ class TestWriteScaffoldState:
         write_scaffold_state(cfg, profiles_applied=[])
         data = yaml.safe_load(_state_path(tmp_path).read_text(encoding="utf-8"))
         assert "target_dir" in data["paths"]
-        assert "shared_dir" in data["paths"]
+        assert "shared_dir" not in data["paths"]
 
     def test_none_profiles_treated_as_empty(self, tmp_path: Path) -> None:
         cfg = _make_cfg(tmp_path)
@@ -326,8 +325,6 @@ class TestUpgradeFlow:
         # Primeiro cria projeto via --ci
         project_name = "upgrade-test"
         project_dir = tmp_path / project_name
-        shared = tmp_path / "shared"
-        shared.mkdir(parents=True, exist_ok=True)
         rc, out, err = self._run_scaffold(
             [
                 "--new",
@@ -340,8 +337,6 @@ class TestUpgradeFlow:
                 "python",
                 "--target-dir",
                 str(tmp_path),
-                "--shared-dir",
-                str(shared),
                 "--json",
             ]
         )
@@ -364,8 +359,6 @@ class TestUpgradeFlow:
     def test_upgrade_json_has_upgrade_key_true(self, tmp_path: Path) -> None:
         project_name = "json-test"
         project_dir = tmp_path / project_name
-        shared = tmp_path / "shared"
-        shared.mkdir(parents=True, exist_ok=True)
         self._run_scaffold(
             [
                 "--new",
@@ -378,8 +371,6 @@ class TestUpgradeFlow:
                 "python",
                 "--target-dir",
                 str(tmp_path),
-                "--shared-dir",
-                str(shared),
                 "--json",
             ]
         )
@@ -399,8 +390,6 @@ class TestUpgradeFlow:
         """O segundo upgrade não deve criar mais arquivos que o primeiro (estabilidade)."""
         project_name = "idempotent-test"
         project_dir = tmp_path / project_name
-        shared = tmp_path / "shared"
-        shared.mkdir(parents=True, exist_ok=True)
         self._run_scaffold(
             [
                 "--new",
@@ -413,8 +402,6 @@ class TestUpgradeFlow:
                 "python",
                 "--target-dir",
                 str(tmp_path),
-                "--shared-dir",
-                str(shared),
                 "--json",
             ]
         )
@@ -452,8 +439,6 @@ class TestUpgradeFlow:
 
         project_name = "ts-test"
         project_dir = tmp_path / project_name
-        shared = tmp_path / "shared"
-        shared.mkdir(parents=True, exist_ok=True)
         self._run_scaffold(
             [
                 "--new",
@@ -466,8 +451,6 @@ class TestUpgradeFlow:
                 "python",
                 "--target-dir",
                 str(tmp_path),
-                "--shared-dir",
-                str(shared),
                 "--json",
             ]
         )

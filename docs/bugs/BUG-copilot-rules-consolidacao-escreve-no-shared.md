@@ -51,7 +51,7 @@
 
 ## Pendências
 
-- Limpeza do resto do `.copilot-shared` no gerador (fatia B): `--shared-dir`, a pergunta interativa, `--check-links`, `links.py`, `ProjectConfig.shared_dir`, o alvo do Makefile, os scripts de `scaffold/setup/` e a documentação. Ver `docs/TODO.md`.
+- ~~Limpeza do resto do `.copilot-shared` no gerador (fatia B)~~: ✅ 16/12/2026, ver `docs/TODO.md` e o ADR-003.
 - **Fora do repositório (decisão do usuário)**:
   - o arquivo `~/Documentos/DevOps/.copilot-shared/rules/.copilot-rules.md` continua com as regras misturadas de vários projetos, com dados de infraestrutura;
   - os projetos já gerados só deixam de apontar para ele quando passarem pelo `--upgrade`.
