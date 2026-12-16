@@ -287,17 +287,28 @@ pytest -n 4
 
 ### Configuration
 
-Coverage is configured in `pytest.ini`:
+> Atualizado em 16/12/2026 (fase 2 do plano de conclusão): o `pytest.ini` foi removido;
+> pytest e cobertura ficam só no `pyproject.toml`.
 
-```ini
-[pytest]
-addopts =
-    --cov=src
-    --cov=scripts/lib
-    --cov-report=html
-    --cov-report=term-missing
-    --cov-fail-under=80
+Coverage is configured in `pyproject.toml`. `uv run pytest` always measures `scripts/lib/`,
+including the code run by tests in subprocesses (`patch = ["subprocess"]`, coverage >= 7.10):
+
+```toml
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--tb=short", "--durations=10",
+           "--cov", "--cov-report=term:skip-covered", "--cov-report=xml"]
+
+[tool.coverage.run]
+source = ["scripts/lib"]
+branch = true
+parallel = true
+patch = ["subprocess"]
 ```
+
+- Quick run without coverage: `uv run pytest --no-cov` (or `make test-quick`).
+- Ratchet: `--cov-fail-under` only in CI and in `make test` (`COV_MIN` in the `Makefile`);
+  it goes up with each PR until 90 and never goes down. A single test file run locally
+  does not fail on coverage.
 
 ### Coverage Commands
 
@@ -339,7 +350,8 @@ def debug_function():  # pragma: no cover
     print("Debug info")
 ```
 
-In `pytest.ini`:
+In `pyproject.toml` (`[tool.coverage.report]`, key `exclude_also`; the old `pytest.ini`
+block below is kept for reference):
 
 ```ini
 [coverage:report]
@@ -831,7 +843,7 @@ def test_flaky():
 ### Related Guides
 - [README.md](../README.md) - Project overview
 - [pyproject.toml](../pyproject.toml) - Test dependencies configuration
-- [pytest.ini](../pytest.ini) - Pytest configuration
+- [pyproject.toml](../../pyproject.toml) - Pytest and coverage configuration (`pytest.ini` removed on 16/12/2026)
 
 ---
 

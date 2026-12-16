@@ -1,5 +1,5 @@
 # Criado em: 23/06/2026 18:55
-# Modificado em: 24/11/2026 15:31
+# Modificado em: 16/12/2026 15:20
 #
 # CI principal do repositório (fonte dos required status checks da `main`).
 # Sem filtro de paths: check obrigatório com filtro de paths trava PRs que não o disparam.
@@ -51,8 +51,17 @@ jobs:
           git config --global user.email "ci@users.noreply.github.com"
           git config --global init.defaultBranch main
 
-      - name: Run full test suite
-        run: uv run pytest tests/ --tb=short
+      # Cobertura de scripts/lib/ (inclui subprocessos; config no pyproject.toml).
+      # Catraca: igual ao COV_MIN do Makefile; sobe a cada PR até 90, nunca desce.
+      - name: Run full test suite (com cobertura)
+        run: uv run pytest tests/ --tb=short --cov-fail-under=81
+
+      - name: Cobertura no resumo do job
+        if: always()
+        run: |
+          if [ -f .coverage ]; then
+            echo "### Cobertura de scripts/lib/: $(uv run coverage report --format=total)%" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   cli-smoke:
     name: CLI Smoke Tests

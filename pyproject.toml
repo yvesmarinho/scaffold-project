@@ -37,6 +37,12 @@ packages = ["src/scaffold_project"]
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+
+# scripts/tmp/: scripts descartáveis de correções antigas — não publicados
+# (fora do --publish) nem importados por nenhum módulo.
+extend-exclude = ["scripts/tmp"]
+
+[tool.ruff.lint]
 select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
@@ -58,17 +64,13 @@ ignore = [
     "S603",
 ]
 
-# scripts/tmp/: scripts descartáveis de correções antigas — não publicados
-# (fora do --publish) nem importados por nenhum módulo.
-extend-exclude = ["scripts/tmp"]
-
 # Formatador único do repositório (substitui o black em 15/12/2026): mesmas
 # regras do black, line-length 88 herdado de [tool.ruff]. Markdown fica de
 # fora: o ruff 0.16 também formataria os exemplos de código dos documentos.
 [tool.ruff.format]
 exclude = ["*.md"]
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 # Testes: asserts; subprocess com argumentos fixos do próprio teste (S603/S607);
 # caminhos /tmp em fixtures e dados de teste (S108). Código de produção segue
 # coberto por essas regras.
@@ -114,10 +116,6 @@ explicit_package_bases = true
 # scripts/tmp/: descartáveis, já fora do ruff (extend-exclude acima)
 exclude = ["^scripts/tmp/"]
 
-[[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-
 # Alguns arquivos importam o mesmo código como `scripts.lib.*` (alias do
 # `lib.*` acima); seguir esse caminho registraria cada arquivo duas vezes.
 # O código é checado uma vez, como `lib.*`.
@@ -125,35 +123,62 @@ disallow_untyped_defs = false
 module = "scripts.*"
 follow_imports = "skip"
 
+# Configuração única do pytest e da cobertura (fase 2 do plano de conclusão,
+# 16/12/2026). O pytest.ini antigo tinha prioridade e anulava este bloco, e as
+# seções [coverage:*] dele nunca eram lidas pelo coverage.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = [
-    "--verbose",
-    "--cov=src",
-    "--cov=scripts",
-    "--cov-report=html",
-    "--cov-report=term-missing",
-    "--cov-fail-under=80",
+    "--strict-markers",
+    "--tb=short",
+    "--durations=10",
+    "--cov",
+    "--cov-report=term:skip-covered",
+    "--cov-report=xml",
+]
+markers = [
+    "unit: Unit tests (isolated, fast)",
+    "integration: Integration tests (requires external services)",
+    "slow: Slow tests (> 1 second)",
+    "smoke: Smoke tests (quick validation)",
+    "security: Security-related tests",
+    "skip_ci: Skip in CI/CD pipeline",
+    "requires_docker: Requires Docker daemon",
+    "requires_ssh: Requires SSH server",
+    "requires_network: Requires network connectivity",
 ]
 
+# Alvo da catraca: scripts/lib/ (o código do gerador). patch = subprocess mede
+# também os testes que rodam o scaffold.py em subprocesso (coverage >= 7.10);
+# os dados de cada processo são combinados pelo pytest-cov no fim.
 [tool.coverage.run]
-source = ["src", "scripts"]
+source = ["scripts/lib"]
+branch = true
+parallel = true
+patch = ["subprocess"]
+# scaffold/templates/: cópias de runtime que vão para os projetos gerados; o
+# caminho relativo de source casa com elas quando o subprocesso roda em outra
+# pasta.
 omit = [
-    "*/tests/*",
-    "*/test_*",
     "*/__pycache__/*",
-    "*/site-packages/*",
+    "*/scaffold/templates/*",
+    "scaffold/templates/*",
 ]
 
 [tool.coverage.report]
-exclude_lines = [
-    "pragma: no cover",
+precision = 2
+show_missing = true
+exclude_also = [
     "def __repr__",
     "if __name__ == .__main__.:",
     "if TYPE_CHECKING:",
+    "@abstractmethod",
     "raise AssertionError",
     "raise NotImplementedError",
 ]
+
+[tool.coverage.xml]
+output = "coverage.xml"

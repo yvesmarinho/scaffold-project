@@ -244,10 +244,10 @@ ModuleNotFoundError: No module named 'src'
    ls -la src/__init__.py
    ```
 
-4. Add to pytest.ini if needed:
-   ```ini
-   [pytest]
-   pythonpath = .
+4. Add to `pyproject.toml` if needed (the `pytest.ini` was removed on 16/12/2026):
+   ```toml
+   [tool.pytest.ini_options]
+   pythonpath = ["."]
    ```
 
 ---
