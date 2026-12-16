@@ -249,7 +249,7 @@ scaffold-project/                 # Template repository
 │   └── check-project-links.sh  # [DEPRECATED] Use scaffold.py
 ├── scripts/                    # Active scripts
 │   ├── scaffold.py             # ✨ Main scaffolding tool
-│   ├── manage.py               # Project management
+│   ├── manage.py               # ❌ removido em 16/12/2026 (TUI do Ansible, fora do escopo)
 │   └── lib/                    # Python libraries
 ├── Makefile                    # 40+ automation commands
 ├── README.md                   # This file

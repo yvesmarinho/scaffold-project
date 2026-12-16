@@ -4,21 +4,18 @@ Testes de regressão — bugs reais encontrados pelo mypy (PR #69).
 1. ``IssueTemplateMerger._merge_markdown``: template sem frontmatter (ou com
    frontmatter inválido / não-mapeamento) e arquivo existente com frontmatter
    → ``_deep_merge(None, ...)`` levantava ``TypeError``.
-2. ``scripts/manage.py``: ``self._refresh_info(...)`` (coroutine) chamado sem
-   ``await`` em ``_save_generated_file`` → painel de info nunca atualizava.
+2. ``scripts/manage.py`` (coroutine sem ``await``): o arquivo foi removido em
+   16/12/2026 (fase 1 do plano de conclusão), junto com o teste.
 """
 
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 
 import pytest
 import yaml
 
 from scripts.lib.issue_template_merge import IssueTemplateMerger
-
-_ROOT = Path(__file__).resolve().parent.parent
 
 _EXISTENTE_COM_FM = """---
 name: Bug
@@ -83,68 +80,3 @@ def test_merge_normal_user_wins_continua_funcionando(tmp_path):
     fm = _frontmatter(path.read_text(encoding="utf-8"))
     assert fm["name"] == "Bug"  # usuário vence
     assert "assignees" in fm  # chave nova do template entra
-
-
-# ---------------------------------------------------------------------------
-# manage.py — coroutines sempre aguardadas (sem depender do textual)
-# ---------------------------------------------------------------------------
-
-
-def _unawaited_self_coroutine_calls(source: str) -> list[str]:
-    tree = ast.parse(source)
-
-    def _is_textual_worker(fn: ast.AsyncFunctionDef) -> bool:
-        """``@work``/``@work(...)`` devolve Worker: chamar sem await é o uso correto."""
-        for dec in fn.decorator_list:
-            target = dec.func if isinstance(dec, ast.Call) else dec
-            if isinstance(target, ast.Name) and target.id == "work":
-                return True
-        return False
-
-    async_methods = {
-        node.name
-        for node in ast.walk(tree)
-        if isinstance(node, ast.AsyncFunctionDef) and not _is_textual_worker(node)
-    }
-    awaited: set[int] = {
-        id(node.value) for node in ast.walk(tree) if isinstance(node, ast.Await)
-    }
-    offenders = []
-    for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and isinstance(node.func.value, ast.Name)
-            and node.func.value.id == "self"
-            and node.func.attr in async_methods
-            and id(node) not in awaited
-        ):
-            offenders.append(f"linha {node.lineno}: self.{node.func.attr}()")
-    return offenders
-
-
-def test_detector_acusa_coroutine_sem_await():
-    src = (
-        "class A:\n"
-        "    async def f(self): ...\n"
-        "    async def g(self):\n"
-        "        self.f()\n"
-        "        await self.f()\n"
-    )
-    assert _unawaited_self_coroutine_calls(src) == ["linha 4: self.f()"]
-
-
-def test_detector_ignora_workers_do_textual():
-    src = (
-        "class A:\n"
-        "    @work(exclusive=True)\n"
-        "    async def f(self): ...\n"
-        "    def g(self):\n"
-        "        self.f()\n"
-    )
-    assert _unawaited_self_coroutine_calls(src) == []
-
-
-def test_manage_py_nao_chama_coroutine_sem_await():
-    source = (_ROOT / "scripts" / "manage.py").read_text(encoding="utf-8")
-    assert _unawaited_self_coroutine_calls(source) == []
