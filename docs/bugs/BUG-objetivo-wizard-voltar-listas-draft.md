@@ -1,5 +1,5 @@
 <!-- Criado em: 16/12/2026 16:28 -->
-<!-- Modificado em: 16/12/2026 16:28 -->
+<!-- Modificado em: 16/12/2026 18:35 -->
 
 # BUG — wizard do objetivo-init: "voltar" pulava perguntas, listas perdiam itens, draft no lugar errado
 
@@ -27,3 +27,16 @@
 5. **Pergunta q9 (perfis) sempre descartada:** o placeholder `{{PROFILE_ROLE_1}}` não existe em
    `scaffold/templates/objetivo/objetivo-v2-template.yaml`. Corrigir exige decidir onde a seção
    entra no template (TODO).
+
+## Decisões sobre o item 5 (16/12/2026)
+
+Respondidas no [questionário](../planning/QUESTIONARIO-FASE2-PENDENCIAS-2026-12-16.md):
+
+- **q9 (D1 opção 2, D1.a opção 2):** a pergunta fica, e o template ganha a seção própria `## 1️⃣2️⃣ Equipe e Papéis` com as vagas `{{PROFILE_ROLE_n}}`.
+- **`--ci --extra-profiles` (D2.a opção 1, D2.b opção 1):** um nome desconhecido falha cedo com `ValueError` listando os válidos (código 1, nada gravado). O perfil do próprio domínio é aceito sem aviso.
+
+**Implementado em 16/12/2026** (testes em `tests/test_fase2_q9_extra_profiles.py`):
+
+- `scaffold/templates/objetivo/objetivo-v2-template.yaml`: a seção `## 1️⃣2️⃣ Equipe e Papéis` com as vagas `{{PROFILE_ROLE_1..3}}`. Os excedentes entram na última vaga, como nas demais listas.
+- `objetivo_wizard.py`: a q9 usa `{{PROFILE_ROLE}}`, que se expande em vagas, e `section=12`.
+- `ui._parse_extra_profiles`: um nome desconhecido levanta `ValueError` com os válidos; o perfil do domínio é ignorado sem aviso.

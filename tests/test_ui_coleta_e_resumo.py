@@ -106,11 +106,12 @@ def test_parse_extras_vazios(valor: str) -> None:
     assert ui._parse_extra_profiles(valor, "programming") == []
 
 
-def test_parse_extras_lista_explicita_ignora_desconhecidos() -> None:
+def test_parse_extras_lista_explicita_ignora_o_do_dominio() -> None:
     dominio = DOMAIN_DEFAULT_PROFILES["programming"]
     outro = next(p for p in ALL_SELECTABLE_PROFILES if p != dominio)
-    valor = f" {outro} , perfil-que-nao-existe, {dominio}"
-    # Contrato atual: nomes desconhecidos (e o do próprio domínio) são ignorados
+    valor = f" {outro} , {dominio}"
+    # Contrato (decisão D2, 16/12/2026): o perfil do próprio domínio é aceito
+    # sem aviso; nome desconhecido falha — ver test_fase2_q9_extra_profiles.py
     assert ui._parse_extra_profiles(valor, "programming") == [outro]
 
 

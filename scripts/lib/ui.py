@@ -698,6 +698,10 @@ def _parse_extra_profiles(value: str, domain: str) -> list[str]:
       "all"          → todos os perfis exceto o domínio
       "none"         → [] (equivalente a domain-only)
       "profile1,profile2" → lista explícita
+
+    :raises ValueError: nome desconhecido na lista explícita (decisão D2 de
+        16/12/2026: falha cedo, como os demais campos do --ci). O perfil do
+        próprio domínio é aceito sem aviso — ele já entra pelo domínio.
     """
     domain_profile = DOMAIN_DEFAULT_PROFILES.get(domain, f"devops-{domain}")
     available_extras = [p for p in ALL_SELECTABLE_PROFILES if p != domain_profile]
@@ -710,8 +714,15 @@ def _parse_extra_profiles(value: str, domain: str) -> list[str]:
     selected = []
     for name in value.split(","):
         name = name.strip()
-        if name in available_extras:
-            selected.append(name)
+        if not name or name == domain_profile:
+            continue
+        if name not in available_extras:
+            raise ValueError(
+                f"--extra-profiles: perfil desconhecido '{name}'. "
+                f"Válidos: {', '.join(ALL_SELECTABLE_PROFILES)} "
+                "(ou domain-only, none, all)"
+            )
+        selected.append(name)
     return selected
 
 

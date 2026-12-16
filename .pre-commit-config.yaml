@@ -15,8 +15,9 @@ repos:
         name: Check YAML Syntax
         # helm/templates: templates Go ({{ }}), não YAML — validados por
         # scripts/validate-templates.py (detecta "{ {" corrompido)
-        # objetivo-examples/objetivo.yaml: formato híbrido v2 (frontmatter + Markdown)
-        exclude: ^(\.github/|scaffold/templates/project/k8s-helm/helm/templates/|docs/reference/objetivo-examples/objetivo\.yaml$)
+        # objetivo-examples/objetivo.yaml e objetivo-v2-template.yaml: formato
+        # híbrido v2 (frontmatter + Markdown), não é YAML de um documento só
+        exclude: ^(\.github/|scaffold/templates/project/k8s-helm/helm/templates/|docs/reference/objetivo-examples/objetivo\.yaml$|(scaffold|docs)/templates/(objetivo/)?objetivo-v2-template\.yaml$)
       - id: check-json
         name: Check JSON Syntax
       - id: check-added-large-files
