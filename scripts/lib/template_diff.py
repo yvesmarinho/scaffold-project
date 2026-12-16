@@ -17,6 +17,18 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
+_NO_NEWLINE = "\\ No newline at end of file"
+
+
+def _is_header(line: str, in_hunk: bool) -> bool:
+    """
+    ``---``/``+++`` só são cabeçalho antes do primeiro ``@@``.
+
+    Dentro de um hunk, ``----`` é a remoção de uma linha ``---`` (ex.: o
+    delimitador do frontmatter) e precisa contar como mudança.
+    """
+    return not in_hunk and line.startswith(("---", "+++"))
+
 
 # ---------------------------------------------------------------------------
 # Data Classes
@@ -71,10 +83,18 @@ def generate_unified_diff(
         upstream_lines,
         fromfile=f"local/{local_path.name}",
         tofile=f"upstream/{upstream_path.name}",
-        lineterm="",
+        lineterm="\n",
     )
 
-    return "".join(diff)
+    # Cada linha do diff termina em "\n"; a última linha de um arquivo sem
+    # quebra final recebe o marcador do git, senão colaria na seguinte.
+    partes = []
+    for line in diff:
+        if line.endswith("\n"):
+            partes.append(line)
+        else:
+            partes.append(f"{line}\n{_NO_NEWLINE}\n")
+    return "".join(partes)
 
 
 def generate_side_by_side_diff(
@@ -119,11 +139,16 @@ def calculate_diff_stats(unified_diff: str) -> dict[str, int]:
     """
     lines_added = 0
     lines_removed = 0
+    in_hunk = False
 
     for line in unified_diff.splitlines():
-        if line.startswith("+") and not line.startswith("+++"):
+        if line.startswith("@@"):
+            in_hunk = True
+        elif _is_header(line, in_hunk):
+            continue
+        elif line.startswith("+"):
             lines_added += 1
-        elif line.startswith("-") and not line.startswith("---"):
+        elif line.startswith("-"):
             lines_removed += 1
 
     lines_changed = min(lines_added, lines_removed)
@@ -380,15 +405,17 @@ def format_diff_colored(diff_result: TemplateDiffResult) -> str:
     lines.append(f"{BOLD}{BLUE}Diff:{RESET}")
     lines.append(f"{BLUE}{'-' * 80}{RESET}")
 
+    in_hunk = False
     for line in diff_result.unified_diff.splitlines():
-        if line.startswith("+++") or line.startswith("---"):
+        if line.startswith("@@"):
+            in_hunk = True
+            lines.append(f"{CYAN}{line}{RESET}")
+        elif _is_header(line, in_hunk):
             lines.append(f"{BOLD}{line}{RESET}")
         elif line.startswith("+"):
             lines.append(f"{GREEN}{line}{RESET}")
         elif line.startswith("-"):
             lines.append(f"{RED}{line}{RESET}")
-        elif line.startswith("@@"):
-            lines.append(f"{CYAN}{line}{RESET}")
         else:
             lines.append(line)
 
