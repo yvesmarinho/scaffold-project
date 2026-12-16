@@ -427,6 +427,8 @@ class ObjetivoWizard:
         if not self.template_path.exists():
             raise FileNotFoundError(f"Template not found: {self.template_path}")
 
+        import re
+
         template = self.template_path.read_text(encoding="utf-8")
 
         # 1. Substitute metadata placeholders in frontmatter
@@ -471,29 +473,28 @@ class ObjetivoWizard:
                 )
             base_placeholder = placeholder.replace("{{", "").replace("}}", "")
 
-            if "\n" in value and base_placeholder in [
+            if base_placeholder in [
                 "FEATURE",
                 "RULE",
                 "CONSTRAINT",
                 "INFRASTRUCTURE",
                 "EXPECTED_OUTCOME",
             ]:
-                # Split multiline value into individual items
+                # Lista: um item por linha, nas vagas numeradas do template
+                # ({{X_1}}, {{X_2}}...). 16/12/2026: resposta de um item só ia
+                # para {{X}} (inexistente) e itens além das vagas eram
+                # descartados; agora todos entram, os excedentes na última vaga.
                 lines = [line.strip() for line in value.split("\n") if line.strip()]
-
-                # Create numbered placeholders with markdown list formatting
-                for i, line in enumerate(lines, start=1):
-                    numbered_placeholder = f"{{{{{base_placeholder}_{i}}}}}"
-                    # Add markdown list prefix if this is a list-type placeholder
-                    if base_placeholder in [
-                        "FEATURE",
-                        "CONSTRAINT",
-                        "INFRASTRUCTURE",
-                        "EXPECTED_OUTCOME",
-                    ]:
-                        processed_placeholders[numbered_placeholder] = f"- {line}"
-                    else:
-                        processed_placeholders[numbered_placeholder] = line
+                prefixo = "" if base_placeholder == "RULE" else "- "
+                itens = [f"{prefixo}{line}" for line in lines]
+                vagas = len(
+                    re.findall(rf"\{{\{{{base_placeholder}_\d+\}}\}}", template)
+                )
+                vagas = max(vagas, 1)
+                if len(itens) > vagas:
+                    itens = itens[: vagas - 1] + ["\n".join(itens[vagas - 1 :])]
+                for i, item in enumerate(itens, start=1):
+                    processed_placeholders[f"{{{{{base_placeholder}_{i}}}}}"] = item
             else:
                 # Single value placeholder
                 processed_placeholders[placeholder] = value
@@ -522,8 +523,6 @@ class ObjetivoWizard:
                 template = template.replace(placeholder, default_value)
 
         # 5. Clean up remaining empty placeholders (remove or set to empty string)
-        import re
-
         # BUG-001 Fix #2: Remover linhas com out-scope vazio
         # Detecta: "      - out-scope: """" ou "      - out-scope: "{{OUT_SCOPE}}""
         template = re.sub(
@@ -630,27 +629,34 @@ class ObjetivoWizard:
             self._print("\n[bold]Seções P0 (Essenciais - Obrigatório)[/bold]\n")
 
             p0_questions = [q for q in self.questions if q.priority == "P0"]
-            for question in p0_questions:
+            idx = 0
+            while idx < len(p0_questions):
+                question = p0_questions[idx]
                 # Skip "problem" question for new projects
                 if question.id == "q2_problem" and project_context == "novo":
                     # Add default text for new projects
                     self.answers.answers[question.placeholder] = (
                         "Projeto greenfield — não há sistema anterior a ser substituído."
                     )
+                    idx += 1
                     continue
                 try:
                     answer = self._ask_question(question)
-                    if answer:
-                        self.answers.answers[question.placeholder] = answer
-                        self.answer_stack.append((question, answer))
                 except EOFError:
-                    # Ctrl+Z - go back
-                    if self.answer_stack:
-                        prev_q, _ = self.answer_stack.pop()
-                        self._print(f"[dim]Voltando para: {prev_q.prompt}[/dim]")
-                        # Re-ask previous question
-                        # (simplified - in full implementation would properly handle stack)
-                        continue
+                    # Ctrl+Z: volta para a pergunta anterior e a repete (16/12/2026:
+                    # antes pulava a atual e não repetia a anterior). Sem anterior,
+                    # sai salvando o draft, para não deixar P0 sem resposta.
+                    if not self.answer_stack:
+                        raise KeyboardInterrupt from None
+                    prev_q, _ = self.answer_stack.pop()
+                    self.answers.answers.pop(prev_q.placeholder, None)
+                    self._print(f"[dim]Voltando para: {prev_q.prompt}[/dim]")
+                    idx = p0_questions.index(prev_q)
+                    continue
+                if answer:
+                    self.answers.answers[question.placeholder] = answer
+                    self.answer_stack.append((question, answer))
+                idx += 1
 
             # Ask if want to add optional sections
             self._print("\n[bold]Seções Opcionais[/bold]\n")
@@ -694,7 +700,8 @@ class ObjetivoWizard:
         except KeyboardInterrupt:
             # Ctrl+C - save draft
             self._print("\n\n[yellow]⚠️  Wizard cancelado.[/yellow]")
-            self.save_draft()
+            # Draft junto do arquivo de saída, não no diretório atual (16/12/2026)
+            self.save_draft(output_path.with_name("objetivo-draft.yaml"))
             return 1
         except Exception as e:
             self._print(f"\n[bold red]❌ Erro:[/bold red] {e}\n")
