@@ -1243,7 +1243,7 @@ scaffold-project/
 │   └── check-project-links.sh    # ⚠ DEPRECATED - Use scaffold.py
 ├── scripts/                        # Active automation scripts
 │   ├── scaffold.py               # ✅ Main scaffolding tool (replaces legacy)
-│   ├── manage.py                 # Project management TUI
+│   ├── manage.py                 # ❌ removido em 16/12/2026 (TUI do Ansible, fora do escopo)
 │   ├── lib/                      # Python modules: config, ui, project, links, git, templates, vscode
 │   ├── cleanup-tmp.sh            # Temporary files cleanup
 │   └── validate-docs-links.sh    # Markdown links validation
@@ -1678,7 +1678,7 @@ Complete session history with detailed documentation for each development sessio
 | `scripts/lib/templates.py` | Gera `.copilot-rules-[projeto].md` | ✅ Criado |
 | `scripts/lib/vscode.py` | Gera `mcp.json`, `settings.json`, `extensions.json` | ✅ Criado |
 | `scripts/validate-docs-links.sh` | ✅ **CRIADO** — Validate markdown links, suggest fixes | ✅ Sprint 3 |
-| `scripts/manage.py` | TUI Python | 🟡 Legado |
+| `scripts/manage.py` | TUI Python | ❌ Removido em 16/12/2026 (fase 1 do plano de conclusão) |
 | `setup/init-new-project.sh` | Initialize new project | ⚠ DEPRECATED (use scaffold.py) |
 | `setup/setup-project-links.sh` | Setup symlinks | ⚠ DEPRECATED (use scaffold.py) |
 | `setup/check-project-links.sh` | Verify symlink integrity | ⚠ DEPRECATED (use scaffold.py) |

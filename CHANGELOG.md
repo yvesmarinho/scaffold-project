@@ -22,6 +22,7 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ### Removed
 
+- **`scripts/manage.py`** (fase 1 do plano de conclusão, decisão D3 de 16/12/2026): a TUI "Enterprise Ansible Manager" (2.085 linhas, sem teste de comportamento, 0% de cobertura) não pertence ao scaffold e saiu sem ser movida para outro projeto. Saíram junto o teste de regressão que lia o arquivo (`tests/test_bugs_apontados_mypy.py`) e o override do mypy para o `textual`, que só ela usava.
 - **`.copilot-shared` (ADR-003, decisão 6, fatia B):** o gerador não conhece mais o diretório externo `~/Documentos/DevOps/.copilot-shared`. Saíram `ProjectConfig.shared_dir`, `DEFAULT_SHARED_DIR`, `get_default_shared_dir`, `SHARED_COPILOT_FILES`, `LinkStatus`, `lib/links.py`, `flows/check_links.py`, a pergunta interativa "Diretório compartilhado" (e os ganchos `collect_config`/`get_config_defaults` dos plugins de IA, que só existiam para ela), a opção "[2] Verificar Links" do menu, a linha "Shared dir" do resumo, `paths.shared_dir` no `.scaffold-state.yaml` gravado, os alvos `make init-new-project`, `setup-shared-configs`, `setup-project-links` e `check-project-links` e os scripts `scaffold/setup/*.sh`. Por compatibilidade, `--shared-dir`, `shared_dir` no `--config` e o comando `check` ainda são aceitos: não fazem nada e avisam no stderr. Estados antigos com `paths.shared_dir` continuam legíveis.
 - **Sessão local (ADR-007):** o scaffold não gera mais comandos `session-*`, `session-manager.py`, `session-time-tracker.py`, as libs `session_*`/`git_session`, as skills e o agente de sessão do Copilot nem `.session-time/`; a sessão é gerenciada no nível global (obsidian-claude-system). O `--upgrade` remove esses arquivos de projetos antigos (`legacy_migrations.remove_legacy_session_files`) e preserva `docs/SESSIONS/` e `.session-time/history.csv`. `copy_session_libs` virou `copy_support_libs`; `validate_workspace_upgrade.py` troca BUG-11/BUG-17 por `validate_sessao_global`.
 
@@ -32,10 +33,6 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 - **`.copilot-rules.md` e o `.copilot-shared` (ADR-003, decisão 6, fatia A, PR #107):** onde o diretório externo existia, o `.copilot-rules.md` gerado era symlink para ele, e a consolidação do `--upgrade` gravava através do symlink, misturando no arquivo compartilhado regras de vários projetos. Agora o arquivo é sempre a cópia do template versionado; o `--upgrade` troca o symlink antigo pela cópia (arquivo externo intocado; backup em `.copilot-rules.md.backup` só se o alvo estiver dentro do projeto, para não espalhar o arquivo compartilhado contaminado) e a consolidação não grava mais através de symlink. Ver `docs/bugs/BUG-copilot-rules-consolidacao-escreve-no-shared.md`.
 - **session-time-tracker:** duração acima de 24 h deixa de perder os dias (`_format_duration` usava `timedelta.seconds`); sessão órfã passa a ser fechada no início da pausa aberta ou às 23:59:59 do dia em que começou (America/Sao_Paulo), não no próximo `start`, com `fim_estimado` em `pause_details`. Ver `docs/bugs/BUG-tracker-duracao-24h-e-fim-da-orfa.md`.
 - **templates de CI (`.github/`):** `security-scan.yml` passa a rodar o CodeQL só na linguagem do projeto (`python`, `javascript-typescript`, `go`; `actions` para `other`), em vez de `python` + `javascript` fixos, que abortavam sem código JS; `dependabot.yml` só lista `pip`/`npm` quando a linguagem tem esse manifesto; o TruffleHog (base e `lgpd-baseline`) usa `base` vazia fora de `pull_request`, onde base == head abortava o job. No `git-validation.yml`, o `setup-python` deixa de usar `cache: pip` (falhava sem manifesto Python) e o resumo aceita o título do PR pulado em `push`. Ver `docs/bugs/BUG-ci-template-codeql-trufflehog-dependabot.md`.
-
----
-
-## [1.7.1] — 2026-05-21
 
 ---
 
@@ -586,10 +583,6 @@ Impact:
 
 ### Changed
 - `docs/INDEX.md` — restructured with 3 new sections: Security Documentation (5 items), Testing Documentation (4 items), Documentation Standards (3 items)
-
----
-
-## [9.9.9] — 2026-03-14
 
 ---
 

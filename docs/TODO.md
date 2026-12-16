@@ -13,12 +13,19 @@
 - Plano: [PLANO-ACAO-CONCLUSAO-2026-12-16.md](planning/PLANO-ACAO-CONCLUSAO-2026-12-16.md) — fases 0 a 6, critérios de "concluído" e ordem de execução
 - Decisões D1–D8 respondidas em 16/12/2026: [questionário](planning/QUESTIONARIO-DECISOES-PLANO-2026-12-16.md) (resumo na seção 4 do plano)
 - [x] ~~Fase 0 — decisões D1–D8~~: ✅ 16/12/2026 — v2.0.0; ADR-009 aceito após validação real; `scripts/manage.py` só removido; backups do upgrade no `.gitignore` gerado; aviso de core atrasado; graphify extraído na criação (upgrade: seção + item no TODO do projeto); `.copilot-shared` arquivado após upgrade dos 3 projetos; IMP-45 e IMP-65 P2 descartados, IMP-65 P1 e IMP-47 para o pós-2.0
-- [ ] Fase 1 — higiene do backlog e do repositório (descartar/mover IMP-45, IMP-65 P1/P2, IMP-47; item duplicado do `objetivo-init`; remover `scripts/manage.py`; CHANGELOG sem `[1.7.1]`/`[9.9.9]` duplicados)
+- [x] ~~Fase 1 — higiene do backlog e do repositório (descartar/mover IMP-45, IMP-65 P1/P2, IMP-47; item duplicado do `objetivo-init`; remover `scripts/manage.py`; CHANGELOG sem `[1.7.1]`/`[9.9.9]` duplicados)~~: ✅ 16/12/2026 — IMP-45 e IMP-65 P2 descartados; IMP-65 P1 Gaps e IMP-47 no backlog pós-2.0 abaixo; duplicado do `objetivo-init` fechado; `scripts/manage.py` removido (com o teste e o override do mypy que só existiam por ele); CHANGELOG sem cabeçalhos repetidos
 - [ ] Fase 2 — gates de qualidade (cobertura em subprocesso, catraca no CI até 90% em `scripts/lib/`, mypy/ruff limpos)
 - [ ] Fase 3 — `--upgrade` confiável (achados da validação de 15/12 + teste de upgrade duplo)
 - [ ] Fase 4 — core `ocs` e Obsidian (update-core validado, ADR-009, nomes `ocs-*`, aviso de core, registro do projeto no Obsidian, graphify)
 - [ ] Fase 5 — release v2.0.0
 - [ ] Fase 6 — operacional fora do repositório
+
+#### Backlog pós-2.0 (decisão D8, 16/12/2026)
+
+Fora do escopo da v2.0.0; reavaliar depois da release.
+
+- [ ] **IMP-65 P1 Gaps** — 15 lacunas de higiene de produção do sincronismo de templates (CI, trilha de auditoria, gates; ~88 h), de `IMP-65_GAP_ANALYSIS.md`. Item original na seção 2026-05-21+
+- [ ] **IMP-47** — `make lint` real por perfil em matriz no CI (ruff+bandit, eslint, terraform validate); exige as toolchains no runner. Item original no backlog de IMPs
 
 ### Consolidação do `docs/planning/lembrete.md` (removido em 16/12/2026)
 
@@ -166,7 +173,7 @@ Revisão item a item do lembrete: todos já estavam migrados para a seção "Do 
 - [x] ~~`.gitignore` ignorar arquivos gerados por copilot/claude/speckit~~: ✅ 09/11 — estado local do Claude, graphify-out e cache do speckit ignorados; `.github/agents/` e `prompts/` versionados (decisão do usuário)
 - [x] ~~Estrutura de branches main / dev / fases + validação antes de ir para main~~: ❎ ↪ movido para a seção 2026-11-24+ (escopo: projetos gerados)
 - [x] ~~Shell integration VS Code (zsh)~~: ✅ 24/11 — PR #52
-- [ ] Questionar prioridade do projeto em `objetivo-init.yaml`
+- [x] ~~Questionar prioridade do projeto em `objetivo-init.yaml`~~: ❎ 16/12/2026 — duplicado; segue no item **P3** da seção "Consolidação do `docs/planning/lembrete.md`" (2026-12-16+)
 - [x] ~~Separar arquivos de template dos arquivos do projeto (distribuição)~~: ❎ ↪ movido para a seção 2026-11-24+ (ADR-003)
 - [x] ~~`objetivo-init-V2.yaml`: seções `infrastructure`/`architecture` + padrões de nomenclatura~~: ✅ 09/11 — seções 🔟 Arquitetura e 1️⃣1️⃣ Nomenclatura (default por linguagem, sobrescrevível); Infraestrutura já existia na seção 4
 - [x] ~~`docs/` sem sub-pastas `implementations` e `bugs`~~: ✅ 09/11 — criadas nos projetos gerados, com README e entrada no INDEX
@@ -530,7 +537,7 @@ _(Nenhuma regressão pendente)_
   - **Blocker**: None
   - **Expected Outcome**: ✅ Modo rápido funcional e documentado
 
-- [ ] **IMP-65 P2: Dashboard de Métricas** (P2 LOW)
+- [x] ~~**IMP-65 P2: Dashboard de Métricas** (P2 LOW)~~: ❎ 16/12/2026 — descartado (decisão D8): mede o session-start, e a sessão saiu do projeto com o ADR-007
   - **Objetivo**: Observabilidade de session-start e dependências
   - **Prioridade**: P2 LOW (nice-to-have)
   - **Estimativa**: 8h
@@ -703,7 +710,7 @@ _(Nenhuma regressão pendente)_
   - **Blocker**: None
   - **Expected Outcome**: Clean lint output, improved code quality
 
-- [ ] **IMP-65 P1 Gaps**: Production hygiene improvements
+- [x] ~~**IMP-65 P1 Gaps**: Production hygiene improvements~~: ↪ 16/12/2026 — movido para o backlog pós-2.0 (decisão D8)
   - **Objetivo**: CI/CD integration, audit trail, quality gates
   - **Tarefas**: 15 P1 gaps from IMP-65_GAP_ANALYSIS.md
   - **Prioridade**: P1 (production hygiene, Week 2-3)
@@ -1908,7 +1915,7 @@ _(Nenhuma regressão pendente)_
   - **Origem**: Session 2026-04-14 — discussão sobre proteção de customizações vs recebimento de updates
   - *Reportado em*: 2026-04-14 | *Status*: 🟢 Fase 3.1 completa (Fase 4 pendente) | *Última atualização*: 2026-04-14 20:15
 
-- [ ] **[IMP-45]** Engram MCP oficial — Fallback se Python inadequado 🔵 **PENDENTE** (Fase 3b — fallback)
+- [x] ~~**[IMP-45]** Engram MCP oficial — Fallback se Python inadequado~~: ❎ 16/12/2026 — descartado (decisão D8): a memória entre sessões migrou para o vault `claude_memory` (obsidian-claude-system); não há mais mini-Engram local para precisar de fallback
   - **Contexto**: SE mini-Engram Python (IMP-59) tiver bugs críticos, performance ruim, ou manutenibilidade difícil
   - **Objetivo**: Integrar Engram oficial (Gentleman-Programming/engram) como fallback
   - **Escopo** (implementação completa conforme Cenário 1 do debate):
@@ -2253,7 +2260,7 @@ _(Nenhuma regressão pendente)_
   - Job 4 `integration` no `ci-template.yml` (needs: lint)
   - 628 → 746 testes (+118)
 
-- [ ] **[IMP-47]** Testes executáveis por template (L2 — `make lint` por toolchain em CI matrix)
+- [x] ~~**[IMP-47]** Testes executáveis por template (L2 — `make lint` por toolchain em CI matrix)~~: ↪ 16/12/2026 — movido para o backlog pós-2.0 (decisão D8)
   - Executar `make lint` real por perfil em matrix do CI (Python: ruff+bandit, TS: eslint, Terraform: terraform validate)
   - Requer toolchains instalados no runner (Python, Node, Terraform)
   - *Origem*: debate IMP-46 — pirâmide L0/L1/L2
@@ -2330,9 +2337,9 @@ _(Nenhuma regressão pendente)_
 | IMP-42 | SBOM nos perfis Layer 2 | P3 | Médio | AppSec |
 | IMP-43 | `--new-profile` scaffolder | P3 | Alto | Template Arch |
 | IMP-44 | Subcomandos CLI (breaking change) | P3 | Alto | DevEx |
-| IMP-45 | Engram oficial — Fallback (Fase 3b) | P2 | 80h | DevEx / AppSec | 🔵 2026-04-05 |
+| IMP-45 | Engram oficial — Fallback (Fase 3b) | P2 | 80h | DevEx / AppSec | ❎ descartado 2026-12-16 |
 | IMP-46 | Testes de integração estrutura + AppSec | P2 | Médio | Template Arch • AppSec | ✅ 2026-03-14 |
-| IMP-47 | Testes executáveis por template (`make lint` matrix) | P2 | Alto | AppSec • SRE |
+| IMP-47 | Testes executáveis por template (`make lint` matrix) | P2 | Alto | AppSec • SRE | ↪ pós-2.0 |
 | IMP-48 | Session Docs — Fundação (lib + templates) | P0 | 8h | DevEx / Template Arch | ✅ 2026-03-29 |
 | IMP-49 | Session Docs — Integração (prompts + CI) | P0 | 6h | DevEx / AppSec | ✅ 2026-04-03 |
 | IMP-50 | Session Docs — Docs + Migração | P0 | 4h | Release / Docs | ✅ 2026-04-05 |
