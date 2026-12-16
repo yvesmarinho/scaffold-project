@@ -70,19 +70,21 @@ def _validate_and_fix_paths(
         # Paths coincidem, tudo ok
         return state
 
-    # DIVERGÊNCIA DETECTADA!
-    console.print("\n  [yellow]⚠️  DIVERGÊNCIA DE PATHS DETECTADA[/yellow]\n")
-    console.print("  Path salvo em [cyan].scaffold-state.yaml[/cyan]:")
-    console.print(f"    [dim]{saved_target_resolved}[/dim]\n")
-    console.print("  Path onde upgrade está sendo executado:")
-    console.print(f"    [dim]{current_parent_resolved}[/dim]\n")
+    # DIVERGÊNCIA DETECTADA! Em --json o stdout é só o JSON (16/12/2026: o
+    # aviso saía antes e quebrava o parse).
+    if not use_json:
+        console.print("\n  [yellow]⚠️  DIVERGÊNCIA DE PATHS DETECTADA[/yellow]\n")
+        console.print("  Path salvo em [cyan].scaffold-state.yaml[/cyan]:")
+        console.print(f"    [dim]{saved_target_resolved}[/dim]\n")
+        console.print("  Path onde upgrade está sendo executado:")
+        console.print(f"    [dim]{current_parent_resolved}[/dim]\n")
 
     if use_json or ci_mode:
         # Modo JSON ou CI: assume usar path atual (não pode interagir)
-        mode_label = "Modo JSON" if use_json else "Modo CI"
-        console.print(
-            f"  [yellow]{mode_label}: atualizando automaticamente para path atual[/yellow]\n"
-        )
+        if not use_json:
+            console.print(
+                "  [yellow]Modo CI: atualizando automaticamente para path atual[/yellow]\n"
+            )
         state["paths"]["target_dir"] = str(current_parent_resolved)
         # Escreve YAML diretamente (sem ProjectConfig)
         state_file = current_target / ".scaffold-state.yaml"
@@ -101,11 +103,22 @@ def _validate_and_fix_paths(
     )
     console.print(f"        [dim]{saved_target_resolved / project_name}[/dim]\n")
 
-    choice = Prompt.ask(
-        "  Sua escolha",
-        choices=["1", "2"],
-        default="1",
-    )
+    try:
+        choice = Prompt.ask(
+            "  Sua escolha",
+            choices=["1", "2"],
+            default="1",
+        )
+    except (EOFError, KeyboardInterrupt):
+        # Sem terminal interativo (stdin fechado) ou Ctrl+C: antes quebrava com
+        # traceback (16/12/2026). Cancela sem gravar e indica o modo não
+        # interativo.
+        console.print(
+            "\n  [yellow]❌ Upgrade cancelado: sem resposta à pergunta.[/yellow]\n"
+            "  Fora de um terminal interativo, use [cyan]--ci[/cyan] para "
+            "atualizar o path salvo automaticamente.\n"
+        )
+        return None
 
     if choice == "1":
         # Atualizar state com path atual
