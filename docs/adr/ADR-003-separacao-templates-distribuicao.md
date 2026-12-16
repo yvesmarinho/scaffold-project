@@ -1,5 +1,5 @@
 <!-- Criado em: 24/11/2026 11:19 -->
-<!-- Modificado em: 16/12/2026 10:27 -->
+<!-- Modificado em: 16/12/2026 12:47 -->
 
 # ADR-003: Separação dos templates de distribuição dos arquivos do próprio repositório
 
@@ -172,7 +172,7 @@ Decisão 6 (`.copilot-shared` → conteúdo versionado), revisão de 16/12/2026:
 - **O que faltava**: a fatia 5 criou `scaffold/templates/copilot/copilot-rules.md`, mas o plugin Copilot continuou chamando `links.setup_symlinks`. Onde o `.copilot-shared` existia, o projeto recebia um symlink para o arquivo externo, e a cópia versionada era pulada. A saída dependia da máquina.
 - **Bug achado junto**: a consolidação do `--upgrade` gravava através desse symlink e misturava, no arquivo compartilhado, as regras específicas de vários projetos. Ver `docs/bugs/BUG-copilot-rules-consolidacao-escreve-no-shared.md`.
 - **Decisão do dono do projeto (16/12/2026)**: concluir a decisão 6. A versão do repositório é a única fonte. O conteúdo externo foi comparado antes: as seções genéricas eram mais antigas que as do repositório, e o resto eram regras de outros projetos. Nada dele entrou no template.
-- **Fatia A** (correção): sem symlink na criação nem no upgrade. A migração `detach_shared_copilot_rules` troca o symlink pela cópia, com backup do conteúdo anterior. A consolidação não grava mais através de symlink.
+- **Fatia A** (correção): sem symlink na criação nem no upgrade. A migração `detach_shared_copilot_rules` troca o symlink pela cópia (backup só se o alvo estiver dentro do projeto; o alvo externo não é alterado nem copiado — revisão de 16/12/2026). A consolidação não grava mais através de symlink.
 - **Fatia B** (limpeza, ✅ 16/12/2026): `ProjectConfig.shared_dir`, `links.py`, o flow de verificação de links, a pergunta interativa e os ganchos de configuração dos plugins, a opção "[2] Verificar Links" do menu, `paths.shared_dir` no estado gravado, os 4 alvos do Makefile e os scripts de `scaffold/setup/` foram removidos. Para não quebrar quem já usa, `--shared-dir`, `shared_dir` no `--config` e o comando `check` continuam aceitos, sem efeito e com aviso de obsoleto no stderr. Estados antigos com `paths.shared_dir` continuam legíveis.
 
 ## Pontos para decisão do usuário (resolvidos em 25/11/2026)

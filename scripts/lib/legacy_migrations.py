@@ -3,8 +3,8 @@
 NOME: legacy_migrations.py
 TITULO: Migrações de projetos gerados por versões antigas do scaffold
 DATA: 26/11/2026 13:55
-MODIFICADO: 16/12/2026 10:08
-VERSÃO: 1.4.0
+MODIFICADO: 16/12/2026 12:47
+VERSÃO: 1.4.1
 DEPEND: (stdlib)
 STATUS: DEV
 
@@ -33,6 +33,7 @@ Histórico:
     1.2.0 (15/12/2026): migrate_formatter_to_ruff (black/flake8/isort → ruff).
     1.3.0 (15/12/2026): remove_empty_readme_blocks (blocos vazios Auto-Added).
     1.4.0 (16/12/2026): detach_shared_copilot_rules (ADR-003, decisão 6).
+    1.4.1 (16/12/2026): sem backup quando o alvo do symlink fica fora do projeto.
 """
 
 from __future__ import annotations
@@ -502,10 +503,13 @@ def detach_shared_copilot_rules(
     Troca o symlink ``.copilot-rules.md`` → ``.copilot-shared`` pela cópia do template.
 
     Projetos gerados antes de 16/12/2026 ligavam ``.copilot-rules.md`` ao
-    arquivo externo ``~/Documentos/DevOps/.copilot-shared/rules/``. O conteúdo
-    apontado vai para ``.copilot-rules.md.backup`` (nome livre escolhido por
-    ``caminho_backup``); o arquivo externo não é alterado. Symlink quebrado
-    vira cópia sem backup. Arquivo comum (inclusive editado) não é tocado.
+    arquivo externo ``~/Documentos/DevOps/.copilot-shared/rules/``. O alvo
+    nunca é alterado. Backup em ``.copilot-rules.md.backup`` (nome livre
+    escolhido por ``caminho_backup``) só quando o alvo, já resolvido, fica
+    dentro do projeto: alvo externo continua onde está, e copiá-lo só
+    espalharia o arquivo compartilhado, que acumulou dados de outros projetos
+    (16/12/2026). Symlink quebrado vira cópia sem backup. Arquivo comum
+    (inclusive editado) não é tocado.
 
     A ordem garante que nada se perde: o backup e a cópia nova são gravados
     antes de o symlink sair; qualquer falha deixa o symlink no lugar e vira
@@ -540,9 +544,16 @@ def detach_shared_copilot_rules(
     try:
         mensagem = "symlink para o .copilot-shared trocado pela cópia do template"
         if link.exists():
-            backup = caminho_backup(link)
-            shutil.copyfile(link, backup)
-            mensagem += f"; conteúdo anterior em {backup.name}"
+            alvo = link.resolve()
+            if alvo.is_relative_to(config.project_path.resolve()):
+                backup = caminho_backup(link)
+                shutil.copyfile(link, backup)
+                mensagem += f"; conteúdo anterior em {backup.name}"
+            else:
+                mensagem += (
+                    f"; conteúdo anterior continua em {alvo} "
+                    "(fora do projeto, sem backup)"
+                )
         shutil.copyfile(template, novo)
         novo.replace(link)
     except OSError as error:
