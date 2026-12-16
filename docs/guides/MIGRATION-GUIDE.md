@@ -277,9 +277,12 @@ grep SCAFFOLD_VERSION scripts/lib/config.py
 # Ver perfis disponíveis
 python scripts/scaffold.py --list-profiles
 
-# Simular upgrade sem gravar
-python scripts/scaffold.py --upgrade --dry-run \
+# Conferir o upgrade antes: não há simulação (--upgrade --dry-run é recusado
+# com erro, desde 16/12/2026); rode numa branch nova do projeto e revise
+git -C ~/projecto/meu-servico switch -c chore-upgrade-scaffold
+python scripts/scaffold.py --upgrade \
   --target-dir ~/projecto/meu-servico
+git -C ~/projecto/meu-servico status   # revisar; desfazer: git restore . + git clean -n
 
 # Upgrade normal (preserva customizações)
 python scripts/scaffold.py --upgrade \
