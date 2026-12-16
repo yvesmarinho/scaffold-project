@@ -142,6 +142,19 @@ def _validate_and_fix_paths(
         return None
 
 
+_STATUS_ALTERADO = frozenset({"created", "updated", "merged"})
+
+
+def _alterados(results: list) -> list:
+    """
+    Itens que mudaram algo no projeto: criados, atualizados ou mesclados.
+
+    16/12/2026: a mensagem final contava só ``created`` e dizia "já está
+    atualizado" depois de reescrever arquivos (``updated``/``merged``).
+    """
+    return [r for r in results if getattr(r, "status", None) in _STATUS_ALTERADO]
+
+
 def flow_upgrade(args: argparse.Namespace) -> int:
     """
     Modo upgrade: relê .scaffold-state.yaml do projeto alvo e re-aplica
@@ -450,7 +463,7 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         results, project_path=cfg.project_path, save_log=save_log, log_dir=log_dir
     )
 
-    created = [r for r in results if hasattr(r, "status") and r.status == "created"]
+    created = _alterados(results)
     drift = [r for r in results if hasattr(r, "status") and r.status == "drift"]
     errs = [r for r in results if hasattr(r, "status") and r.status == "error"]
 

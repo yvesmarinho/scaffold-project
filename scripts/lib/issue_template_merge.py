@@ -173,8 +173,10 @@ class IssueTemplateMerger:
             merged_body = existing_body
             body_action = "preserved"
 
-        # Detectar mudanças
-        if existing_fm == merged_fm and body_action == "preserved":
+        # Detectar mudanças: corpo "updated" idêntico ao atual não é mudança.
+        # 16/12/2026: similaridade 1.0 também caía em "updated" e todo upgrade
+        # reescrevia o arquivo e criava um backup novo (upgrade não idempotente).
+        if existing_fm == merged_fm and merged_body == existing_body:
             log.info("⏭️  Skip: %s (sem mudanças)", existing_path.name)
             return CreatedItem(
                 path=existing_path,

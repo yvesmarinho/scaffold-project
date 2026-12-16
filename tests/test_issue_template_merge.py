@@ -279,6 +279,7 @@ about: Report a bug
 title: "[BUG] "
 labels: bug, needs-triage
 assignees: ""
+projects: ["org/1"]
 ---
 
 ## Description
@@ -286,6 +287,8 @@ assignees: ""
 Original content.
 """
 
+        # 16/12/2026: só há merge (e backup) com mudança real — aqui o campo
+        # novo `projects`; `labels` escalar fica com o valor do usuário.
         bug_file.write_text(existing_content, encoding="utf-8")
         merger.merge(bug_file, template_content, interactive=False)
 
