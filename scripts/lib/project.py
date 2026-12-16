@@ -733,18 +733,28 @@ def _patch_objetivo_yaml(dst_objetivo: Path, src_template: Path) -> CreatedItem:
         for i, line in enumerate(lines):
             # Procurar success_statement (campo que vem antes de docstyle)
             if "success_statement:" in line:
-                # Encontrar próxima linha não-vazia após success_statement
+                # O valor pode continuar nas linhas seguintes (bloco "|" ou ">",
+                # mais indentadas): inserir depois delas, nunca no meio do bloco
+                # (16/12/2026: o YAML ficava inválido).
+                base_indent = len(line) - len(line.lstrip())
+                fim_valor = i + 1
                 j = i + 1
-                while j < len(lines) and (
-                    not lines[j].strip() or lines[j].strip().startswith("#")
-                ):
-                    j += 1
-                # Se próxima linha é stakeholders:, inserir antes
+                while j < len(lines):
+                    atual = lines[j]
+                    if not atual.strip() or atual.strip().startswith("#"):
+                        j += 1
+                        continue
+                    if len(atual) - len(atual.lstrip()) > base_indent:
+                        j += 1
+                        fim_valor = j
+                        continue
+                    break
+                # Se a próxima chave é stakeholders:, inserir antes dela
                 if j < len(lines) and "stakeholders:" in lines[j]:
                     insert_index = j
                     break
-                # Caso contrário, inserir após success_statement
-                insert_index = i + 1
+                # Caso contrário, inserir logo após o valor de success_statement
+                insert_index = fim_valor
                 break
 
         if insert_index == -1:
@@ -1449,9 +1459,16 @@ def _copy_file(src: Path, dst: Path, force: bool = False) -> CreatedItem:
                     message=f"Arquivo difere do upstream (upstream: {src_hash}, local: {dst_hash})",
                 )
             else:
-                # Opção 1: backup antes de sobrescrever
+                # Opção 1: backup antes de sobrescrever. Falha no backup não
+                # sobrescreve nem derruba o upgrade (16/12/2026).
                 backup_path = caminho_backup(dst)
-                shutil.copy2(dst, backup_path)
+                try:
+                    shutil.copy2(dst, backup_path)
+                except OSError as exc:
+                    log.warning("⚠️  erro ao criar backup de %s: %s", dst, exc)
+                    return CreatedItem(
+                        path=dst, kind="file", status="error", message=str(exc)
+                    )
                 log.info("📦 backup: %s → %s", dst.name, backup_path.name)
         else:
             # Arquivo idêntico ao upstream
