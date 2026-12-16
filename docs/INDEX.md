@@ -1502,7 +1502,7 @@ docs/
 
 - **[TODAY_ACTIVITIES.md](planning/TODAY_ACTIVITIES.md)** - Daily activity log
 
-- **[lembrete.md](planning/lembrete.md)** - Quick reminders and notes
+- ~~lembrete.md~~ - Quick reminders and notes — removido em 16/12/2026; pendências consolidadas em [TODO.md](TODO.md) (seção 2026-12-16+)
 
 ---
 

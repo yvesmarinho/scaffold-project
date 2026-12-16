@@ -1,10 +1,19 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 15/12/2026 17:27 — novo item: registrar projeto criado na lista de projetos ativos do Obsidian
+**Last Updated**: 16/12/2026 09:42 — `docs/planning/lembrete.md` removido; pendências consolidadas no TODO
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
 ---
+
+## 🎯 Próxima Sessão (2026-12-16+)
+
+### Consolidação do `docs/planning/lembrete.md` (removido em 16/12/2026)
+
+Revisão item a item do lembrete: todos já estavam migrados para a seção "Do `docs/planning/lembrete.md`" (2026-11-09+) ou concluídos (log com drift/timezone, gitignore de IA, `scaffold adopt`, shell integration, análise do Copilot com o changelog do Visual Studio, `objetivo-init-V2`, sub-pastas `docs/`, `specify init`). Restam abertos, com prioridade revisada:
+
+- [ ] **P2 (média)** — Separar arquivos de template dos arquivos do projeto (distribuição): ADR-003 **Proposto** desde 24/11 (`docs/analysis/INVENTARIO-templates.md`); próximo passo é a decisão do usuário (aceitar/ajustar o ADR) antes de qualquer fatia de implementação
+- [ ] **P3 (baixa)** — Questionar a prioridade do projeto no `objetivo-init.yaml` (pergunta no fluxo do objetivo-init; alinhar os valores com o `prioridade` do schema `projeto/v1` do vault: alta/media/baixa, útil para o item "Criação de projeto → lista de projetos ativos no Obsidian")
 
 ## 🎯 Próxima Sessão (2026-12-15+)
 
