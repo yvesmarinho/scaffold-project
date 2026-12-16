@@ -144,6 +144,22 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     use_json: bool = getattr(args, "json_output", False)
     ci_mode: bool = getattr(args, "ci", False)
 
+    # O upgrade não tem simulação: --dry-run era ignorado e o upgrade era
+    # aplicado de verdade (docs/bugs/BUG-upgrade-ignora-dry-run.md). Recusar
+    # antes de ler ou escrever qualquer coisa.
+    if getattr(args, "dry_run", False):
+        msg = (
+            "upgrade não aceita --dry-run: ainda não há simulação do upgrade "
+            "e nada foi alterado.\n"
+            "  Para conferir antes, rode o upgrade numa branch nova do projeto "
+            "e revise com git diff."
+        )
+        if use_json:
+            print(_json.dumps({"error": msg}, ensure_ascii=False))
+        else:
+            console.print(f"  [bold red]❌ {msg}[/bold red]\n")
+        return 2
+
     # Diretório alvo (default: cwd)
     target = Path(args.target_dir) if args.target_dir else Path.cwd()
 
