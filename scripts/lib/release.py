@@ -21,11 +21,14 @@ import re
 import shutil
 import subprocess
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 # Caminho absoluto do git (S607/B607); "git" como fallback fora do PATH.
 _GIT = shutil.which("git") or "git"
+
+_SP = ZoneInfo("America/Sao_Paulo")
 
 # --------------------------------------------------------------------------
 # Constantes
@@ -38,6 +41,48 @@ _SEMVER_RE = re.compile(
 
 _UNRELEASED_HEADER_RE = re.compile(r"^## \[Unreleased\]", re.MULTILINE)
 _VERSIONED_HEADER_RE = re.compile(r"^## \[\d+\.\d+\.\d+", re.MULTILINE)
+_SCAFFOLD_VERSION_RE = re.compile(r'(SCAFFOLD_VERSION\s*=\s*")[^"]*(")')
+
+
+def _data_release(agora: datetime | None = None) -> str:
+    """
+    Data da release (AAAA-MM-DD) em America/Sao_Paulo.
+
+    :param agora: Instante com fuso; default: agora.
+    :type agora: datetime | None
+    :return: Data ISO no fuso de São Paulo.
+    :rtype: str
+
+    :Example:
+
+    >>> from datetime import UTC
+    >>> _data_release(datetime(2026, 12, 17, 1, 30, tzinfo=UTC))
+    '2026-12-16'
+    """
+    instante = agora if agora is not None else datetime.now(_SP)
+    return instante.astimezone(_SP).date().isoformat()
+
+
+def _unreleased_body(text: str) -> str:
+    """
+    Corpo da seção [Unreleased], sem gravar nada.
+
+    :param text: Conteúdo do CHANGELOG.md.
+    :type text: str
+    :return: Texto entre ``## [Unreleased]`` e a próxima versão.
+    :rtype: str
+    :raises ValueError: sem seção [Unreleased] ou com ela vazia.
+    """
+    m = _UNRELEASED_HEADER_RE.search(text)
+    if not m:
+        raise ValueError("CHANGELOG.md não tem seção '## [Unreleased]'")
+    nxt = _VERSIONED_HEADER_RE.search(text, m.end())
+    body = text[m.end() : nxt.start()] if nxt else text[m.end() :]
+    if not body.strip():
+        raise ValueError(
+            "Seção [Unreleased] está vazia — não há o que fechar como release."
+        )
+    return body
 
 
 # --------------------------------------------------------------------------
@@ -147,12 +192,11 @@ def bump_scaffold_version(config_path: Path, new_version: str) -> str:
     Lança ValueError se o campo não for encontrado.
     """
     text = config_path.read_text(encoding="utf-8")
-    pattern = re.compile(r'(SCAFFOLD_VERSION\s*=\s*")[^"]*(")')
-    match = pattern.search(text)
+    match = _SCAFFOLD_VERSION_RE.search(text)
     if not match:
         raise ValueError(f"SCAFFOLD_VERSION não encontrado em {config_path}")
     old_version = text[match.start() : match.end()].split('"')[1]
-    new_text = pattern.sub(rf"\g<1>{new_version}\g<2>", text)
+    new_text = _SCAFFOLD_VERSION_RE.sub(rf"\g<1>{new_version}\g<2>", text)
     config_path.write_text(new_text, encoding="utf-8")
     return old_version
 
@@ -239,72 +283,47 @@ def run_release(
     result.steps_done.append(f"tag v{version} não existe — OK")
 
     # ------------------------------------------------------------------
-    # Etapa 3 — Fechar [Unreleased] no CHANGELOG.md
+    # Etapas 3 e 4 — validar CHANGELOG.md e config.py ANTES de gravar
+    # (uma falha no config.py não pode deixar o CHANGELOG já fechado)
     # ------------------------------------------------------------------
     changelog_path = project_root / "CHANGELOG.md"
     if not changelog_path.exists():
         result.errors.append("CHANGELOG.md não encontrado na raiz do projeto")
         return result
+    try:
+        tag_body = _unreleased_body(changelog_path.read_text(encoding="utf-8")).strip()
+    except ValueError as exc:
+        result.errors.append(f"CHANGELOG.md: {exc}")
+        return result
 
-    release_date = date.today().isoformat()
-
-    if dry_run:
-        # Apenas verificar a estrutura sem gravar
-        text = changelog_path.read_text(encoding="utf-8")
-        m = _UNRELEASED_HEADER_RE.search(text)
-        if not m:
-            result.errors.append("CHANGELOG.md não tem seção '## [Unreleased]'")
-            return result
-        start = m.end()
-        nxt = _VERSIONED_HEADER_RE.search(text, start)
-        block_body = text[start : nxt.start()] if nxt else text[start:]
-        if not block_body.strip():
-            result.errors.append(
-                "Seção [Unreleased] está vazia — não há o que fechar como release."
-            )
-            return result
-        tag_body = block_body.strip()
-        result.steps_done.append(
-            f"[dry-run] CHANGELOG.md: seção [{version}] seria criada em {release_date}"
-        )
-    else:
-        try:
-            tag_body = close_unreleased(changelog_path, version, release_date)
-        except ValueError as exc:
-            result.errors.append(f"CHANGELOG.md: {exc}")
-            return result
-        result.steps_done.append(
-            f"CHANGELOG.md: seção [{version}] criada em {release_date}"
-        )
-
-    # ------------------------------------------------------------------
-    # Etapa 4 — Bump SCAFFOLD_VERSION em config.py
-    # ------------------------------------------------------------------
     config_path = project_root / "scripts" / "lib" / "config.py"
     if not config_path.exists():
         result.errors.append("scripts/lib/config.py não encontrado")
         return result
-
-    try:
-        if dry_run:
-            # Apenas verificar sem gravar
-            text = config_path.read_text(encoding="utf-8")
-            pattern = re.compile(r'(SCAFFOLD_VERSION\s*=\s*")[^"]*(")')
-            m_ver = pattern.search(text)
-            if not m_ver:
-                raise ValueError("SCAFFOLD_VERSION não encontrado")
-            old_ver = m_ver.group(0).split('"')[1]
-            result.steps_done.append(
-                f"[dry-run] config.py: SCAFFOLD_VERSION '{old_ver}' → '{version}'"
-            )
-        else:
-            old_ver = bump_scaffold_version(config_path, version)
-            result.steps_done.append(
-                f"config.py: SCAFFOLD_VERSION '{old_ver}' → '{version}'"
-            )
-    except ValueError as exc:
-        result.errors.append(f"config.py: {exc}")
+    m_ver = _SCAFFOLD_VERSION_RE.search(config_path.read_text(encoding="utf-8"))
+    if not m_ver:
+        result.errors.append("config.py: SCAFFOLD_VERSION não encontrado")
         return result
+    old_ver = m_ver.group(0).split('"')[1]
+
+    release_date = _data_release()
+
+    if dry_run:
+        result.steps_done.append(
+            f"[dry-run] CHANGELOG.md: seção [{version}] seria criada em {release_date}"
+        )
+        result.steps_done.append(
+            f"[dry-run] config.py: SCAFFOLD_VERSION '{old_ver}' → '{version}'"
+        )
+    else:
+        tag_body = close_unreleased(changelog_path, version, release_date)
+        result.steps_done.append(
+            f"CHANGELOG.md: seção [{version}] criada em {release_date}"
+        )
+        old_ver = bump_scaffold_version(config_path, version)
+        result.steps_done.append(
+            f"config.py: SCAFFOLD_VERSION '{old_ver}' → '{version}'"
+        )
 
     # ------------------------------------------------------------------
     # Etapa 5 — Gerar tarball (publish)
@@ -347,7 +366,11 @@ def run_release(
             result.tag_created = True
             result.steps_done.append(f"git tag: v{version} criada")
         except subprocess.CalledProcessError as exc:
-            result.errors.append(f"git tag falhou: {exc.stderr.strip()}")
+            result.errors.append(
+                f"git tag falhou: {(exc.stderr or '').strip()} — CHANGELOG.md e "
+                "scripts/lib/config.py já foram alterados; para desfazer: "
+                "git checkout -- CHANGELOG.md scripts/lib/config.py"
+            )
             return result
 
     result.success = True

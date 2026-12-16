@@ -26,6 +26,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .backup import caminho_backup
 from .config import CreatedItem, ProjectConfig
 
 # ---------------------------------------------------------------------------
@@ -239,6 +240,9 @@ class ProfileComposer:
         self.descriptors_dir = descriptors_dir
         self.project_root = project_root
         self.descriptors: dict[str, dict] = load_all_descriptors(descriptors_dir)
+        # arquivo atualizado → backup real (``caminho_backup`` não apaga
+        # backup anterior diferente, então o nome pode ter carimbo)
+        self._backups: dict[Path, Path] = {}
 
     # ------------------------------------------------------------------
     # Pública
@@ -254,7 +258,8 @@ class ProfileComposer:
         Aplica perfis em ordem (core→layer2→layer3), com rollback em caso de erro.
 
         :param force: sobrescreve arquivos de perfil existentes que diferem do
-            template (com backup ``<arquivo>.backup``); sem ``force`` eles são preservados.
+            template (com backup ``<arquivo>.backup``, com carimbo se já houver
+            um backup diferente); sem ``force`` eles são preservados.
         """
         result = CompositionResult()
 
@@ -372,9 +377,10 @@ class ProfileComposer:
                         )
                     )
                     continue
-                backup = dest_path.with_name(dest_path.name + ".backup")
                 try:
+                    backup = caminho_backup(dest_path)
                     shutil.copy2(dest_path, backup)
+                    self._backups[dest_path] = backup
                     dest_path.write_bytes(conteudo)
                 except OSError as exc:
                     items.append(
@@ -494,7 +500,9 @@ class ProfileComposer:
         removed: list[Path] = []
         for item in reversed(items):
             if item.status == "updated":
-                backup = item.path.with_name(item.path.name + ".backup")
+                backup = self._backups.get(
+                    item.path, item.path.with_name(item.path.name + ".backup")
+                )
                 if backup.exists():
                     try:
                         backup.replace(item.path)
