@@ -35,7 +35,12 @@ def flow_merge_template(args: argparse.Namespace) -> int:
     Returns:
         Exit code (0=success, 1=conflicts, 2=error)
     """
-    template_name = args.template_name
+    template_name = getattr(args, "template_name", None)
+    if not template_name:
+        console.print("❌ Template name required", style="red")
+        console.print("Usage: scaffold.py merge-template <template-name>")
+        return 2
+
     target_dir = Path(
         args.target_dir if hasattr(args, "target_dir") and args.target_dir else "."
     ).resolve()
@@ -249,7 +254,7 @@ def flow_merge_template(args: argparse.Namespace) -> int:
         else:
             console.print("\n💡 To apply this merge:", style="cyan")
             console.print(
-                "  scaffold.py merge-template {template_name} --auto", style="cyan"
+                f"  scaffold.py merge-template {template_name} --auto", style="cyan"
             )
             return 0
 
