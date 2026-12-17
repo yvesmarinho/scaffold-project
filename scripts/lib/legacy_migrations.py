@@ -3,8 +3,8 @@
 NOME: legacy_migrations.py
 TITULO: Migrações de projetos gerados por versões antigas do scaffold
 DATA: 26/11/2026 13:55
-MODIFICADO: 17/12/2026 09:02
-VERSÃO: 1.5.0
+MODIFICADO: 17/12/2026 10:20
+VERSÃO: 1.6.0
 DEPEND: (stdlib)
 STATUS: DEV
 
@@ -36,6 +36,7 @@ Histórico:
     1.4.1 (16/12/2026): sem backup quando o alvo do symlink fica fora do projeto.
     1.5.0 (17/12/2026): restore_consolidated_copilot_rules (D1.b) e
         remove_broad_gitignore_patterns (D4.b), fase 3 do upgrade idempotente.
+    1.6.0 (17/12/2026): archive_orphan_speckit_agents (achado 4 da validação).
 """
 
 from __future__ import annotations
@@ -721,3 +722,133 @@ def remove_broad_gitignore_patterns(config: ProjectConfig) -> list[CreatedItem]:
     return [
         CreatedItem(path=gitignore, kind="file", status="updated", message=mensagem)
     ]
+
+
+# ---------------------------------------------------------------------------
+# SpecKit do Copilot: agents do modo legado órfãos (achado 4, 17/12/2026)
+# ---------------------------------------------------------------------------
+
+AGENTS_DIR = Path(".github") / "agents"
+_SPECIFY_MANIFESTOS = Path(".specify") / "integrations"
+_SKILL_SPECKIT = re.compile(r"^\.github/skills/speckit-([A-Za-z0-9_-]+)/SKILL\.md$")
+
+
+def _arquivos_do_manifesto(conteudo: bytes) -> set[str] | None:
+    """Chaves de ``files`` de um manifesto do SpecKit; ``None`` se inválido."""
+    try:
+        dados = json.loads(conteudo)
+    except (UnicodeDecodeError, ValueError):
+        return None
+    arquivos = dados.get("files") if isinstance(dados, dict) else None
+    if not isinstance(arquivos, dict):
+        return None
+    return {rel for rel in arquivos if isinstance(rel, str)}
+
+
+def archive_orphan_speckit_agents(
+    config: ProjectConfig,
+    manifestos_antes: dict[Path, bytes],
+    now: datetime | None = None,
+) -> list[CreatedItem]:
+    """
+    Move para ``.github/agents.bak-<carimbo>/`` os agents do SpecKit que ficaram órfãos.
+
+    No modo legado, o SpecKit do Copilot instalava ``.github/agents/speckit.*``
+    e ``.github/prompts/``. Com ``--skills`` ele passa a instalar
+    ``.github/skills/`` e o manifesto novo deixa de listar os agents, que
+    continuam no projeto duplicando as skills. São movidos (decisão de
+    17/12/2026) só os ``*.agent.md`` de ``.github/agents/`` que:
+
+    1. o manifesto anterior listava e o atual não lista; ou
+    2. se chamam ``speckit.<cmd>.agent.md`` e duplicam a skill
+       ``.github/skills/speckit-<cmd>/SKILL.md`` registrada num manifesto atual
+       (projetos da época da v1.7.1, em que o próprio scaffold copiava os
+       agents e não havia manifesto).
+
+    Agents customizados ficam. Os prompts ficam para ``archive_legacy_prompts``.
+    Manifesto ilegível não conta para nenhuma das regras.
+
+    :param config: Configuração do projeto (usa ``project_path``).
+    :type config: ProjectConfig
+    :param manifestos_antes: Conteúdo dos manifestos lido antes do
+        ``specify init`` (``project._manifestos_specify``).
+    :type manifestos_antes: dict[Path, bytes]
+    :param now: Instante usado no nome do backup; default: agora em
+        America/Sao_Paulo.
+    :type now: datetime | None
+    :return: Um item ``updated`` ou ``error``; lista vazia se não há órfãos.
+    :rtype: list[CreatedItem]
+
+    :Example:
+
+    >>> AGENTS_DIR.as_posix()
+    '.github/agents'
+    """
+    raiz = config.project_path
+    pasta = raiz / AGENTS_DIR
+    dentro = pasta.resolve()
+    atuais_por_manifesto: dict[Path, set[str]] = {}
+    for manifesto in sorted((raiz / _SPECIFY_MANIFESTOS).glob("*.manifest.json")):
+        try:
+            atuais = _arquivos_do_manifesto(manifesto.read_bytes())
+        except OSError:
+            atuais = None
+        if atuais is not None:
+            atuais_por_manifesto[manifesto] = atuais
+
+    candidatos: set[str] = set()
+    # 1. listados no manifesto anterior e fora do atual
+    for manifesto, conteudo in manifestos_antes.items():
+        anteriores = _arquivos_do_manifesto(conteudo)
+        atuais = atuais_por_manifesto.get(manifesto)
+        if anteriores is not None and atuais is not None:
+            candidatos |= anteriores - atuais
+    # 2. copiados pelo scaffold antigo (v1.7.1), sem manifesto: o agent
+    #    speckit.<cmd> duplica a skill speckit-<cmd> que o specify instalou
+    for atuais in atuais_por_manifesto.values():
+        for rel in atuais:
+            skill = _SKILL_SPECKIT.match(rel)
+            if skill:
+                candidatos.add(f"{AGENTS_DIR.as_posix()}/speckit.{skill[1]}.agent.md")
+
+    # o que algum manifesto atual ainda registra é do specify: fica
+    gerenciados = set().union(*atuais_por_manifesto.values())
+    orfaos = {
+        caminho
+        for caminho in (raiz / rel for rel in candidatos - gerenciados)
+        if caminho.name.endswith(".agent.md")
+        and caminho.parent.resolve() == dentro
+        and caminho.is_file()
+        and not caminho.is_symlink()
+    }
+    if not orfaos:
+        return []
+
+    instante = now or datetime.now(_SP)
+    destino = _destino_livre(pasta, instante.strftime("%Y%m%d-%H%M%S"))
+    movidos: list[str] = []
+    try:
+        destino.mkdir(parents=True)
+        for caminho in sorted(orfaos):
+            shutil.move(str(caminho), str(destino / caminho.name))
+            movidos.append(caminho.name)
+    except OSError as error:
+        log.error("Falha ao arquivar agents órfãos do SpecKit: %s", error)
+        return [
+            CreatedItem(
+                path=pasta,
+                kind="dir",
+                status="error",
+                message=(
+                    f"agents órfãos do SpecKit não arquivados ({error}); "
+                    f"já movidos para .github/{destino.name}/: {len(movidos)}"
+                ),
+            )
+        ]
+    mensagem = (
+        f"{len(movidos)} agent(s) do SpecKit em modo legado movidos para "
+        f".github/{destino.name}/; as skills em .github/skills/ substituem. "
+        "Apague o backup quando não precisar mais dele."
+    )
+    log.info("%s", mensagem)
+    return [CreatedItem(path=destino, kind="dir", status="updated", message=mensagem)]

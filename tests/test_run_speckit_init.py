@@ -56,7 +56,11 @@ def test_single_integration_calls_specify_once(make_project_config, assistant) -
 
     assert mock_run.call_count == 1
     cmd = mock_run.call_args[0][0]
-    assert cmd == ["specify", "init", "--here", "--force", "--integration", assistant]
+    esperado = ["specify", "init", "--here", "--force", "--integration", assistant]
+    if assistant == "copilot":
+        # Achado 4 (17/12/2026): tira projetos antigos do modo legado
+        esperado.append("--integration-options=--skills")
+    assert cmd == esperado
     assert mock_run.call_args.kwargs["cwd"] == str(cfg.project_path)
     assert len(results) == 1
     assert results[0].status == "created"
@@ -71,7 +75,7 @@ def test_both_runs_claude_then_copilot(make_project_config) -> None:
         results = project.run_speckit_init(cfg)
 
     assert mock_run.call_count == 2
-    integrations = [call.args[0][-1] for call in mock_run.call_args_list]
+    integrations = [call.args[0][5] for call in mock_run.call_args_list]
     assert integrations == ["claude", "copilot"]
     assert [r.status for r in results] == ["created", "created"]
 
