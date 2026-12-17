@@ -5,7 +5,7 @@ NOME..: claude.py
 LANG..: Python3
 TITULO: Plugin de integração do Claude Code (Anthropic) no scaffold
 DATA..: 23/06/2026 10:00
-MODIFICADO: 16/12/2026 10:27
+MODIFICADO: 17/12/2026 09:33
 VERSÃO: 0.1.0
 HOST..: local
 LOCAL.: scripts/lib/ai/plugins/
@@ -44,6 +44,28 @@ class ClaudePlugin(AIPlugin):
 
     name = "claude"
     label = "Claude Code (Anthropic)"
+
+    def owned_paths(self, project_name: str) -> list[str]:
+        """
+        Arquivos do Claude Code: os de ``get_files`` e os slash commands do scaffold.
+
+        :param project_name: Nome do projeto (não usado pelo Claude).
+        :type project_name: str
+        :return: Caminhos relativos à raiz do projeto.
+        :rtype: list[str]
+
+        >>> "CLAUDE.md" in ClaudePlugin().owned_paths("app")
+        True
+        """
+        from ...project import _CLAUDE_TEMPLATES
+
+        comandos = _CLAUDE_TEMPLATES / "commands"
+        extras = (
+            [f".claude/commands/{f.name}" for f in sorted(comandos.glob("*.md"))]
+            if comandos.is_dir()
+            else []
+        )
+        return super().owned_paths(project_name) + extras
 
     def get_dirs(self) -> list[str]:
         """

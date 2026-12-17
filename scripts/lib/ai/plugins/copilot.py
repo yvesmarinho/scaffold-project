@@ -5,8 +5,8 @@ NOME..: copilot.py
 LANG..: Python3
 TITULO: Plugin de integração do GitHub Copilot no scaffold
 DATA..: 23/06/2026 10:00
-MODIFICADO: 16/12/2026 10:27
-VERSÃO: 0.2.0
+MODIFICADO: 17/12/2026 09:33
+VERSÃO: 0.3.0
 HOST..: local
 LOCAL.: scripts/lib/ai/plugins/
 OBS...: Encapsula toda a lógica de setup do GitHub Copilot:
@@ -46,6 +46,24 @@ class CopilotPlugin(AIPlugin):
 
     name = "copilot"
     label = "GitHub Copilot"
+
+    def owned_paths(self, project_name: str) -> list[str]:
+        """
+        Arquivos do Copilot: regras genéricas, regras do projeto e instruções.
+
+        :param project_name: Nome do projeto.
+        :type project_name: str
+        :return: Caminhos relativos à raiz do projeto.
+        :rtype: list[str]
+
+        >>> CopilotPlugin().owned_paths("app")[1]
+        '.copilot-rules-app.md'
+        """
+        return [
+            ".copilot-rules.md",
+            f".copilot-rules-{project_name}.md",
+            ".github/copilot-instructions.md",
+        ]
 
     def get_dirs(self) -> list[str]:
         """
