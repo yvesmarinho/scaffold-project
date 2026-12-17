@@ -1,5 +1,5 @@
 <!-- Criado em: 08/12/2026 16:05 -->
-<!-- Modificado em: 08/12/2026 16:05 -->
+<!-- Modificado em: 17/12/2026 12:40 -->
 
 # ADR-007: Sessão é global — o scaffold não instala mais gerenciamento de sessão
 
@@ -14,7 +14,9 @@ O gerenciamento de sessão já roda no nível global do Claude Code, pelo projet
 obsidian-claude-system:
 - `ocs hook` mede o tempo;
 - `ocs sessao contexto` injeta no início da sessão o security scan do workspace e as pendências de `docs/TODO.md`;
-- `/close-session`, `/today` e `/close-day` gravam no vault `claude_memory`.
+- `/close-session`, `/today` e `/close-day` gravam no vault `claude_memory`. No core v0.4.0 elas passaram
+  a se chamar `/ocs-close-session`, `/ocs-today` e `/ocs-close-day`; há também `/ocs-start-session`,
+  `/ocs-pause-session`, `/ocs-resume-session`, `/ocs-session-status`, `/ocs-backlog` e `/ocs-dashboard`.
 
 Mesmo assim, o scaffold continuava instalando em cada projeto um ritual concorrente:
 - `.claude/commands/session-*`;
