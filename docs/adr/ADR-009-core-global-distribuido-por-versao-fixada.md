@@ -1,9 +1,9 @@
 <!-- Criado em: 15/12/2026 11:15 -->
-<!-- Modificado em: 15/12/2026 11:23 -->
+<!-- Modificado em: 17/12/2026 12:34 -->
 
 # ADR-009: O scaffold distribui o core global da sessão por versão fixada
 
-- **Status**: Proposto
+- **Status**: Aceito (17/12/2026, depois da validação real; decisão D2 do plano de conclusão)
 - **Data**: 2026-12-15
 - **Decisores**: Yves Marinho (dono do projeto)
 - **Complementa**: [ADR-007](ADR-007-sessao-global.md) (a sessão é global)
@@ -102,3 +102,23 @@ seguinte rodar no diretório errado.
 - Decidir se o `--upgrade` de um projeto também deve avisar quando o core
   estiver atrás da versão fixada, reaproveitando o `DiagnosticarCore`, sem
   instalar nada sozinho.
+
+## Validação real (17/12/2026)
+
+Feita nesta máquina, com o core fixado em `v0.5.0` (fase 4, passo 1, do plano de conclusão):
+
+1. `make update-core`: clonou o core em `~/.local/share/obsidian-claude-system/src` e parou pedindo
+   `.secrets/obsidian.json`, como previsto.
+2. Links do `obsidian.json` e do certificado para o checkout de desenvolvimento (procedimento no
+   QUICKSTART).
+3. `make update-core`: **falhou**. O `uv run` instalava o grupo `dev` do core, que depende da pasta
+   vizinha `../portfolio-generator`, ausente ao lado do clone dedicado. A mensagem final ainda culpava a
+   "trava do `ocs-instalar`", porque o `uv` também sai com 2. Correção no scaffold: o instalador passou
+   a rodar em dois passos, `uv sync --frozen --no-dev` e depois `uv run --no-sync … ocs-instalar`.
+   Uma falha no primeiro passo é reportada como erro do ambiente.
+4. Depois da correção: `✅ Core v0.5.0 instalado (50e4d3a)`. `ocs sessao saude --json` com
+   `"registrando": true`, `"erros_24h": 0` e sem problema de instalação. `make update-core ARGS=--dry-run`
+   respondeu `✅ Instalação em dia`.
+
+Observação para o core: instalado a partir do clone dedicado (tag, HEAD destacado), o `ocs` registra a
+branch como `?`.
