@@ -1,3 +1,6 @@
+<!-- Criado em: 02/04/2026 12:48 -->
+<!-- Modificado em: 17/12/2026 15:12 -->
+
 # 🚀 new-project — Comando Global
 
 Script conveniente instalado em `~/.local/bin/new-project` para criar projetos usando o Scaffold Project Template de qualquer lugar.
@@ -93,6 +96,8 @@ terraform init
 --with-code-profile PROFILE # python-fastapi, python-flask, typescript-next, etc. (BUG-05)
 --compose PROFILE          # [deprecated] usar --with-code-profile ou compose separado
 --target-dir DIR           # Diretório pai onde criar o projeto
+--prioridade P              # alta | media | baixa — prioridade no vault Obsidian (padrão: media)
+--contexto CTX              # pessoal | cliente:<nome> — contexto no vault (padrão: pessoal)
 --ci                       # Modo não-interativo (requer --name, --domain, --language)
 ```
 

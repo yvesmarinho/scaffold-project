@@ -485,6 +485,18 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     fields_group.add_argument(
+        "--prioridade",
+        choices=["alta", "media", "baixa"],
+        default=None,
+        help="prioridade do projeto no vault Obsidian (default: media)",
+    )
+    fields_group.add_argument(
+        "--contexto",
+        metavar="CTX",
+        default=None,
+        help="contexto do projeto no vault: pessoal (default) ou cliente:<nome>",
+    )
+    fields_group.add_argument(
         "--ai-assistant",
         choices=["claude", "copilot", "both", "none"],
         metavar="AI",

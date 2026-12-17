@@ -3,7 +3,7 @@
 NOME: test_objetivo_wizard_fluxo.py
 TITULO: ObjetivoWizard.run — fluxo interativo com terminal simulado
 DATA: 16/12/2026 16:20
-MODIFICADO: 16/12/2026 16:21
+MODIFICADO: 17/12/2026 15:06
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -35,7 +35,9 @@ from scripts.lib.objetivo_wizard import ObjetivoWizard, WizardAnswers, WizardQue
 
 _FIM = ["", ""]  # duas linhas vazias encerram uma resposta multilinha
 
-_METADADOS = ["meu-projeto", "Meu Projeto", "cli-tool", "programming", "python", "eu"]
+_METADADOS = [
+    "meu-projeto", "Meu Projeto", "cli-tool", "programming", "python", "eu", "media"
+]  # fmt: skip
 
 
 class Terminal:
