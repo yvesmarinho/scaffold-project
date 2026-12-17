@@ -104,17 +104,23 @@ class GitignoreMerger:
     Bug fix: BUG-#1 (P0 - .gitignore não atualizado, risco de vazamento)
     """
 
-    # Padrões críticos de segurança que DEVEM estar presentes
+    # Padrões críticos de segurança que DEVEM estar presentes. Todos estão
+    # também no gitignore.tmpl da criação, para que criação e upgrade fiquem
+    # iguais. Sem *secret*/*password*/*token*: ignoravam em silêncio arquivos
+    # legítimos como token_service.py (D4, 17/12/2026); a proteção contra
+    # segredos fica no hook pre-commit.secrets e no .secrets/.
     CRITICAL_PATTERNS = [
         ".secrets/",
         "*.key",
         "*.pem",
         ".env",
-        ".vault_pass",
         "*.crt",
-        "*secret*",
-        "*password*",
-        "*token*",
+        # Senha do Ansible Vault e variantes comuns do nome
+        ".vault_pass",
+        ".vault_pass*",
+        ".vault_password*",
+        "vault_pass.txt",
+        "*.vault_pass",
     ]
 
     # Padrões de rotina acrescentados no FIM, numa seção própria (não repetem

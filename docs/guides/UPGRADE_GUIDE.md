@@ -1,3 +1,6 @@
+<!-- Criado em: 15/05/2026 12:53 -->
+<!-- Modificado em: 17/12/2026 09:07 -->
+
 # Guia de Upgrade de Templates
 
 Guia de referência para upgrades seguros de templates e scaffolds neste projeto.
@@ -94,8 +97,15 @@ template upgrade → merge automático → ✅ preserva customizações + adicio
 
 | Padrão de Arquivo | Consolidação Automática |
 |------------------|------------------------|
-| `.copilot-rules*.md` | ✅ Automática |
+| `.copilot-rules*.md` | ✅ Automática (exceto `.copilot-rules-<projeto>.md`) |
 | `copilot-instructions.md` | ✅ Automática |
+
+**Dois arquivos de regras (decisão D1, 17/12/2026)**: `.copilot-rules.md` traz as regras
+genéricas (cópia do template) e `.copilot-rules-<projeto>.md`, as regras do projeto. A
+consolidação **não** toca no arquivo do projeto; só junta variantes legadas
+(`.copilot-strict-rules.md`, `.copilot-rules-<nome-antigo>.md`…). Se o `.copilot-rules.md`
+tem o marcador `<!-- Consolidado de`, deixado por upgrades anteriores, o upgrade o devolve
+ao template, guarda o conteúdo antigo em `.copilot-rules.md.backup` e avisa no resumo.
 
 **Consolidação automática**:
 

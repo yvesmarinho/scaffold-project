@@ -5,11 +5,15 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .. import git, github_setup, project, vscode
+from .. import composer as _composer_module
+from .. import git, github_setup, project, templates, vscode
 from ..ai import resolve_plugins
 from ..config import DOMAIN_DEFAULT_PROFILES, SPECKIT_TRANSVERSAL_PROFILES
 from ..project import write_scaffold_state
 from ..ui import collect_project_info, confirm_summary, console, print_final_summary
+
+_PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
+_PROFILE_DESCRIPTORS_DIR = _PROJECT_ROOT / "scaffold" / "profiles"
 
 
 def flow_new_project(args: argparse.Namespace) -> int:
@@ -125,6 +129,16 @@ def flow_new_project(args: argparse.Namespace) -> int:
     domain_profile = DOMAIN_DEFAULT_PROFILES.get(cfg.domain, f"devops-{cfg.domain}")
     extras = cfg.extra_profiles or []
     all_profiles = [domain_profile] + extras + SPECKIT_TRANSVERSAL_PROFILES
+
+    # 9c. Guia de perfis: o upgrade e o compose já o geravam; sem ele aqui, o
+    # 1º upgrade de todo projeto novo o criava (D5, 17/12/2026)
+    console.print("  [blue]📖 Gerando guia de perfis...[/blue]")
+    composer = _composer_module.ProfileComposer(
+        descriptors_dir=_PROFILE_DESCRIPTORS_DIR, project_root=_PROJECT_ROOT
+    )
+    results.append(
+        templates.generate_profile_guide(cfg, all_profiles, composer.descriptors)
+    )
     write_scaffold_state(cfg, profiles_applied=all_profiles)
 
     # 10. Commit inicial (IMP-62) - após TODOS os arquivos estarem prontos

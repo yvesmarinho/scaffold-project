@@ -3,7 +3,7 @@
 NOME: test_gitignore_backups.py
 TITULO: Projetos gerados ignoram os *.backup que o --upgrade cria
 DATA: 15/12/2026 15:30
-MODIFICADO: 15/12/2026 16:47
+MODIFICADO: 17/12/2026 09:30
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -35,9 +35,7 @@ from scripts.lib.file_merge import GitignoreMerger
 _RAIZ = Path(__file__).resolve().parents[1]
 _TEMPLATE = _RAIZ / "scaffold" / "templates" / "base" / "gitignore.tmpl"
 
-_SEGURANCA_COMPLETA = (
-    ".secrets/\n*.key\n*.pem\n.env\n.vault_pass\n*.crt\n*secret*\n*password*\n*token*\n"
-)
+_SEGURANCA_COMPLETA = "\n".join(GitignoreMerger.CRITICAL_PATTERNS) + "\n"
 
 
 def _padroes(texto: str) -> list[str]:

@@ -496,6 +496,60 @@ _SPECIFY_AGENT_BINARY: dict[str, str] = {
 }
 
 
+_SPECIFY_MANIFESTS = Path(".specify") / "integrations"
+
+
+def _manifestos_specify(raiz: Path) -> dict[Path, bytes]:
+    """Conteúdo atual dos ``.specify/integrations/*.manifest.json``."""
+    pasta = raiz / _SPECIFY_MANIFESTS
+    if not pasta.is_dir():
+        return {}
+    return {m: m.read_bytes() for m in sorted(pasta.glob("*.manifest.json"))}
+
+
+def _sem_installed_at(conteudo: bytes) -> object:
+    """Manifesto sem o ``installed_at``; ``None`` se não for JSON de objeto."""
+    try:
+        dados = json.loads(conteudo)
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(dados, dict):
+        return None
+    dados.pop("installed_at", None)
+    return dados
+
+
+def _restaurar_manifestos(antes: dict[Path, bytes], raiz: Path) -> bool:
+    """
+    Desfaz o ``installed_at`` novo que o ``specify init --force`` grava sempre.
+
+    Cada manifesto que só difere do anterior no ``installed_at`` volta ao
+    conteúdo anterior (decisão D3, 17/12/2026). Retorna ``True`` se, depois
+    disso, nenhum manifesto mudou: a reinstalação não trouxe nada novo.
+
+    :param antes: Manifestos lidos antes do ``specify init``.
+    :type antes: dict[Path, bytes]
+    :param raiz: Raiz do projeto.
+    :type raiz: Path
+    :return: ``True`` se todos os manifestos ficaram iguais aos anteriores.
+    :rtype: bool
+    """
+    depois = _manifestos_specify(raiz)
+    if not antes or set(depois) != set(antes):
+        return False
+    igual = True
+    for manifesto, novo in depois.items():
+        anterior = antes[manifesto]
+        if novo == anterior:
+            continue
+        base = _sem_installed_at(anterior)
+        if base is not None and base == _sem_installed_at(novo):
+            manifesto.write_bytes(anterior)
+        else:
+            igual = False
+    return igual
+
+
 def run_speckit_init(config: ProjectConfig) -> list[CreatedItem]:
     """
     Executa `specify init --here --force --integration <name>` no diretório do
@@ -530,6 +584,7 @@ def run_speckit_init(config: ProjectConfig) -> list[CreatedItem]:
             )
         log.info("Executando: %s em %s", " ".join(cmd), config.project_path)
         try:
+            manifestos_antes = _manifestos_specify(config.project_path)
             proc = subprocess.run(
                 cmd,
                 cwd=str(config.project_path),
@@ -539,12 +594,16 @@ def run_speckit_init(config: ProjectConfig) -> list[CreatedItem]:
                 stdin=subprocess.DEVNULL,  # evita hanging quando stdin é um TTY interativo
             )
             if proc.returncode == 0:
+                sem_mudanca = _restaurar_manifestos(
+                    manifestos_antes, config.project_path
+                )
                 results.append(
                     CreatedItem(
                         path=config.project_path / ".specify",
                         kind="dir",
-                        status="created",
-                        message=f"specify init --integration {integration}",
+                        status="skipped" if sem_mudanca else "created",
+                        message=f"specify init --integration {integration}"
+                        + (" (sem mudança)" if sem_mudanca else ""),
                     )
                 )
             else:
@@ -558,7 +617,7 @@ def run_speckit_init(config: ProjectConfig) -> list[CreatedItem]:
                         message=f"specify init --integration {integration}: {output_diag[:200]}",
                     )
                 )
-        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+        except (OSError, subprocess.TimeoutExpired) as exc:
             log.error("Erro ao executar specify init: %s", exc)
             results.append(
                 CreatedItem(
@@ -2054,9 +2113,30 @@ def _write_managed_file(path: Path, content: str, force: bool = False) -> Create
 _STATE_FILENAME = ".scaffold-state.yaml"
 
 
+def _target_dir_do_state(config: ProjectConfig, old: dict) -> str:
+    """
+    ``paths.target_dir`` a gravar: o salvo, se aponta para o mesmo projeto.
+
+    A criação grava a pasta-pai e o upgrade in-place, a pasta do projeto;
+    ``_validate_and_fix_paths`` aceita as duas. Sem isto, o 1º upgrade de todo
+    projeto novo regravava o state só para trocar uma forma pela outra
+    (17/12/2026).
+    """
+    atual = str(config.target_dir)
+    salvo = (old.get("paths") or {}).get("target_dir")
+    if not isinstance(salvo, str) or not salvo:
+        return atual
+    projeto = config.project_path.resolve()
+    base = Path(salvo)
+    if projeto in {base.resolve(), (base / config.project_name).resolve()}:
+        return salvo
+    return atual
+
+
 def write_scaffold_state(
     config: ProjectConfig,
     profiles_applied: list[str] | None = None,
+    touch: bool = True,
 ) -> CreatedItem:
     """
     Persiste o estado do projeto em <target_dir>/.scaffold-state.yaml.
@@ -2065,28 +2145,45 @@ def write_scaffold_state(
     o fluxo de upgrade saiba quais perfis foram aplicados e com qual config
     o projeto foi criado.
 
-    O arquivo é SEMPRE sobrescrito (não é idempotente como os demais).
+    ``updated_at`` vai em America/Sao_Paulo com offset (D2.b, 17/12/2026).
+    Com ``touch=False`` (upgrade que não mudou nada, D2.a), o ``updated_at``
+    anterior é mantido e, se o resto do estado também não mudou, o arquivo
+    não é regravado (``skipped``).
 
     IMP-65 Fase 1: Agora também armazena template_versions para tracking de drift.
+
+    :param config: Configuração do projeto.
+    :type config: ProjectConfig
+    :param profiles_applied: Perfis a acrescentar aos já registrados.
+    :type profiles_applied: list[str] | None
+    :param touch: Atualizar ``updated_at`` para agora.
+    :type touch: bool
+    :return: Item ``created``/``updated``, ``skipped`` sem mudança, ou ``error``.
+    :rtype: CreatedItem
     """
     from datetime import datetime
+    from zoneinfo import ZoneInfo
 
     state_path = config.project_path / _STATE_FILENAME
 
     # Carrega estado anterior (se existir) para preservar created_at e profiles
     existing_profiles: list[str] = []
     original_created_at: str = config.created_at
+    old: dict = {}
     if state_path.exists():
         try:
             import yaml
 
             with state_path.open(encoding="utf-8") as f:
                 old = yaml.safe_load(f) or {}
+            if not isinstance(old, dict):
+                raise ValueError("estado não é um mapeamento")
             existing_profiles = old.get("profiles_applied", [])
             original_created_at = old.get("created_at", config.created_at)
         except Exception as exc:
             # State ilegível: recomeça do zero (comportamento anterior), mas registra
             log.debug("scaffold state anterior ignorado (%s): %s", state_path, exc)
+            old = {}
 
     # Merge: adiciona novos perfis sem duplicar
     merged_profiles = list(existing_profiles)
@@ -2119,7 +2216,11 @@ def write_scaffold_state(
     state: dict = {
         "scaffold_version": "1.0.0",
         "created_at": original_created_at,
-        "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated_at": (
+            datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds")
+            if touch or "updated_at" not in old
+            else old["updated_at"]
+        ),
         "project": {
             "name": config.project_name,
             "title": config.project_title,
@@ -2130,12 +2231,16 @@ def write_scaffold_state(
             "ai_assistant": config.ai_assistant,
         },
         "paths": {
-            "target_dir": str(config.target_dir),
+            "target_dir": _target_dir_do_state(config, old),
         },
         "profiles_applied": merged_profiles,
         "template_versions": template_versions,  # IMP-65 Fase 1
         "template_bases": template_bases,  # BUG-03 FIX: IMP-65 Phase 3
     }
+
+    if old and state == old:
+        log.info("scaffold state sem mudança: %s", state_path)
+        return CreatedItem(path=state_path, kind="file", status="skipped")
 
     try:
         import yaml
@@ -2148,7 +2253,9 @@ def write_scaffold_state(
             encoding="utf-8",
         )
         log.info("✅ scaffold state gravado: %s", state_path)
-        return CreatedItem(path=state_path, kind="file", status="created")
+        return CreatedItem(
+            path=state_path, kind="file", status="updated" if old else "created"
+        )
     except Exception as exc:
         log.warning("⚠️  erro ao gravar scaffold state: %s", exc)
         return CreatedItem(
