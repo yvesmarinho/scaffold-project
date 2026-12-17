@@ -117,6 +117,8 @@ class TestBug02PathResolution:
             "1",  # domain (1=programming)
             "1",  # language (1=python)
             "1",  # ai_assistant (1=both)
+            "media",  # prioridade (Fase 4, item 7)
+            "pessoal",  # contexto
             "",  # github_repo
             str(target_rel),  # target_dir
             "1",  # extra_profiles mode

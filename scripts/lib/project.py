@@ -13,8 +13,10 @@ import logging
 import os
 import shutil
 import subprocess
+from collections.abc import Callable
 from datetime import UTC
 from pathlib import Path
+from typing import Any
 
 from . import file_merge, vscode
 from .backup import caminho_backup
@@ -26,6 +28,8 @@ from .config import (
     SPECKIT_TRANSVERSAL_PROFILES,
     CreatedItem,
     ProjectConfig,
+    validar_contexto,
+    validar_prioridade,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -2234,6 +2238,10 @@ def write_scaffold_state(
             "language": config.language,
             "github_repo": config.github_repo or "",
             "ai_assistant": config.ai_assistant,
+            # Fase 4, item 7: só quando conhecidos (projetos antigos não ganham
+            # valores inventados)
+            **({"prioridade": config.prioridade} if config.prioridade else {}),
+            **({"contexto": config.contexto} if config.contexto else {}),
         },
         "paths": {
             "target_dir": _target_dir_do_state(config, old),
@@ -2284,6 +2292,17 @@ def read_scaffold_state(target_dir: Path) -> dict | None:
         return data if isinstance(data, dict) else None
     except Exception as exc:
         log.warning("⚠️  erro ao ler scaffold state: %s", exc)
+        return None
+
+
+def _campo_valido(valor: object, validar: Callable[[object], Any]) -> Any:
+    """Valor do state se passa no contrato; ausente ou inválido vira ``None``."""
+    if valor is None:
+        return None
+    try:
+        return validar(valor)
+    except ValueError:
+        log.warning("Valor inválido no .scaffold-state.yaml ignorado: %r", valor)
         return None
 
 
@@ -2338,4 +2357,6 @@ def config_from_state(
         ),
         extra_profiles=state.get("profiles_applied", []),
         ai_assistant=proj.get("ai_assistant", "both"),
+        prioridade=_campo_valido(proj.get("prioridade"), validar_prioridade),
+        contexto=_campo_valido(proj.get("contexto"), validar_contexto),
     )

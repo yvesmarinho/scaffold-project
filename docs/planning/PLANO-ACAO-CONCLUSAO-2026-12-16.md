@@ -1,5 +1,5 @@
 <!-- Criado em: 16/12/2026 11:44 -->
-<!-- Modificado em: 17/12/2026 14:52 -->
+<!-- Modificado em: 17/12/2026 15:12 -->
 
 # Plano de ação para concluir o Scaffold Project Template
 
@@ -99,7 +99,7 @@ Depende do core `obsidian-claude-system`: o comando `ocs` de cadastro de projeto
 
    → criar um projeto faz aparecer `projects/<slug>.md` e o link no `00-index.md`.
 6. **graphify no projeto gerado** (D6): na criação, seção `## graphify` no `CLAUDE.md` gerado e extração inicial (`graphify update .`); graphify ausente só gera aviso; `--ci` não extrai. No `--upgrade`, acrescentar a seção ao `CLAUDE.md` sem extrair e registrar no `docs/TODO.md` do projeto um item para rodar a extração → um projeto novo já tem `graphify-out/` e a seção; um projeto atualizado tem a seção e o item no TODO. ✅ 17/12/2026 (`scripts/lib/graphify_setup.py`)
-7. Prioridade do projeto no `objetivo-init` (`alta`/`media`/`baixa`, os mesmos valores do vault), usada no registro do passo 5.
+7. Prioridade do projeto no `objetivo-init` (`alta`/`media`/`baixa`, os mesmos valores do vault), usada no registro do passo 5. ✅ 17/12/2026, ajustado pelo [questionário](QUESTIONARIO-FASE4-REGISTRO-OBSIDIAN-2026-12-17.md) (D1–D2): a **criação** pergunta prioridade e contexto (`--prioridade`, `--contexto`, padrões `media`/`pessoal`), gravados no `.scaffold-state.yaml`; o `objetivo-init` grava a prioridade só como informação. Para o passo 5: status `ativo`, descrição da criação (≤ 200 caracteres), slug padrão (D3); o `--upgrade` não cadastra, só avisa com o comando pronto se a nota não existir (D4).
 
 ### Fase 5: release v2.0.0 (1 sessão)
 

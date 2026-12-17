@@ -30,6 +30,8 @@ def flow_new_project(args: argparse.Namespace) -> int:
         "target_dir": args.target_dir,
         "extra_profiles": getattr(args, "extra_profiles", None),
         "ai_assistant": getattr(args, "ai_assistant", None),
+        "prioridade": getattr(args, "prioridade", None),
+        "contexto": getattr(args, "contexto", None),
     }
     # Remove chaves None para não substituir defaults
     overrides = {k: v for k, v in overrides.items() if v is not None}
@@ -227,6 +229,8 @@ def flow_new_project(args: argparse.Namespace) -> int:
             domain=cfg.domain,
             language=cfg.language,
             ai_assistant=cfg.ai_assistant,
+            prioridade=cfg.prioridade,
+            contexto=cfg.contexto,
             repo=cfg.github_repo,
             target_dir=str(cfg.project_path),
         )

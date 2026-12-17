@@ -6,6 +6,7 @@ project:
   type: "{{PROJECT_TYPE}}"  # Comum: backend-api, frontend-spa, cli-tool, library, deployment-chart, infrastructure-code
   domain: "{{PROJECT_DOMAIN}}"  # Options: programming, infrastructure, data-engineering
   language: "{{PROJECT_LANGUAGE}}"  # Linguagem principal (python, typescript, go, hcl, etc)
+  prioridade: "{{PROJECT_PRIORIDADE}}"  # alta | media | baixa (valores do vault; informativa)
 
 created_at: "{{CREATED_AT}}"  # Data de criação (YYYY-MM-DD)
 created_by: "{{CREATED_BY}}"  # Autor/responsável
