@@ -3,8 +3,8 @@
 NOME: infrastructure.py
 TITULO: Adaptadores do update-core — git, gh, uv, arquivos e caminhos
 DATA: 15/12/2026 11:15
-MODIFICADO: 15/12/2026 11:19
-VERSÃO: 0.1.0
+MODIFICADO: 17/12/2026 12:40
+VERSÃO: 0.2.0
 DEPEND: git, gh (clone), uv (instalação)
 
 Regras do incidente de 08–09/12/2026:
@@ -245,26 +245,47 @@ class GitRepositorioCore:
 
 
 class UvInstalador:
-    """``uv run --frozen --project <clone> ocs-instalar --tudo --repo <clone>``."""
+    """
+    Prepara o ambiente do core e roda o ``ocs-instalar`` nele, em dois passos.
+
+    1. ``uv sync --frozen --no-dev --project <clone>``: sem o grupo ``dev``,
+       que no core depende da pasta vizinha ``../portfolio-generator``
+       (17/12/2026: a validação real falhava com "Distribution not found").
+    2. ``uv run --no-sync --project <clone> ocs-instalar --tudo --repo <clone>``.
+
+    Separados porque o ``uv`` também sai com 2 em erro de ambiente, e o 2 do
+    instalador significa "trava" (``SAIDA_RECUSA``): falha no passo 1 vira
+    ``InstaladorFalhouError``, e o código devolvido é sempre o do instalador.
+    """
 
     def __init__(self, timeout: float = _TIMEOUT_INSTALADOR) -> None:
         self._timeout = timeout
 
+    def _rodar(self, cmd: list[str], etapa: str) -> int:
+        log.info("%s: %s", etapa, " ".join(cmd[1:]))
+        try:
+            # Saída vai direto ao terminal (progresso visível).
+            return subprocess.run(cmd, timeout=self._timeout, check=False).returncode
+        except subprocess.TimeoutExpired as exc:
+            raise InstaladorFalhouError(
+                f"{etapa} excedeu o tempo limite ({self._timeout:g} s)"
+            ) from exc
+        except OSError as exc:
+            raise InstaladorFalhouError(f"falha ao executar o uv: {exc}") from exc
+
     def instalar(self, clone: Path, force: bool = False) -> int:
         uv = _executavel("uv")
+        sync = [uv, "sync", "--frozen", "--no-dev", "--project", str(clone)]
+        codigo = self._rodar(sync, "Preparando o ambiente do core")
+        if codigo != 0:
+            raise InstaladorFalhouError(
+                f"o uv não preparou o ambiente do core (saída {codigo}); "
+                "veja a mensagem acima"
+            )
         cmd = [
-            uv, "run", "--frozen", "--project", str(clone),
+            uv, "run", "--no-sync", "--project", str(clone),
             "ocs-instalar", "--tudo", "--repo", str(clone),
         ]  # fmt: skip
         if force:
             cmd.append("--force")
-        log.info("Rodando o instalador do core: %s", " ".join(cmd[1:]))
-        try:
-            # Saída do instalador vai direto ao terminal (progresso visível).
-            return subprocess.run(cmd, timeout=self._timeout, check=False).returncode
-        except subprocess.TimeoutExpired as exc:
-            raise InstaladorFalhouError(
-                f"ocs-instalar excedeu o tempo limite ({self._timeout:g} s)"
-            ) from exc
-        except OSError as exc:
-            raise InstaladorFalhouError(f"falha ao executar o uv: {exc}") from exc
+        return self._rodar(cmd, "ocs-instalar")

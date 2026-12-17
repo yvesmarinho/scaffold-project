@@ -1,5 +1,5 @@
 <!-- Criado em: 14/03/2026 11:40 -->
-<!-- Modificado em: 15/12/2026 12:02 -->
+<!-- Modificado em: 17/12/2026 12:34 -->
 
 # QUICKSTART — Scaffold Project Template
 
@@ -56,11 +56,21 @@ O scaffold só fixa a versão em `scaffold/core-version` e chama o instalador de
    Na primeira rodada ele clona o core em `~/.local/share/obsidian-claude-system/src`
    e para com `falta …/.secrets/obsidian.json`. É o esperado: o update-core não cria
    segredos.
-2. Coloque o arquivo de configuração da REST API do Obsidian nesse caminho, sem `sudo`:
-   ```bash
-   mkdir -p ~/.local/share/obsidian-claude-system/src/.secrets
-   # copie seu obsidian.json para essa pasta (não versionado)
-   ```
+2. Coloque o arquivo de configuração da REST API do Obsidian nesse caminho, sem `sudo`.
+   - **Já tem um checkout de desenvolvimento do core** com o `obsidian.json`: crie links
+     para ele, assim a configuração fica num lugar só. O `ca_cert` do `obsidian.json` é
+     relativo à pasta `.secrets/`, então ligue também o certificado:
+     ```bash
+     DEV=~/Documentos/DevOps/Projetos/obsidian-claude-system/.secrets
+     DST=~/.local/share/obsidian-claude-system/src/.secrets
+     mkdir -p "$DST"
+     ln -s "$DEV/obsidian.json" "$DST/obsidian.json"
+     ln -s "$DEV/obsidian-local-rest-api.crt" "$DST/obsidian-local-rest-api.crt"
+     ```
+     Confira com `ls -l "$DST"`: os dois arquivos devem aparecer como links (`->`).
+   - **Máquina sem checkout**: copie o seu `obsidian.json` (e o certificado que ele
+     referencia) para `~/.local/share/obsidian-claude-system/src/.secrets/`. Esses
+     arquivos não são versionados.
 3. Rode de novo:
    ```bash
    make update-core
@@ -84,8 +94,12 @@ O scaffold só fixa a versão em `scaffold/core-version` e chama o instalador de
    make update-core
    ```
 
+O instalador roda em dois passos: `uv sync --frozen --no-dev` prepara o ambiente do core
+(sem o grupo `dev`, que depende de uma pasta vizinha do repositório do core) e
+`uv run --no-sync … ocs-instalar` instala.
+
 Códigos de saída: 0 ok; 1 falha (git/gh/uv ausente, clone, tag inexistente, segredo
-ausente, falha do `ocs-instalar`); 2 recusa (trava do `ocs-instalar` ou
+ausente, `uv` sem conseguir preparar o ambiente, falha do `ocs-instalar`); 2 recusa (trava do `ocs-instalar` ou
 `core-version` inválido). Na saída 2 por skill antiga editada à mão, rode
 `make update-core ARGS=--force` (o `ocs-instalar` guarda um backup antes).
 
