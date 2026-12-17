@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 17/12/2026 12:34 — Fase 4, itens 1 e 2: update-core validado e ADR-009 aceito
+**Last Updated**: 17/12/2026 12:40 — Fase 4, item 3: nomes `ocs-*` das skills de sessão
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -69,7 +69,7 @@ Revisão item a item do lembrete: todos já estavam migrados para a seção "Do 
 - [ ] QUICKSTART, seção "Core global": documentar a opção do **link** para o `obsidian.json` existente (hoje só diz "copie")
 - [ ] Aceitar o ADR-009 (hoje Proposto)
 - [ ] Decidir se o `--upgrade` de um projeto avisa quando o core está atrasado (reaproveitar `DiagnosticarCore`, sem instalar)
-- [ ] Procurar nomes antigos das skills de sessão (`/close-session`, `/today`, `/close-day`, `/backlog`, `/dashboard`…) na documentação e mensagens do scaffold e trocar pelos `ocs-*` (v0.4.0 do core)
+- [x] ~~Procurar nomes antigos das skills de sessão (`/close-session`, `/today`, `/close-day`, `/backlog`, `/dashboard`…) na documentação e mensagens do scaffold e trocar pelos `ocs-*` (v0.4.0 do core)~~: ✅ 17/12/2026 — templates, scripts e mensagens já estavam limpos; o ADR-007 ganhou os nomes `ocs-*`. Ficam os registros históricos (bug docs, ADR-008, entradas antigas do `INDEX.md`)
 - [ ] Avaliar no core (issue no obsidian-claude-system, não patch aqui): link `~/.config/obsidian-claude-system/obsidian.json` aponta para dentro do clone — apagar o clone quebra a configuração
 
 ### Achados do `/code-review` (15/12/2026) no diff não commitado de `.vscode/` e `.code-workspace` (troca flake8 → ruff)
