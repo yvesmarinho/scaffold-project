@@ -169,9 +169,16 @@ def merge_markdown_sections(files: list[Path]) -> str:
 # =============================================================================
 
 
-def detect_copilot_rules_files(project_root: Path) -> list[Path]:
+def detect_copilot_rules_files(
+    project_root: Path, project_name: str | None = None
+) -> list[Path]:
     """
     Detecta todos os arquivos .copilot-rules* na raiz do projeto.
+
+    Com ``project_name``, o ``.copilot-rules-<project_name>.md`` oficial (as
+    regras do projeto, que o gerador cria ao lado do genérico) fica de fora:
+    só as variantes legadas são consolidadas (decisão D1, 17/12/2026,
+    docs/planning/QUESTIONARIO-FASE3-UPGRADE-IDEMPOTENTE-2026-12-16.md).
 
     Padrões detectados:
     - .copilot-rules.md
@@ -183,6 +190,7 @@ def detect_copilot_rules_files(project_root: Path) -> list[Path]:
 
     Args:
         project_root: Raiz do projeto
+        project_name: Nome do projeto cujo arquivo oficial é ignorado
 
     Returns:
         Lista de arquivos encontrados (sorted)
@@ -207,6 +215,10 @@ def detect_copilot_rules_files(project_root: Path) -> list[Path]:
         matches = [f for f in matches if not f.is_symlink()]
         found_files.extend(matches)
 
+    if project_name:
+        oficial = project_root / f".copilot-rules-{project_name}.md"
+        found_files = [f for f in found_files if f != oficial]
+
     # Remover duplicatas e ordenar
     unique_files = list(set(found_files))
     unique_files.sort(key=lambda f: f.name)
@@ -215,7 +227,9 @@ def detect_copilot_rules_files(project_root: Path) -> list[Path]:
 
 
 def consolidate_copilot_rules(
-    project_root: Path, backup_dir: Path | None = None
+    project_root: Path,
+    backup_dir: Path | None = None,
+    project_name: str | None = None,
 ) -> Path | None:
     """
     Detecta e consolida múltiplos arquivos .copilot-rules* automaticamente.
@@ -234,6 +248,8 @@ def consolidate_copilot_rules(
     Args:
         project_root: Raiz do projeto
         backup_dir: Diretório para backups (default: .backups/copilot-rules/)
+        project_name: Nome do projeto; o ``.copilot-rules-<nome>.md`` oficial
+            não é consolidado nem apagado (D1, 17/12/2026)
 
     Returns:
         Path do arquivo consolidado (.copilot-rules.md) ou None se não havia arquivos
@@ -253,7 +269,7 @@ def consolidate_copilot_rules(
         return None
 
     # Detectar arquivos
-    found_files = detect_copilot_rules_files(project_root)
+    found_files = detect_copilot_rules_files(project_root, project_name)
 
     if len(found_files) == 0:
         log.debug("Nenhum arquivo .copilot-rules* encontrado")
@@ -313,17 +329,20 @@ def consolidate_copilot_rules(
     return output_file
 
 
-def validate_consolidation_needed(project_root: Path) -> tuple[bool, list[Path]]:
+def validate_consolidation_needed(
+    project_root: Path, project_name: str | None = None
+) -> tuple[bool, list[Path]]:
     """
     Verifica se consolidação de .copilot-rules* é necessária.
 
     Args:
         project_root: Raiz do projeto
+        project_name: Nome do projeto cujo arquivo oficial é ignorado
 
     Returns:
         (needs_consolidation, files_found)
     """
-    files = detect_copilot_rules_files(project_root)
+    files = detect_copilot_rules_files(project_root, project_name)
     needs_consolidation = len(files) > 1
 
     return needs_consolidation, files

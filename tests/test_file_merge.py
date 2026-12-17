@@ -89,11 +89,12 @@ def test_gitignore_merge_skips_if_all_patterns_present(temp_dir):
 *.key
 *.pem
 .env
-.vault_pass
 *.crt
-*secret*
-*password*
-*token*
+.vault_pass
+.vault_pass*
+.vault_password*
+vault_pass.txt
+*.vault_pass
 
 # Python
 __pycache__/

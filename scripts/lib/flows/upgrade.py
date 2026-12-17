@@ -9,7 +9,10 @@ from pathlib import Path
 from .. import composer as _composer_module
 from .. import git, legacy_migrations, project, templates, vscode
 from ..ai import resolve_plugins
-from ..copilot_rules_consolidate import consolidate_copilot_rules
+from ..copilot_rules_consolidate import (
+    consolidate_copilot_rules,
+    validate_consolidation_needed,
+)
 from ..project import config_from_state, read_scaffold_state, write_scaffold_state
 from ..ui import console, print_final_summary
 
@@ -234,12 +237,21 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     if not use_json:
         console.print("  [blue]📁 Verificando estrutura...[/blue]")
     results.extend(project.create_structure(cfg))
+    # D4.b (17/12/2026): tira *secret*/*password*/*token* do bloco Auto-Added
+    results.extend(legacy_migrations.remove_broad_gitignore_patterns(cfg))
 
     # ADR-003, decisão 6: .copilot-rules.md deixa de ser symlink para o
     # .copilot-shared externo (antes do plugin e da consolidação, que não
     # podem gravar através do symlink).
     results.extend(
         legacy_migrations.detach_shared_copilot_rules(
+            cfg, project._COPILOT_TEMPLATES / "copilot-rules.md"
+        )
+    )
+    # D1.b (17/12/2026): .copilot-rules.md misturado pela consolidação antiga
+    # volta ao template (com backup), antes de o plugin recriar o do projeto.
+    results.extend(
+        legacy_migrations.restore_consolidated_copilot_rules(
             cfg, project._COPILOT_TEMPLATES / "copilot-rules.md"
         )
     )
@@ -326,8 +338,14 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     if not use_json:
         console.print("  [blue]🔀 Consolidando arquivos .copilot-rules...[/blue]")
 
-    # Consolidar múltiplos .copilot-rules*.md em um único arquivo
-    consolidated_path = consolidate_copilot_rules(cfg.project_path)
+    # Consolidar variantes legadas no .copilot-rules.md. O
+    # .copilot-rules-<projeto>.md oficial fica separado (D1.a, 17/12/2026).
+    consolidated_path = None
+    precisa, _ = validate_consolidation_needed(cfg.project_path, cfg.project_name)
+    if precisa:
+        consolidated_path = consolidate_copilot_rules(
+            cfg.project_path, project_name=cfg.project_name
+        )
     if consolidated_path:
         if not use_json:
             console.print(f"  [green]✅ Consolidado: {consolidated_path.name}[/green]")
@@ -433,8 +451,14 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         )
         results.append(guide_item)
 
-    # Atualiza state file com updated_at
-    write_scaffold_state(cfg, profiles_applied=profiles_applied)
+    # updated_at só muda quando o upgrade mudou algo (D2, 17/12/2026)
+    results.append(
+        write_scaffold_state(
+            cfg,
+            profiles_applied=profiles_applied,
+            touch=bool(_alterados(results)),
+        )
+    )
 
     if use_json:
         created = [r for r in results if hasattr(r, "status") and r.status == "created"]

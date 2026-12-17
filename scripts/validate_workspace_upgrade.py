@@ -585,22 +585,35 @@ def validate_bug16_merge_strategy(
         )
     )
 
-    # Check 2: .copilot-rules consolidado (único arquivo ou symlink)
-    copilot_rules = list(workspace.glob(".copilot-rules*.md"))
-    # Filtrar symlinks
-    copilot_rules_real = [f for f in copilot_rules if not f.is_symlink()]
-    is_single_or_symlink = len(copilot_rules) == 1 or (
-        len(copilot_rules_real) == 1 and len(copilot_rules) > 1
+    # Check 2: .copilot-rules sem variantes legadas. Desde a decisão D1
+    # (17/12/2026) são dois arquivos: o genérico (.copilot-rules.md) e o do
+    # projeto (.copilot-rules-<nome>.md), que a consolidação não toca.
+    import yaml
+
+    oficiais = {".copilot-rules.md"}
+    try:
+        estado = yaml.safe_load(
+            (workspace / ".scaffold-state.yaml").read_text(encoding="utf-8")
+        )
+        nome = ((estado or {}).get("project") or {}).get("name")
+        if nome:
+            oficiais.add(f".copilot-rules-{nome}.md")
+    except (OSError, ValueError, AttributeError, yaml.YAMLError):
+        pass  # sem nome do projeto: só o genérico conta como oficial
+    legados = sorted(
+        f.name
+        for f in workspace.glob(".copilot-rules*.md")
+        if not f.is_symlink() and f.name not in oficiais
     )
 
     suite.add(
         ValidationResult(
             ".copilot-rules consolidated",
-            is_single_or_symlink,
+            not legados,
             (
-                "1 arquivo (OK)"
-                if len(copilot_rules) == 1
-                else f"{len(copilot_rules)} arquivos ({len(copilot_rules_real)} reais)"
+                f"variantes legadas: {', '.join(legados)}"
+                if legados
+                else "só os arquivos oficiais (genérico e do projeto)"
             ),
         )
     )

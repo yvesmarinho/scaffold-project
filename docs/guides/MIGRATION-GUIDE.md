@@ -1,3 +1,6 @@
+<!-- Criado em: 16/05/2026 17:19 -->
+<!-- Modificado em: 17/12/2026 09:07 -->
+
 # Migration Guide — Scaffold Project Template
 
 > **Versão do documento**: 1.0.0
@@ -35,7 +38,7 @@ Exemplo:
 ```yaml
 scaffold_version: "1.0.0"
 created_at: "2026-01-15T10:00:00Z"
-updated_at: "2026-03-14T09:30:00Z"
+updated_at: "2026-03-14T06:30:00-03:00"  # America/Sao_Paulo; só muda quando o upgrade altera algo
 project:
   name: meu-servico
   domain: programming

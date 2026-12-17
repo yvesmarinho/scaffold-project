@@ -3,8 +3,8 @@
 NOME: legacy_migrations.py
 TITULO: Migrações de projetos gerados por versões antigas do scaffold
 DATA: 26/11/2026 13:55
-MODIFICADO: 16/12/2026 12:47
-VERSÃO: 1.4.1
+MODIFICADO: 17/12/2026 09:02
+VERSÃO: 1.5.0
 DEPEND: (stdlib)
 STATUS: DEV
 
@@ -34,6 +34,8 @@ Histórico:
     1.3.0 (15/12/2026): remove_empty_readme_blocks (blocos vazios Auto-Added).
     1.4.0 (16/12/2026): detach_shared_copilot_rules (ADR-003, decisão 6).
     1.4.1 (16/12/2026): sem backup quando o alvo do symlink fica fora do projeto.
+    1.5.0 (17/12/2026): restore_consolidated_copilot_rules (D1.b) e
+        remove_broad_gitignore_patterns (D4.b), fase 3 do upgrade idempotente.
 """
 
 from __future__ import annotations
@@ -569,3 +571,153 @@ def detach_shared_copilot_rules(
         ]
     log.info("%s: %s", COPILOT_RULES, mensagem)
     return [CreatedItem(path=link, kind="file", status="updated", message=mensagem)]
+
+
+# ---------------------------------------------------------------------------
+# .copilot-rules.md consolidado → template (decisão D1.b, 17/12/2026)
+# ---------------------------------------------------------------------------
+
+MARCADOR_CONSOLIDADO = "<!-- Consolidado de"
+
+
+def restore_consolidated_copilot_rules(
+    config: ProjectConfig, template: Path
+) -> list[CreatedItem]:
+    """
+    Devolve ao template o ``.copilot-rules.md`` que a consolidação antiga misturou.
+
+    Até 17/12/2026, todo upgrade fundia o ``.copilot-rules-<projeto>.md`` no
+    ``.copilot-rules.md``, apagava o primeiro e deixava mais um comentário
+    ``<!-- Consolidado de … -->`` (o arquivo crescia a cada upgrade). Agora
+    vale o modelo de dois arquivos (D1.a): com o marcador, o conteúdo atual vai
+    para backup (``caminho_backup``), o genérico volta a ser a cópia do
+    template, e o plugin do Copilot recria o arquivo do projeto em seguida.
+
+    Symlink não é tocado (é a vez de ``detach_shared_copilot_rules``).
+    Qualquer falha vira item ``error`` e deixa o arquivo como estava.
+
+    :param config: Configuração do projeto (usa ``project_path``).
+    :type config: ProjectConfig
+    :param template: ``scaffold/templates/copilot/copilot-rules.md``.
+    :type template: Path
+    :return: Um item ``updated`` ou ``error``; lista vazia se não há o que migrar.
+    :rtype: list[CreatedItem]
+
+    :Example:
+
+    >>> MARCADOR_CONSOLIDADO
+    '<!-- Consolidado de'
+    """
+    regras = config.project_path / COPILOT_RULES
+    if regras.is_symlink() or not regras.is_file():
+        return []
+    try:
+        if MARCADOR_CONSOLIDADO not in regras.read_text(encoding="utf-8"):
+            return []
+        if not template.is_file():
+            raise FileNotFoundError(f"template ausente: {template}")
+        backup = caminho_backup(regras)
+        shutil.copyfile(regras, backup)
+        novo = regras.with_name(COPILOT_RULES + ".novo")
+        shutil.copyfile(template, novo)
+        novo.replace(regras)
+    except (OSError, UnicodeDecodeError) as error:
+        log.error("Falha ao restaurar %s do template: %s", COPILOT_RULES, error)
+        regras.with_name(COPILOT_RULES + ".novo").unlink(missing_ok=True)
+        return [
+            CreatedItem(
+                path=regras,
+                kind="file",
+                status="error",
+                message=f"{COPILOT_RULES} consolidado mantido: {error}",
+            )
+        ]
+    mensagem = (
+        f"{COPILOT_RULES} consolidado voltou ao template; "
+        f"conteúdo anterior em {backup.name} "
+        f"(regras do projeto: .copilot-rules-{config.project_name}.md)"
+    )
+    log.warning("%s", mensagem)
+    return [CreatedItem(path=regras, kind="file", status="updated", message=mensagem)]
+
+
+# ---------------------------------------------------------------------------
+# .gitignore: padrões amplos do merger antigo (decisão D4.b, 17/12/2026)
+# ---------------------------------------------------------------------------
+
+GITIGNORE_BLOCO_INICIO = (
+    "# === Enterprise Template Security (Auto-Added by Scaffold) ==="
+)
+GITIGNORE_BLOCO_FIM = "# === Original Content Below ==="
+GITIGNORE_PADROES_AMPLOS = frozenset({"*secret*", "*password*", "*token*"})
+
+
+def remove_broad_gitignore_patterns(config: ProjectConfig) -> list[CreatedItem]:
+    """
+    Tira ``*secret*``, ``*password*`` e ``*token*`` dos blocos "Auto-Added by Scaffold".
+
+    O merger antigo do ``.gitignore`` punha esses padrões num bloco no topo,
+    e o git passava a ignorar em silêncio arquivos legítimos
+    (``token_service.py``, ``test_secrets_scan.py``…). Só as linhas dentro do
+    bloco saem (de ``GITIGNORE_BLOCO_INICIO`` a ``GITIGNORE_BLOCO_FIM``); o
+    mesmo padrão escrito pelo usuário em outra parte do arquivo fica.
+
+    :param config: Configuração do projeto (usa ``project_path``).
+    :type config: ProjectConfig
+    :return: Um item ``updated`` ou ``error``; lista vazia se não há o que tirar.
+    :rtype: list[CreatedItem]
+
+    :Example:
+
+    >>> sorted(GITIGNORE_PADROES_AMPLOS)
+    ['*password*', '*secret*', '*token*']
+    """
+    gitignore = config.project_path / ".gitignore"
+    if not gitignore.is_file():
+        return []
+    try:
+        linhas = gitignore.read_text(encoding="utf-8").splitlines(keepends=True)
+    except (OSError, UnicodeDecodeError) as error:
+        log.error("Falha ao ler %s: %s", gitignore, error)
+        return [
+            CreatedItem(
+                path=gitignore,
+                kind="file",
+                status="error",
+                message=f".gitignore não lido: {error}",
+            )
+        ]
+    novas: list[str] = []
+    removidos: list[str] = []
+    no_bloco = False
+    for linha in linhas:
+        limpa = linha.strip()
+        if limpa == GITIGNORE_BLOCO_INICIO:
+            no_bloco = True
+        elif limpa == GITIGNORE_BLOCO_FIM:
+            no_bloco = False
+        elif no_bloco and limpa in GITIGNORE_PADROES_AMPLOS:
+            removidos.append(limpa)
+            continue
+        novas.append(linha)
+    if not removidos:
+        return []
+    try:
+        gitignore.write_text("".join(novas), encoding="utf-8")
+    except OSError as error:
+        log.error("Falha ao gravar %s: %s", gitignore, error)
+        return [
+            CreatedItem(
+                path=gitignore,
+                kind="file",
+                status="error",
+                message=f".gitignore não gravado: {error}",
+            )
+        ]
+    mensagem = "padrões amplos removidos do bloco Auto-Added: " + ", ".join(
+        sorted(set(removidos))
+    )
+    log.info(".gitignore: %s", mensagem)
+    return [
+        CreatedItem(path=gitignore, kind="file", status="updated", message=mensagem)
+    ]
