@@ -6,7 +6,15 @@ import argparse
 from pathlib import Path
 
 from .. import composer as _composer_module
-from .. import git, github_setup, graphify_setup, project, templates, vscode
+from .. import (
+    git,
+    github_setup,
+    graphify_setup,
+    project,
+    templates,
+    vault_registro,
+    vscode,
+)
 from ..ai import resolve_plugins
 from ..config import DOMAIN_DEFAULT_PROFILES, SPECKIT_TRANSVERSAL_PROFILES
 from ..project import write_scaffold_state
@@ -148,6 +156,12 @@ def flow_new_project(args: argparse.Namespace) -> int:
     # pelo git, então extrair antes do commit não o versiona.
     console.print("  [blue]🕸️  Preparando graphify...[/blue]")
     results.extend(graphify_setup.preparar_graphify(cfg, extrair=not ci_mode))
+
+    # 9e. Vault Obsidian (Fase 4, item 5): cadastra o projeto e grava a marca
+    # no state antes do commit; --ci não cadastra (o --upgrade avisa depois)
+    if not ci_mode:
+        console.print("  [blue]🗂️  Cadastrando no vault Obsidian...[/blue]")
+        results.append(vault_registro.cadastrar_no_vault(cfg))
 
     # 10. Commit inicial (IMP-62) - após TODOS os arquivos estarem prontos
     # IMPORTANTE: .scaffold-state.yaml já foi criado acima, será incluído no commit

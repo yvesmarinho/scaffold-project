@@ -1,5 +1,5 @@
 <!-- Criado em: 02/04/2026 12:48 -->
-<!-- Modificado em: 17/12/2026 15:12 -->
+<!-- Modificado em: 17/12/2026 15:23 -->
 
 # 🚀 new-project — Comando Global
 
@@ -98,6 +98,7 @@ terraform init
 --target-dir DIR           # Diretório pai onde criar o projeto
 --prioridade P              # alta | media | baixa — prioridade no vault Obsidian (padrão: media)
 --contexto CTX              # pessoal | cliente:<nome> — contexto no vault (padrão: pessoal)
+                           # a criação interativa cadastra o projeto no vault (ocs projeto cadastrar); --ci não cadastra
 --ci                       # Modo não-interativo (requer --name, --domain, --language)
 ```
 
