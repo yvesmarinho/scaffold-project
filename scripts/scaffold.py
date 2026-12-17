@@ -489,8 +489,13 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["claude", "copilot", "both", "none"],
         metavar="AI",
         dest="ai_assistant",
-        default="both",
-        help="assistente de IA: claude | copilot | both | none (default: both)",
+        default=None,
+        help=(
+            "assistente de IA: claude | copilot | both | none\n"
+            "  na criação: default both\n"
+            "  no --upgrade: troca a IA do projeto (sem a opção, mantém a do\n"
+            "  .scaffold-state.yaml); arquivos da IA anterior são listados, não apagados"
+        ),
     )
 
     return parser
