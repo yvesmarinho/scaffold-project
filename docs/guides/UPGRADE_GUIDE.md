@@ -1,5 +1,5 @@
 <!-- Criado em: 15/05/2026 12:53 -->
-<!-- Modificado em: 17/12/2026 09:35 -->
+<!-- Modificado em: 17/12/2026 12:55 -->
 
 # Guia de Upgrade de Templates
 
@@ -185,6 +185,20 @@ uv run python scripts/scaffold.py --upgrade --ci --ai-assistant claude --target-
    **Nada é apagado**; remova o que não quiser com `git rm`. Com `--json`, a lista vem em
    `ai_assistant.arquivos_ia_anterior`.
 3. Trocar para `both` não deixa sobras: a IA anterior continua ativa.
+
+### Aviso de core da sessão atrasado
+
+No fim do resumo, o upgrade compara o core da sessão (`ocs`) instalado nesta máquina com a
+tag fixada em `scaffold/core-version` e mostra **uma linha** quando ele precisa de update:
+
+```
+⚠️  Core da sessão (ocs) atrasado em relação ao v0.5.0 fixado no scaffold; rode `make update-core` na pasta do scaffold-project
+```
+
+- Avisa com o core **atrasado**, **divergente** ou com a tag fixada ainda fora do clone local.
+- **Nunca instala** nem usa a rede: compara só com as tags do clone dedicado.
+- Fica em silêncio com o core em dia, à frente, não instalado ou sem clone (ex.: CI).
+- Com `--json`, o texto vem no campo `aviso_core` (ausente quando não há aviso).
 
 ---
 
