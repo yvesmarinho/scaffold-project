@@ -1,5 +1,5 @@
 <!-- Criado em: 15/12/2026 15:18 -->
-<!-- Modificado em: 15/12/2026 15:19 -->
+<!-- Modificado em: 17/12/2026 12:12 -->
 
 # Validação: `--upgrade` em projetos gerados por versões antigas do scaffold
 
@@ -29,10 +29,10 @@
 | 1 | Segurança | `sanitize.py` com vazamento de secrets não era atualizado sem `--force` | ✅ [corrigido](BUG-upgrade-nao-propaga-fix-sanitize.md) |
 | 2 | Alta | Bloco vazio "Auto-Added" em todo README, acumulando a cada rodada | ✅ [corrigido](BUG-upgrade-readme-bloco-vazio.md) |
 | 3 | Alta | `*.backup` sobrescrito a cada rodada; o original do usuário se perdia | ✅ [corrigido](BUG-upgrade-backup-sobrescrito.md) |
-| 4 | Média | SpecKit Copilot em modo legado nos projetos da época da `v1.7.1`; cada upgrade recria `.github/prompts/` e cria mais um `prompts.bak-*` | 🔲 aberto |
-| 5 | Baixa | Regras do Copilot reconsolidadas a cada rodada; o comentário "Consolidado de 2 arquivos" acumula | 🔲 aberto |
-| 6 | Baixa | No `--json`, o aviso de divergência de paths sai antes do JSON (saída inválida) | 🔲 aberto |
-| 7 | Baixa | `validate_workspace_upgrade.py` reprova projetos TypeScript (exige `python.*` no `settings.json`) e projetos novos (2 arquivos de regras) | 🔲 aberto; a parte "sem backup" foi resolvida junto com o achado 3 |
+| 4 | Média | SpecKit Copilot em modo legado nos projetos da época da `v1.7.1`; cada upgrade recria `.github/prompts/` e cria mais um `prompts.bak-*` | ✅ corrigido em 17/12/2026: `specify` com `--skills` e agents `speckit.*` órfãos arquivados em `.github/agents.bak-*` |
+| 5 | Baixa | Regras do Copilot reconsolidadas a cada rodada; o comentário "Consolidado de 2 arquivos" acumula | ✅ corrigido em 17/12/2026 (D1, [BUG](BUG-upgrade-nao-idempotente.md)) |
+| 6 | Baixa | No `--json`, o aviso de divergência de paths sai antes do JSON (saída inválida) | ✅ corrigido em 16/12/2026 |
+| 7 | Baixa | `validate_workspace_upgrade.py` reprova projetos TypeScript (exige `python.*` no `settings.json`) e projetos novos (2 arquivos de regras) | ✅ corrigido em 17/12/2026: a chave exigida depende da linguagem do state, e os dois arquivos de regras são aceitos |
 
 ### Detalhes dos achados abertos
 4. O `specify init --force --integration copilot` mantém o modo legado (agentes e prompts `speckit.*`) quando o
@@ -54,3 +54,17 @@
 - `scaffold_version` fica sempre `1.0.0` no `.scaffold-state.yaml`.
 - Projetos antigos mantêm 2 a 4 arquivos com o nome antigo "Enterprise Scaffold".
 - A flag `--upgrade` está obsoleta em favor do subcomando `upgrade` (DeprecationWarning).
+
+## Reteste de 17/12/2026 (fase 3 concluída)
+
+- Mesmo método: cópias de `speckup-sync`, `personal-finance`, `game-arrow-puzzle-web` e
+  `enterprise-consultor-ai` (sem `.secrets/`, `.env*`, `.venv` e `node_modules`), `HOME` isolado, dois
+  `--upgrade --ci --json` em cada uma e o hash de todos os arquivos (fora `.git/`) entre as rodadas.
+- **Resultado: a 2ª rodada termina com 0 mudanças nos 4 projetos**, com 0 erros. O drift restante (1 a 10
+  arquivos) é de arquivos editados pelo dono, que o upgrade preserva.
+- `speckup-sync` (achado 4): os agents `speckit.*` foram copiados pelo próprio scaffold antigo, sem manifesto
+  do `specify`. Com `--skills`, o `specify` instala as skills, e os 8 agents que duplicam uma skill foram para
+  `.github/agents.bak-*`. O `speckit.taskstoissues.agent.md` fica, porque não tem skill equivalente.
+- Backups do upgrade (`.backups/`, `.github/prompts.bak-*`, `.github/agents.bak-*`) não aparecem no
+  `git status` (D4 do plano).
+- `scaffold_version` passa a ser o `SCAFFOLD_VERSION`.

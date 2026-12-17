@@ -101,6 +101,9 @@ __pycache__/
 
 # Backups do --upgrade (docs/bugs/BUG-upgrade-backup-sobrescrito.md)
 *.backup
+.backups/
+.github/prompts.bak-*
+.github/agents.bak-*
 """
     gitignore.write_text(complete_content)
 

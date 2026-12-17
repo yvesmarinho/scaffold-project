@@ -316,7 +316,13 @@ def flow_upgrade(args: argparse.Namespace) -> int:
 
     # SpecKit oficial: reaplica o instalador para a IA do projeto. O --force do
     # specify repõe templates/scripts/comandos e preserva .specify/memory e specs/.
+    manifestos_antes = project._manifestos_specify(cfg.project_path)
     results.extend(project.run_speckit_init(cfg))
+    # Achado 4 (17/12/2026): o --skills tira o Copilot do modo legado; os
+    # agents speckit.* que saíram do manifesto vão para backup.
+    results.extend(
+        legacy_migrations.archive_orphan_speckit_agents(cfg, manifestos_antes)
+    )
 
     # Opção 3: Detectar drift antes de aplicar force
     if force:
