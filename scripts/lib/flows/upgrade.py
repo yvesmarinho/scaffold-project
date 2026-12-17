@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from .. import composer as _composer_module
-from .. import git, legacy_migrations, project, templates, vscode
+from .. import git, graphify_setup, legacy_migrations, project, templates, vscode
 from ..ai import resolve_plugins
 from ..ai.switch import arquivos_da_ia_anterior
 from ..config import ProjectConfig
@@ -495,6 +495,12 @@ def flow_upgrade(args: argparse.Namespace) -> int:
             cfg, profiles_applied, composer.descriptors
         )
         results.append(guide_item)
+
+    # graphify (Fase 4, item 6): só a seção no CLAUDE.md e o item no
+    # docs/TODO.md; o upgrade não extrai o grafo
+    if not use_json:
+        console.print("  [blue]🕸️  Verificando graphify...[/blue]")
+    results.extend(graphify_setup.preparar_graphify(cfg, extrair=False))
 
     # updated_at só muda quando o upgrade mudou algo (D2, 17/12/2026)
     results.append(
