@@ -9,10 +9,18 @@ from dataclasses import replace
 from pathlib import Path
 
 from .. import composer as _composer_module
-from .. import git, graphify_setup, legacy_migrations, project, templates, vscode
+from .. import (
+    git,
+    graphify_setup,
+    legacy_migrations,
+    project,
+    templates,
+    vault_registro,
+    vscode,
+)
 from ..ai import resolve_plugins
 from ..ai.switch import arquivos_da_ia_anterior
-from ..config import ProjectConfig
+from ..config import ProjectConfig, validar_contexto, validar_prioridade
 from ..copilot_rules_consolidate import (
     consolidate_copilot_rules,
     validate_consolidation_needed,
@@ -247,6 +255,20 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     if ia_pedida and ia_pedida != cfg.ai_assistant:
         ia_anterior = cfg.ai_assistant
         cfg = replace(cfg, ai_assistant=ia_pedida)  # type: ignore[arg-type]
+
+    # Fase 4, item 5: --prioridade/--contexto no upgrade atualizam o state
+    # (usados pelo --registrar-vault); valor inválido falha antes de mexer
+    try:
+        if getattr(args, "prioridade", None):
+            cfg = replace(cfg, prioridade=validar_prioridade(args.prioridade))
+        if getattr(args, "contexto", None):
+            cfg = replace(cfg, contexto=validar_contexto(args.contexto))
+    except ValueError as erro:
+        if use_json:
+            print(_json.dumps({"error": str(erro)}, ensure_ascii=False))
+        else:
+            console.print(f"  [bold red]❌ {erro}[/bold red]\n")
+        return 1
 
     if not use_json:
         console.print(
@@ -511,6 +533,14 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         )
     )
 
+    # Fase 4, item 5 (D4/D5): só cadastra no vault com --registrar-vault;
+    # sem a marca no state, avisa
+    if getattr(args, "registrar_vault", False):
+        if not use_json:
+            console.print("  [blue]🗂️  Cadastrando no vault Obsidian...[/blue]")
+        results.append(vault_registro.cadastrar_no_vault(cfg))
+    aviso_vault = vault_registro.aviso_registro_upgrade(cfg)
+
     # Fase 4, item 4 (D5): só avisa do core atrasado; nunca instala
     aviso = aviso_core_da_maquina(_CORE_VERSION, dict(os.environ), Path.home())
 
@@ -541,6 +571,8 @@ def flow_upgrade(args: argparse.Namespace) -> int:
             }
         if aviso:
             output["aviso_core"] = aviso
+        if aviso_vault:
+            output["aviso_vault"] = aviso_vault
         print(_json.dumps(output, indent=2, ensure_ascii=False))
         return 0 if not errors else 1
 
@@ -555,6 +587,8 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         _mostrar_sobras_da_ia(cfg, ia_anterior)
     if aviso:
         console.print(f"  [yellow]{aviso}[/yellow]\n")
+    if aviso_vault:
+        console.print(f"  [yellow]{aviso_vault}[/yellow]\n")
 
     created = _alterados(results)
     drift = [r for r in results if hasattr(r, "status") and r.status == "drift"]

@@ -485,6 +485,15 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     fields_group.add_argument(
+        "--registrar-vault",
+        action="store_true",
+        dest="registrar_vault",
+        help=(
+            "no --upgrade: cadastra o projeto no vault Obsidian (ocs projeto\n"
+            "  cadastrar; idempotente) e grava a marca no .scaffold-state.yaml"
+        ),
+    )
+    fields_group.add_argument(
         "--prioridade",
         choices=["alta", "media", "baixa"],
         default=None,

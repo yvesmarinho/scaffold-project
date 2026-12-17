@@ -2249,6 +2249,9 @@ def write_scaffold_state(
         "profiles_applied": merged_profiles,
         "template_versions": template_versions,  # IMP-65 Fase 1
         "template_bases": template_bases,  # BUG-03 FIX: IMP-65 Phase 3
+        # Marca do cadastro no vault (Fase 4, item 5): gravada por
+        # vault_registro e preservada aqui
+        **({"vault": old["vault"]} if isinstance(old.get("vault"), dict) else {}),
     }
 
     if old and state == old:
