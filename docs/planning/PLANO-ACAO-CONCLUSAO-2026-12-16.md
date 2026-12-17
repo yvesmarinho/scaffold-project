@@ -1,5 +1,5 @@
 <!-- Criado em: 16/12/2026 11:44 -->
-<!-- Modificado em: 17/12/2026 12:12 -->
+<!-- Modificado em: 17/12/2026 12:55 -->
 
 # Plano de ação para concluir o Scaffold Project Template
 
@@ -91,7 +91,7 @@ Depende do core `obsidian-claude-system`: o comando `ocs` de cadastro de projeto
 1. Validação real do `make update-core` nesta máquina (passos no TODO) → `ocs sessao saude --json` OK, e `make update-core ARGS=--dry-run` diz "em dia".
 2. QUICKSTART: documentar o link para o `obsidian.json` existente; aceitar o ADR-009 (D2) → ADR com status **Aceito**.
 3. Trocar os nomes antigos das skills (`/close-session`, `/today`…) pelos `ocs-*` na documentação e nas mensagens → `grep` pelos nomes antigos não acha nada fora do histórico.
-4. `--upgrade` avisa quando o core está atrasado, sem instalar (D5) → aparece um aviso de uma linha no resumo.
+4. `--upgrade` avisa quando o core está atrasado, sem instalar (D5) → aparece um aviso de uma linha no resumo. ✅ 17/12/2026 (`scripts/lib/core_update/aviso.py`)
 5. **Projeto criado entra na lista de projetos ativos do Obsidian**, via `ocs`:
    - não duplica nota existente;
    - vault fora do ar só gera aviso;
