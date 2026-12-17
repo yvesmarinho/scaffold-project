@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 
 from .. import composer as _composer_module
-from .. import git, github_setup, project, templates, vscode
+from .. import git, github_setup, graphify_setup, project, templates, vscode
 from ..ai import resolve_plugins
 from ..config import DOMAIN_DEFAULT_PROFILES, SPECKIT_TRANSVERSAL_PROFILES
 from ..project import write_scaffold_state
@@ -140,6 +140,12 @@ def flow_new_project(args: argparse.Namespace) -> int:
         templates.generate_profile_guide(cfg, all_profiles, composer.descriptors)
     )
     write_scaffold_state(cfg, profiles_applied=all_profiles)
+
+    # 9d. graphify (Fase 4, item 6): seção no CLAUDE.md e grafo inicial; no
+    # --ci não extrai e deixa o item no docs/TODO.md. graphify-out/ é ignorado
+    # pelo git, então extrair antes do commit não o versiona.
+    console.print("  [blue]🕸️  Preparando graphify...[/blue]")
+    results.extend(graphify_setup.preparar_graphify(cfg, extrair=not ci_mode))
 
     # 10. Commit inicial (IMP-62) - após TODOS os arquivos estarem prontos
     # IMPORTANTE: .scaffold-state.yaml já foi criado acima, será incluído no commit

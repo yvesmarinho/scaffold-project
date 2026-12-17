@@ -1,5 +1,5 @@
 <!-- Criado em: 15/05/2026 12:53 -->
-<!-- Modificado em: 17/12/2026 12:55 -->
+<!-- Modificado em: 17/12/2026 14:52 -->
 
 # Guia de Upgrade de Templates
 
@@ -199,6 +199,15 @@ tag fixada em `scaffold/core-version` e mostra **uma linha** quando ele precisa 
 - **Nunca instala** nem usa a rede: compara só com as tags do clone dedicado.
 - Fica em silêncio com o core em dia, à frente, não instalado ou sem clone (ex.: CI).
 - Com `--json`, o texto vem no campo `aviso_core` (ausente quando não há aviso).
+
+### graphify
+
+O upgrade prepara o projeto para o graphify, mas **não extrai** o grafo:
+
+1. Acrescenta a seção `## graphify` ao fim do `CLAUDE.md`, se ela faltar. Uma seção escrita à mão é respeitada. Sem `CLAUDE.md` (projeto só com Copilot), nada muda.
+2. Se `graphify-out/graph.json` não existe, põe na seção "Pendente" do `docs/TODO.md` um item para rodar `graphify update .`. Isso acontece uma vez só.
+
+Na criação interativa, o scaffold já roda `graphify update .`. Com `--ci`, com o graphify ausente ou se a extração falhar, fica só o item no TODO. A pasta `graphify-out/` não é versionada.
 
 ---
 

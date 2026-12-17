@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 17/12/2026 12:55 — Fase 4, item 4: `--upgrade` avisa do core atrasado
+**Last Updated**: 17/12/2026 14:52 — Fase 4, item 6: graphify no projeto gerado
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -53,7 +53,7 @@ Revisão item a item do lembrete: todos já estavam migrados para a seção "Do 
 
 ### graphify nos projetos gerados (pedido em 16/12/2026)
 
-- [ ] Criar a estrutura e os dados iniciais do graphify no projeto gerado (`scaffold.py new`), para o projeto já nascer com o grafo de conhecimento (`graphify-out/`)
+- [x] ~~Criar a estrutura e os dados iniciais do graphify no projeto gerado (`scaffold.py new`), para o projeto já nascer com o grafo de conhecimento (`graphify-out/`)~~: ✅ 17/12/2026 — `scripts/lib/graphify_setup.py`: seção `## graphify` no `CLAUDE.md` e `graphify update .` na criação (antes do commit; `graphify-out/` é ignorado); `--ci`, graphify ausente ou falha deixam um item no `docs/TODO.md` do projeto; no `--upgrade`, seção + item no TODO sem extrair (item só sem `graphify-out/graph.json`); idempotente. O `CLAUDE.md.tmpl` não mudou (evita drift nos projetos existentes)
   - Hoje o scaffold só ignora `graphify-out/` no `.gitignore` gerado (`scaffold/templates/base/gitignore.tmpl`); não cria nem popula nada
   - ✅ Decidido em 16/12/2026 (D6): **rodar a extração inicial na criação** (`graphify update .`, só AST, sem custo de API)
   - Incluir a seção `## graphify` no `CLAUDE.md` gerado (regras de uso: `graphify query`/`path`/`explain` e `graphify update .` depois de alterar código), como no `CLAUDE.md` do usuário
