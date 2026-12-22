@@ -1,5 +1,5 @@
 <!-- Criado em: 15/05/2026 12:53 -->
-<!-- Modificado em: 17/12/2026 09:07 -->
+<!-- Modificado em: 17/12/2026 09:35 -->
 
 # Guia de Upgrade de Templates
 
@@ -165,6 +165,26 @@ python scripts/scaffold.py upgrade
    - Rollback automático em caso de erro
 4. **Logging** de todas as ações
 5. **Relatório** de sucesso/erros
+
+---
+
+### Trocar a IA do projeto (17/12/2026)
+
+`--ai-assistant` no upgrade troca a IA gravada no `.scaffold-state.yaml`. Sem a opção, o
+upgrade mantém a IA do state.
+
+```bash
+uv run python scripts/scaffold.py --upgrade --ci --ai-assistant claude --target-dir <projeto>
+```
+
+1. O upgrade aplica a IA nova (arquivos do plugin e `specify init --integration <ia>`) e
+   grava o novo valor no state.
+2. No fim, ele **lista** os arquivos que só existiam por causa da IA anterior: os arquivos
+   do plugin (ex.: `.copilot-rules*.md`, `.github/copilot-instructions.md`) e os registrados
+   no manifesto do SpecKit dessa integração (`.specify/integrations/<ia>.manifest.json`).
+   **Nada é apagado**; remova o que não quiser com `git rm`. Com `--json`, a lista vem em
+   `ai_assistant.arquivos_ia_anterior`.
+3. Trocar para `both` não deixa sobras: a IA anterior continua ativa.
 
 ---
 

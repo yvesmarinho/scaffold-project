@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json as _json
+from dataclasses import replace
 from pathlib import Path
 
 from .. import composer as _composer_module
 from .. import git, legacy_migrations, project, templates, vscode
 from ..ai import resolve_plugins
+from ..ai.switch import arquivos_da_ia_anterior
+from ..config import ProjectConfig
 from ..copilot_rules_consolidate import (
     consolidate_copilot_rules,
     validate_consolidation_needed,
@@ -158,6 +161,26 @@ def _alterados(results: list) -> list:
     return [r for r in results if getattr(r, "status", None) in _STATUS_ALTERADO]
 
 
+def _mostrar_sobras_da_ia(cfg: ProjectConfig, ia_anterior: str) -> None:
+    """Lista, sem apagar, os arquivos que sobraram da IA que saiu do projeto."""
+    sobras = arquivos_da_ia_anterior(cfg, ia_anterior)
+    console.print(
+        f"\n  [bold yellow]🔁 IA trocada: {ia_anterior} → {cfg.ai_assistant}[/bold yellow]"
+    )
+    if not sobras:
+        console.print("  [dim]Nenhum arquivo da IA anterior ficou no projeto.[/dim]\n")
+        return
+    console.print(
+        f"  [yellow]{len(sobras)} arquivo(s) da IA anterior continuam no projeto"
+        " (nada foi apagado):[/yellow]"
+    )
+    for caminho in sobras:
+        console.print(f"    • {caminho.relative_to(cfg.project_path)}")
+    console.print(
+        "  [dim]Revise e remova o que não quiser mais com git rm <arquivo>.[/dim]\n"
+    )
+
+
 def flow_upgrade(args: argparse.Namespace) -> int:
     """
     Modo upgrade: relê .scaffold-state.yaml do projeto alvo e re-aplica
@@ -214,6 +237,14 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     cfg = config_from_state(state, override_target=target)
     profiles_applied: list[str] = state.get("profiles_applied", [])
 
+    # --ai-assistant no upgrade troca a IA do projeto (17/12/2026). O default
+    # da opção é None: só uma IA passada de fato, e diferente, troca.
+    ia_anterior: str | None = None
+    ia_pedida: str | None = getattr(args, "ai_assistant", None)
+    if ia_pedida and ia_pedida != cfg.ai_assistant:
+        ia_anterior = cfg.ai_assistant
+        cfg = replace(cfg, ai_assistant=ia_pedida)  # type: ignore[arg-type]
+
     if not use_json:
         console.print(
             f"\n  [bold cyan]🔄 Upgrade:[/bold cyan] "
@@ -228,6 +259,11 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         if force:
             console.print(
                 "  [yellow]⚠  --force: arquivos existentes serão sobrescritos.[/yellow]"
+            )
+        if ia_anterior:
+            console.print(
+                f"  [yellow]🔁 IA do projeto: {ia_anterior} → {cfg.ai_assistant}"
+                " (gravada no .scaffold-state.yaml)[/yellow]"
             )
         console.print()
 
@@ -476,6 +512,15 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         }
         if drift:
             output["drift_files"] = [str(r.path) for r in drift[:20]]
+        if ia_anterior:
+            output["ai_assistant"] = {
+                "anterior": ia_anterior,
+                "atual": cfg.ai_assistant,
+                "arquivos_ia_anterior": [
+                    str(p.relative_to(cfg.project_path))
+                    for p in arquivos_da_ia_anterior(cfg, ia_anterior)
+                ],
+            }
         print(_json.dumps(output, indent=2, ensure_ascii=False))
         return 0 if not errors else 1
 
@@ -486,6 +531,8 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     print_final_summary(
         results, project_path=cfg.project_path, save_log=save_log, log_dir=log_dir
     )
+    if ia_anterior:
+        _mostrar_sobras_da_ia(cfg, ia_anterior)
 
     created = _alterados(results)
     drift = [r for r in results if hasattr(r, "status") and r.status == "drift"]

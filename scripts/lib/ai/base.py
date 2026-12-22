@@ -5,8 +5,8 @@ NOME..: base.py
 LANG..: Python3
 TITULO: Classe base abstrata para plugins de assistente de IA
 DATA..: 23/06/2026 10:00
-MODIFICADO: 16/12/2026 10:26
-VERSÃO: 0.1.0
+MODIFICADO: 17/12/2026 09:33
+VERSÃO: 0.2.0
 HOST..: local
 LOCAL.: scripts/lib/ai/
 OBS...: Cada plugin encapsula toda a lógica de setup/upgrade de um AI
@@ -83,6 +83,24 @@ class AIPlugin(ABC):
         []
         """
         return []
+
+    def owned_paths(self, project_name: str) -> list[str]:
+        """
+        Caminhos relativos dos arquivos que só existem por causa deste AI.
+
+        Usado pelo ``--upgrade --ai-assistant`` para listar, sem apagar, o que
+        sobrou da IA que saiu do projeto (17/12/2026). Os arquivos do SpecKit
+        não entram aqui: vêm do manifesto da integração do ``specify``.
+
+        :param project_name: Nome do projeto (alguns arquivos levam o nome).
+        :type project_name: str
+        :return: Caminhos relativos à raiz do projeto.
+        :rtype: list[str]
+
+        >>> AIPlugin().owned_paths("x")
+        []
+        """
+        return [rel for rel, _ in self.get_files()]
 
     @abstractmethod
     def setup(self, config: ProjectConfig) -> list[CreatedItem]:
