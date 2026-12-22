@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -84,6 +85,60 @@ AiAssistantType = Literal["claude", "copilot", "both", "none"]
 # os valores válidos são gerados dinamicamente por ai.get_valid_values().
 VALID_AI_ASSISTANTS: list[str] = ["claude", "copilot", "both", "none"]
 
+# Prioridade e contexto do projeto, com os valores do vault claude_memory
+# (schema projeto/v1 do core ocs). Fase 4, item 7 — decisões D1/D2 de
+# 17/12/2026.
+PrioridadeType = Literal["alta", "media", "baixa"]
+VALID_PRIORIDADES: tuple[str, ...] = ("alta", "media", "baixa")
+PADRAO_PRIORIDADE: PrioridadeType = "media"
+PADRAO_CONTEXTO = "pessoal"
+# Mesma regra do core (backend/domain/projeto.py: CONTEXTO_RE)
+_CONTEXTO_RE = re.compile(r"^(pessoal|cliente:[a-z0-9]+(-[a-z0-9]+)*)$")
+
+
+def validar_prioridade(valor: object) -> PrioridadeType:
+    """
+    Valida a prioridade do projeto.
+
+    :param valor: ``alta``, ``media`` ou ``baixa``.
+    :return: o próprio valor.
+    :raises ValueError: valor fora da lista.
+
+    :Example:
+
+    >>> validar_prioridade("alta")
+    'alta'
+    """
+    if not isinstance(valor, str) or valor not in VALID_PRIORIDADES:
+        raise ValueError(
+            f"prioridade inválida: {valor!r} (válidas: {', '.join(VALID_PRIORIDADES)})"
+        )
+    return valor  # type: ignore[return-value]
+
+
+def validar_contexto(valor: object) -> str:
+    """
+    Valida o contexto do projeto: ``pessoal`` ou ``cliente:<nome>``.
+
+    O nome do cliente é kebab-case minúsculo, como no core ``ocs``.
+
+    :param valor: contexto informado.
+    :return: o próprio valor.
+    :raises ValueError: formato inválido.
+
+    :Example:
+
+    >>> validar_contexto("cliente:vya")
+    'cliente:vya'
+    """
+    if not isinstance(valor, str) or not _CONTEXTO_RE.match(valor):
+        raise ValueError(
+            f"contexto inválido: {valor!r} (use pessoal ou cliente:<nome>, "
+            "nome em minúsculas, números e hífens)"
+        )
+    return valor
+
+
 # ---------------------------------------------------------------------------
 # Perfis de domínio
 # ---------------------------------------------------------------------------
@@ -127,6 +182,10 @@ class ProjectConfig:
     extra_profiles: list[str] = field(default_factory=list)
     # assistente(s) de IA ativo(s): claude | copilot | both | none
     ai_assistant: AiAssistantType = "both"
+    # prioridade e contexto do registro no vault (Fase 4, item 7); None em
+    # projetos anteriores, que não ganham valores inventados no upgrade
+    prioridade: PrioridadeType | None = None
+    contexto: str | None = None
 
     @property
     def project_path(self) -> Path:

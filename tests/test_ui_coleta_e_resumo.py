@@ -3,7 +3,7 @@
 NOME: test_ui_coleta_e_resumo.py
 TITULO: ui.py — validação do modo CI, coleta interativa, perfis, resumo e log
 DATA: 16/12/2026 16:35
-MODIFICADO: 16/12/2026 16:22
+MODIFICADO: 17/12/2026 15:06
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -164,7 +164,17 @@ def test_interativo_repete_nome_vazio_e_invalido(
     monkeypatch.setattr(ui, "_collect_extra_profiles", lambda d, lang: [])
     perguntas = _fila(
         monkeypatch,
-        ["", "Nome Inválido", "meu-app", "", "uma descrição", "", str(tmp_path)],
+        [
+            "",
+            "Nome Inválido",
+            "meu-app",
+            "",
+            "uma descrição",
+            "media",
+            "pessoal",  # prioridade e contexto (Fase 4, item 7)
+            "",
+            str(tmp_path),
+        ],  # fmt: skip
     )
     cfg = ui._collect_interactive({})
     assert cfg.project_name == "meu-app"

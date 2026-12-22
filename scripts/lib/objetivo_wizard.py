@@ -20,6 +20,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from .config import PADRAO_PRIORIDADE, VALID_PRIORIDADES, validar_prioridade
+
 # Try to import Rich for fancy UI (fallback to print() if not available)
 try:
     from rich.console import Console
@@ -131,6 +133,8 @@ class WizardAnswers:
     project_domain: str = ""
     project_language: str = ""
     created_by: str = ""
+    # informativa: a criação pergunta a sua (Fase 4, item 7, D1)
+    prioridade: str = PADRAO_PRIORIDADE
     answers: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -142,6 +146,7 @@ class WizardAnswers:
             "project_domain": self.project_domain,
             "project_language": self.project_language,
             "created_by": self.created_by,
+            "prioridade": self.prioridade,
             "answers": self.answers,
         }
 
@@ -155,6 +160,7 @@ class WizardAnswers:
             project_domain=data.get("project_domain", ""),
             project_language=data.get("project_language", ""),
             created_by=data.get("created_by", ""),
+            prioridade=validar_prioridade(data.get("prioridade", PADRAO_PRIORIDADE)),
             answers=data.get("answers", {}),
         )
 
@@ -448,6 +454,7 @@ class ObjetivoWizard:
         template = template.replace("{{PROJECT_LANGUAGE}}", answers.project_language)
         template = template.replace('"{{CREATED_BY}}"', f'"{answers.created_by}"')
         template = template.replace("{{CREATED_BY}}", answers.created_by)
+        template = template.replace("{{PROJECT_PRIORIDADE}}", answers.prioridade)
 
         # Add created_at timestamp
         created_at = datetime.now().strftime("%Y-%m-%d")
@@ -617,6 +624,12 @@ class ObjetivoWizard:
             )
             self.answers.created_by = self._ask_simple(
                 "Criado por (seu nome ou username)", "devops-team", required=True
+            )
+
+            self.answers.prioridade = self._ask_choice(
+                "Prioridade do projeto (informativa; a criação pergunta a sua)",
+                list(VALID_PRIORIDADES),
+                default=PADRAO_PRIORIDADE,
             )
 
             # Ask project context (new vs update)

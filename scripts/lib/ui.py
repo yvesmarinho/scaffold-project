@@ -25,17 +25,23 @@ from rich.text import Text
 from .config import (
     ALL_SELECTABLE_PROFILES,
     DOMAIN_DEFAULT_PROFILES,
+    PADRAO_CONTEXTO,
+    PADRAO_PRIORIDADE,
     SCAFFOLD_VERSION,
     SPECKIT_TRANSVERSAL_PROFILES,
     VALID_DOMAINS,
     VALID_LANGUAGES,
+    VALID_PRIORIDADES,
     AiAssistantType,
     CreatedItem,
     DomainType,
     LanguageType,
+    PrioridadeType,
     ProjectConfig,
     get_default_target_dir,
     load_user_config,
+    validar_contexto,
+    validar_prioridade,
 )
 
 console = Console()
@@ -206,6 +212,18 @@ def _collect_ci(overrides: dict) -> ProjectConfig:
             f"--ai-assistant inválido: '{ai_assistant_raw}'. Válidos: {valid}"
         )
 
+    # Prioridade e contexto do registro no vault (Fase 4, item 7)
+    try:
+        prioridade = validar_prioridade(
+            overrides.get("prioridade") or PADRAO_PRIORIDADE
+        )
+    except ValueError as erro:
+        raise ValueError(f"--prioridade: {erro}") from erro
+    try:
+        contexto = validar_contexto(overrides.get("contexto") or PADRAO_CONTEXTO)
+    except ValueError as erro:
+        raise ValueError(f"--contexto: {erro}") from erro
+
     return ProjectConfig(
         project_name=name,
         project_title=overrides.get("title") or _to_title(name),
@@ -220,6 +238,8 @@ def _collect_ci(overrides: dict) -> ProjectConfig:
         ),
         # validado contra get_valid_values() acima
         ai_assistant=cast(AiAssistantType, ai_assistant_raw),
+        prioridade=prioridade,
+        contexto=contexto,
     )
 
 
@@ -344,6 +364,42 @@ def _select_ai_assistant(default: AiAssistantType) -> AiAssistantType:
     return cast(AiAssistantType, options[int(choice) - 1][0])
 
 
+def _select_prioridade(default: str) -> PrioridadeType:
+    """
+    Pergunta a prioridade do projeto no vault (``alta``/``media``/``baixa``).
+
+    :param default: valor sugerido (``media`` se inválido).
+    :return: a prioridade escolhida.
+    """
+    sugerida = default if default in VALID_PRIORIDADES else PADRAO_PRIORIDADE
+    escolha = Prompt.ask(
+        "  [cyan]Prioridade[/cyan] [dim](no vault Obsidian)[/dim]",
+        choices=list(VALID_PRIORIDADES),
+        default=sugerida,
+    )
+    return validar_prioridade(escolha)
+
+
+def _ask_contexto(default: str) -> str:
+    """
+    Pergunta o contexto do projeto: ``pessoal`` ou ``cliente:<nome>``.
+
+    Repete a pergunta até o valor ser válido.
+
+    :param default: valor sugerido.
+    :return: o contexto validado.
+    """
+    while True:
+        valor = Prompt.ask(
+            "  [cyan]Contexto[/cyan] [dim](pessoal ou cliente:<nome>)[/dim]",
+            default=default or PADRAO_CONTEXTO,
+        ).strip()
+        try:
+            return validar_contexto(valor)
+        except ValueError as erro:
+            console.print(f"  [red]❌ {erro}[/red]")
+
+
 def _collect_interactive(defaults: dict) -> ProjectConfig:
     """Coleta dados interativamente com Rich prompts."""
     console.print("[bold]Informações do Projeto[/bold]\n", style="blue")
@@ -383,6 +439,10 @@ def _collect_interactive(defaults: dict) -> ProjectConfig:
     # ai_assistant - menu dinâmico via registry de plugins
     ai_assistant = _select_ai_assistant(defaults.get("ai_assistant") or "both")
 
+    # prioridade e contexto do registro no vault (Fase 4, item 7)
+    prioridade = _select_prioridade(defaults.get("prioridade") or PADRAO_PRIORIDADE)
+    contexto = _ask_contexto(defaults.get("contexto") or PADRAO_CONTEXTO)
+
     github_repo = (
         Prompt.ask(
             "  [cyan]Repositório GitHub[/cyan] [dim](URL ou Enter para pular)[/dim]",
@@ -417,6 +477,8 @@ def _collect_interactive(defaults: dict) -> ProjectConfig:
         created_at=_iso_now(),
         extra_profiles=_collect_extra_profiles(domain, language),
         ai_assistant=ai_assistant,
+        prioridade=prioridade,
+        contexto=contexto,
     )
 
 
@@ -744,6 +806,10 @@ def confirm_summary(config: ProjectConfig) -> bool:
     table.add_row("Domínio", config.domain)
     table.add_row("Linguagem", config.language)
     table.add_row("Repositório", config.github_repo or "[dim](não informado)[/dim]")
+    if config.prioridade:
+        table.add_row("Prioridade", config.prioridade)
+    if config.contexto:
+        table.add_row("Contexto", config.contexto)
     table.add_row("Target dir", str(config.target_dir))
     table.add_row("Project path", str(config.project_path))
 

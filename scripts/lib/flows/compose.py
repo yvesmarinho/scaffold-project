@@ -35,6 +35,8 @@ def flow_compose_profiles(args: argparse.Namespace) -> int:
         "domain": args.domain,
         "language": args.language,
         "ai_assistant": getattr(args, "ai_assistant", None),
+        "prioridade": getattr(args, "prioridade", None),
+        "contexto": getattr(args, "contexto", None),
         "repo": args.repo,
         "target_dir": args.target_dir,
     }

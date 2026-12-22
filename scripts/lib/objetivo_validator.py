@@ -30,6 +30,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from .config import VALID_PRIORIDADES
 from .objetivo_parser import ParsedObjetivo
 
 
@@ -242,6 +243,18 @@ class ObjetivoValidator:
                     field="project.name",
                     message="Field 'project.name' is required and cannot be empty",
                     example="project:\n  name: user-management-api",
+                )
+            )
+
+        # project.prioridade (opcional, informativa; Fase 4, item 7)
+        prioridade = project.get("prioridade")
+        if prioridade is not None and prioridade not in VALID_PRIORIDADES:
+            errors.append(
+                ValidationError(
+                    level="error",
+                    field="project.prioridade",
+                    message=f"Invalid project priority '{prioridade}'",
+                    example=f"Valid: {', '.join(VALID_PRIORIDADES)}",
                 )
             )
 
