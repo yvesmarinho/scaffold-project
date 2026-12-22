@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json as _json
+import os
 from dataclasses import replace
 from pathlib import Path
 
@@ -16,11 +17,13 @@ from ..copilot_rules_consolidate import (
     consolidate_copilot_rules,
     validate_consolidation_needed,
 )
+from ..core_update.aviso import aviso_core_da_maquina
 from ..project import config_from_state, read_scaffold_state, write_scaffold_state
 from ..ui import console, print_final_summary
 
 _PROJECT_ROOT = Path(__file__).parent.parent.parent.parent
 _PROFILE_DESCRIPTORS_DIR = _PROJECT_ROOT / "scaffold" / "profiles"
+_CORE_VERSION = _PROJECT_ROOT / "scaffold" / "core-version"
 
 
 def _validate_and_fix_paths(
@@ -502,6 +505,9 @@ def flow_upgrade(args: argparse.Namespace) -> int:
         )
     )
 
+    # Fase 4, item 4 (D5): só avisa do core atrasado; nunca instala
+    aviso = aviso_core_da_maquina(_CORE_VERSION, dict(os.environ), Path.home())
+
     if use_json:
         created = [r for r in results if hasattr(r, "status") and r.status == "created"]
         skipped = [r for r in results if hasattr(r, "status") and r.status == "skipped"]
@@ -527,6 +533,8 @@ def flow_upgrade(args: argparse.Namespace) -> int:
                     for p in arquivos_da_ia_anterior(cfg, ia_anterior)
                 ],
             }
+        if aviso:
+            output["aviso_core"] = aviso
         print(_json.dumps(output, indent=2, ensure_ascii=False))
         return 0 if not errors else 1
 
@@ -539,6 +547,8 @@ def flow_upgrade(args: argparse.Namespace) -> int:
     )
     if ia_anterior:
         _mostrar_sobras_da_ia(cfg, ia_anterior)
+    if aviso:
+        console.print(f"  [yellow]{aviso}[/yellow]\n")
 
     created = _alterados(results)
     drift = [r for r in results if hasattr(r, "status") and r.status == "drift"]

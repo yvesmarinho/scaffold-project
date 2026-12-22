@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 17/12/2026 12:40 — Fase 4, item 3: nomes `ocs-*` das skills de sessão
+**Last Updated**: 17/12/2026 12:55 — Fase 4, item 4: `--upgrade` avisa do core atrasado
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -66,9 +66,9 @@ Revisão item a item do lembrete: todos já estavam migrados para a seção "Do 
 
 - [x] ~~`make update-core` / `scripts/bin/update-core`: core global da sessão por versão fixada (`scaffold/core-version` = `v0.4.0`), clone dedicado, `--dry-run`, `--force`~~: ✅ 15/12/2026 11:33 — PR #99 (`5e879a0`), ADR-009 **Proposto**
 - [x] ~~Validação real nesta máquina: `make update-core` (clona e para pedindo `obsidian.json`) → link `~/.local/share/obsidian-claude-system/src/.secrets/obsidian.json` → arquivo do checkout de desenvolvimento → `make update-core` → `ocs sessao saude --json` e `make update-core ARGS=--dry-run` "em dia"~~: ✅ 17/12/2026 — core `v0.5.0` instalado; o instalador passou a usar `uv sync --frozen --no-dev` (o grupo `dev` do core exige `../portfolio-generator`); ADR-009 **Aceito**; link do `obsidian.json` documentado no QUICKSTART
-- [ ] QUICKSTART, seção "Core global": documentar a opção do **link** para o `obsidian.json` existente (hoje só diz "copie")
-- [ ] Aceitar o ADR-009 (hoje Proposto)
-- [ ] Decidir se o `--upgrade` de um projeto avisa quando o core está atrasado (reaproveitar `DiagnosticarCore`, sem instalar)
+- [x] ~~QUICKSTART, seção "Core global": documentar a opção do **link** para o `obsidian.json` existente (hoje só diz "copie")~~: ✅ 17/12/2026 — feito com a validação real (PR #128)
+- [x] ~~Aceitar o ADR-009 (hoje Proposto)~~: ✅ 17/12/2026 — **Aceito** (PR #128)
+- [x] ~~Decidir se o `--upgrade` de um projeto avisa quando o core está atrasado (reaproveitar `DiagnosticarCore`, sem instalar)~~: ✅ 17/12/2026 — decidido em D5 e implementado: `core_update/aviso.py` mostra uma linha no resumo (e `aviso_core` no `--json`) com o core atrasado, divergente ou a tag fixada fora do clone local; sem rede (`DiagnosticarCore.executar(buscar=False)`), nunca instala; em silêncio sem o core (CI)
 - [x] ~~Procurar nomes antigos das skills de sessão (`/close-session`, `/today`, `/close-day`, `/backlog`, `/dashboard`…) na documentação e mensagens do scaffold e trocar pelos `ocs-*` (v0.4.0 do core)~~: ✅ 17/12/2026 — templates, scripts e mensagens já estavam limpos; o ADR-007 ganhou os nomes `ocs-*`. Ficam os registros históricos (bug docs, ADR-008, entradas antigas do `INDEX.md`)
 - [ ] Avaliar no core (issue no obsidian-claude-system, não patch aqui): link `~/.config/obsidian-claude-system/obsidian.json` aponta para dentro do clone — apagar o clone quebra a configuração
 

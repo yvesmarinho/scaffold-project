@@ -3,8 +3,8 @@
 NOME: application.py
 TITULO: Casos de uso do update-core — atualizar e diagnosticar (--dry-run)
 DATA: 15/12/2026 11:15
-MODIFICADO: 15/12/2026 11:18
-VERSÃO: 0.1.0
+MODIFICADO: 17/12/2026 12:46
+VERSÃO: 0.2.0
 DEPEND: lib.core_update.domain
 
 Os casos de uso dependem só das portas (``Protocol``) abaixo; git, gh e uv
@@ -12,6 +12,8 @@ ficam nos adaptadores de ``infrastructure``.
 
 HISTÓRICO:
     15/12/2026 11:15 - 0.1.0 - Criação (issue #98).
+    17/12/2026 12:46 - 0.2.0 - ``DiagnosticarCore.executar(buscar=False)``: só
+        as tags locais, para o aviso do ``--upgrade`` (Fase 4, item 4).
 
 STATUS: DEV
 """
@@ -170,10 +172,12 @@ class DiagnosticarCore:
         self._repo = repositorio
         self._registro = registro
 
-    def executar(self, versao: VersaoCore) -> Diagnostico:
+    def executar(self, versao: VersaoCore, buscar: bool = True) -> Diagnostico:
         """
         Diagnostica a instalação. Nunca clona, troca a tag nem instala; com o
         clone presente, só busca as tags (sem rede, usa as locais).
+
+        :param buscar: ``False`` não busca as tags no remoto (sem rede).
 
         :raises RegistroInvalidoError: ``instalacao.json`` ilegível.
         :raises TagInexistenteError: a tag fixada não existe no clone.
@@ -195,11 +199,14 @@ class DiagnosticarCore:
             )
 
         detalhe = ""
-        try:
-            self._repo.buscar_tags()
-        except CloneError as erro:
-            log.warning("Sem acesso ao repositório do core: %s", erro)
-            detalhe = "sem acesso ao repositório do core: comparado com as tags locais"
+        if buscar:
+            try:
+                self._repo.buscar_tags()
+            except CloneError as erro:
+                log.warning("Sem acesso ao repositório do core: %s", erro)
+                detalhe = (
+                    "sem acesso ao repositório do core: comparado com as tags locais"
+                )
 
         fixado = self._repo.commit_da_tag(versao.tag)
         if fixado is None:
