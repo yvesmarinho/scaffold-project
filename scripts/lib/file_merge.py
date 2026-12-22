@@ -125,8 +125,14 @@ class GitignoreMerger:
 
     # Padrões de rotina acrescentados no FIM, numa seção própria (não repetem
     # o cabeçalho de segurança do topo). *.backup: backups do --upgrade
-    # (docs/bugs/BUG-upgrade-backup-sobrescrito.md).
-    TRAILING_PATTERNS = ["*.backup"]
+    # (docs/bugs/BUG-upgrade-backup-sobrescrito.md). Pastas de backup do
+    # upgrade: D4 do plano de conclusão (17/12/2026).
+    TRAILING_PATTERNS = [
+        "*.backup",
+        ".backups/",
+        ".github/prompts.bak-*",
+        ".github/agents.bak-*",
+    ]
     TRAILING_HEADER = "# === Backups do scaffold upgrade (Auto-Added) ===\n"
 
     SECURITY_HEADER = """# === Enterprise Template Security (Auto-Added by Scaffold) ===

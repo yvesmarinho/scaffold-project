@@ -1,5 +1,5 @@
 <!-- Criado em: 16/12/2026 11:44 -->
-<!-- Modificado em: 16/12/2026 12:27 -->
+<!-- Modificado em: 17/12/2026 12:12 -->
 
 # Plano de ação para concluir o Scaffold Project Template
 
@@ -71,6 +71,8 @@ As decisões estão na seção 4. Sem as respostas D1 a D5, as fases 1 e 4 não 
    → `mypy` e `ruff` sem erros nem avisos.
 
 ### Fase 3: `--upgrade` confiável (2 sessões)
+
+> ✅ Concluída em 17/12/2026: os 7 itens. O reteste está em [VALIDACAO-upgrade-projetos-antigos-2026-12-15.md](../bugs/VALIDACAO-upgrade-projetos-antigos-2026-12-15.md#reteste-de-17122026-fase-3-concluída) (PRs #125 a #127).
 
 Os itens vêm de [VALIDACAO-upgrade-projetos-antigos-2026-12-15.md](../bugs/VALIDACAO-upgrade-projetos-antigos-2026-12-15.md). Cada um começa pelo teste que reproduz o problema.
 

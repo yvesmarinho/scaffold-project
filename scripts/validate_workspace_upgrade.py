@@ -681,6 +681,24 @@ def validate_bug19_gitvalidators(
     return suite
 
 
+# Prefixo de chave do settings.json que cada linguagem gerada tem
+_PREFIXO_SETTINGS: dict[str, str] = {"python": "python.", "typescript": "typescript."}
+
+
+def _linguagem_do_projeto(workspace: Path) -> str:
+    """Linguagem do ``.scaffold-state.yaml``; ``python`` se não der para ler."""
+    import yaml
+
+    try:
+        estado = yaml.safe_load(
+            (workspace / ".scaffold-state.yaml").read_text(encoding="utf-8")
+        )
+        linguagem = ((estado or {}).get("project") or {}).get("language")
+    except (OSError, AttributeError, yaml.YAMLError):
+        return "python"
+    return linguagem if isinstance(linguagem, str) and linguagem else "python"
+
+
 def validate_critical_files(workspace: Path, verbose: bool = False) -> ValidationSuite:
     """Validar arquivos críticos do projeto."""
     suite = ValidationSuite("Arquivos Críticos")
@@ -768,14 +786,16 @@ def validate_critical_files(workspace: Path, verbose: bool = False) -> Validatio
 
             suite.add(ValidationResult(".vscode/settings.json", True, "JSON válido"))
 
-            # Validar configurações importantes
-            has_python = "python." in str(settings_data)
+            # Configurações da linguagem do projeto. Antes, só "python." valia
+            # e todo projeto TypeScript era reprovado (achado 7, 17/12/2026).
+            prefixo = _PREFIXO_SETTINGS.get(_linguagem_do_projeto(workspace))
+            has_lang = prefixo is None or prefixo in str(settings_data)
             has_files_exclude = "files.exclude" in settings_data
 
             suite.add(
                 ValidationResult(
                     ".vscode/settings.json content",
-                    has_python or has_files_exclude,
+                    has_lang or has_files_exclude,
                     f"Configurações: {len(settings_data)} campos",
                 )
             )

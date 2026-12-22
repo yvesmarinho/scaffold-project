@@ -3,7 +3,7 @@
 NOME: test_gitignore_backups.py
 TITULO: Projetos gerados ignoram os *.backup que o --upgrade cria
 DATA: 15/12/2026 15:30
-MODIFICADO: 17/12/2026 09:30
+MODIFICADO: 17/12/2026 10:45
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -36,6 +36,8 @@ _RAIZ = Path(__file__).resolve().parents[1]
 _TEMPLATE = _RAIZ / "scaffold" / "templates" / "base" / "gitignore.tmpl"
 
 _SEGURANCA_COMPLETA = "\n".join(GitignoreMerger.CRITICAL_PATTERNS) + "\n"
+# padrões de rotina no fim: *.backup e as pastas de backup do upgrade (17/12/2026)
+_FIM = GitignoreMerger.TRAILING_PATTERNS
 
 
 def _padroes(texto: str) -> list[str]:
@@ -60,7 +62,7 @@ def test_merge_acrescenta_backup_no_fim_sem_novo_cabecalho(tmp_path: Path) -> No
     texto = gitignore.read_text(encoding="utf-8")
     assert resultado.status == "created"
     assert texto.startswith(original)
-    assert _padroes(texto)[-1] == "*.backup"
+    assert _padroes(texto)[-len(_FIM) :] == _FIM
     assert "Template Security" not in texto
 
 
@@ -72,7 +74,7 @@ def test_merge_com_seguranca_ausente_faz_os_dois(tmp_path: Path) -> None:
 
     padroes = _padroes(gitignore.read_text(encoding="utf-8"))
     assert padroes[0] == ".secrets/"
-    assert padroes[-1] == "*.backup"
+    assert padroes[-len(_FIM) :] == _FIM
     assert padroes.count("*.backup") == 1
     assert "__pycache__/" in padroes
 
@@ -98,7 +100,7 @@ def test_merge_sem_quebra_de_linha_final(tmp_path: Path) -> None:
     padroes = _padroes(gitignore.read_text(encoding="utf-8"))
     assert "dist/" in padroes
     assert "dist/*.backup" not in padroes
-    assert padroes[-1] == "*.backup"
+    assert padroes[-len(_FIM) :] == _FIM
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="git ausente")

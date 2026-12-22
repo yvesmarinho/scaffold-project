@@ -21,6 +21,7 @@ from .backup import caminho_backup
 from .base_templates import load_base_template, render
 from .config import (
     DOMAIN_DEFAULT_PROFILES,
+    SCAFFOLD_VERSION,
     SPECKIT_SYNC_DATE,
     SPECKIT_TRANSVERSAL_PROFILES,
     CreatedItem,
@@ -483,9 +484,13 @@ _AI_TO_SPECIFY: dict[str, list[str]] = {
     "none": ["generic"],
 }
 
-# Opções extras por integração (a generic exige um diretório de comandos)
+# Opções extras por integração (a generic exige um diretório de comandos).
+# Copilot: --skills tira do modo legado (agents + prompts, invoke_separator
+# ".") os projetos que o têm registrado; sem isso, todo upgrade recriava
+# .github/prompts/ (achado 4 da validação de 15/12/2026).
 _SPECIFY_INTEGRATION_OPTIONS: dict[str, list[str]] = {
     "generic": ["--integration-options=--commands-dir .specify/commands/"],
+    "copilot": ["--integration-options=--skills"],
 }
 
 # Integração do specify → binário do agente que o `specify init` exige no PATH.
@@ -2214,7 +2219,7 @@ def write_scaffold_state(
             log.warning("⚠️  Failed to scan template versions: %s", exc)
 
     state: dict = {
-        "scaffold_version": "1.0.0",
+        "scaffold_version": SCAFFOLD_VERSION,
         "created_at": original_created_at,
         "updated_at": (
             datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds")
