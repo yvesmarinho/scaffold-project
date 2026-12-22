@@ -3,7 +3,7 @@
 NOME: test_core_update_infrastructure.py
 TITULO: Adaptadores do update-core — git real em pasta temporária, gh/uv falsos
 DATA: 15/12/2026 11:15
-MODIFICADO: 15/12/2026 11:17
+MODIFICADO: 17/12/2026 12:40
 VERSÃO: 0.1.0
 DEPEND: lib.core_update.infrastructure, git
 
@@ -97,7 +97,10 @@ def bin_falso(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     )
     _executavel(
         pasta / "uv",
-        '#!/bin/sh\nprintf "%s\\n" "$@" > "$FAKE_UV_LOG"\nexit "${FAKE_UV_EXIT:-0}"\n',
+        # registra cada chamada numa linha; o sync tem código próprio
+        '#!/bin/sh\nprintf "%s " "$@" >> "$FAKE_UV_LOG"\necho >> "$FAKE_UV_LOG"\n'
+        'if [ "$1" = sync ]; then exit "${FAKE_UV_SYNC_EXIT:-0}"; fi\n'
+        'exit "${FAKE_UV_EXIT:-0}"\n',
     )
     monkeypatch.setenv("PATH", str(pasta))
     monkeypatch.setenv("FAKE_UV_LOG", str(tmp_path / "uv.log"))
@@ -297,6 +300,11 @@ class TestGitRepositorioCore:
 # ---------------------------------------------------------------------------
 
 
+def _chamadas_uv(tmp_path: Path) -> list[list[str]]:
+    texto = (tmp_path / "uv.log").read_text(encoding="utf-8")
+    return [linha.split() for linha in texto.splitlines() if linha.strip()]
+
+
 class TestUvInstalador:
     def test_uv_ausente(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("PATH", str(tmp_path / "vazio"))
@@ -315,22 +323,42 @@ class TestUvInstalador:
         clone = tmp_path / "clone"
         clone.mkdir()
         assert UvInstalador().instalar(clone) == codigo
-        args = (tmp_path / "uv.log").read_text(encoding="utf-8").split()
-        assert args == [
-            "run",
-            "--frozen",
-            "--project",
-            str(clone),
-            "ocs-instalar",
-            "--tudo",
-            "--repo",
-            str(clone),
+        chamadas = _chamadas_uv(tmp_path)
+        # 17/12/2026: sem --no-dev, o uv instalava o grupo dev do core, que
+        # depende da pasta vizinha ../portfolio-generator, e a instalação falhava
+        assert chamadas == [
+            ["sync", "--frozen", "--no-dev", "--project", str(clone)],
+            [
+                "run",
+                "--no-sync",
+                "--project",
+                str(clone),
+                "ocs-instalar",
+                "--tudo",
+                "--repo",
+                str(clone),
+            ],
         ]
+
+    @pytest.mark.parametrize("codigo", [1, 2])
+    def test_sync_que_falha_nao_roda_o_instalador(
+        self,
+        tmp_path: Path,
+        bin_falso: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        codigo: int,
+    ) -> None:
+        """O código 2 do uv não pode virar a 'trava' do ocs-instalar."""
+        monkeypatch.setenv("FAKE_UV_SYNC_EXIT", str(codigo))
+
+        with pytest.raises(InstaladorFalhouError, match="ambiente do core"):
+            UvInstalador().instalar(tmp_path)
+
+        assert [c[0] for c in _chamadas_uv(tmp_path)] == ["sync"]
 
     def test_force(self, tmp_path: Path, bin_falso: Path) -> None:
         UvInstalador().instalar(tmp_path, force=True)
-        args = (tmp_path / "uv.log").read_text(encoding="utf-8").split()
-        assert args[-1] == "--force"
+        assert _chamadas_uv(tmp_path)[-1][-1] == "--force"
 
     def test_timeout_vira_falha(
         self, tmp_path: Path, bin_falso: Path, monkeypatch: pytest.MonkeyPatch
