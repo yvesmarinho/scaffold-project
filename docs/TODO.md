@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 16/12/2026 12:27 — plano de conclusão (v2.0.0) e decisões D1–D8 registrados
+**Last Updated**: 17/12/2026 09:07 — Fase 3: upgrade idempotente (D1–D5 do questionário aplicadas)
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -22,7 +22,7 @@
   - [ ] Parser do `objetivo.yaml` só reconhece as seções 1️⃣–9️⃣ (`ObjetivoV2Parser.SECTION_PATTERN`): 🔟, 1️⃣1️⃣ e a futura 1️⃣2️⃣ são lidas como conteúdo da seção 9 (achado em 16/12/2026 na validação do [questionário](planning/QUESTIONARIO-FASE2-PENDENCIAS-2026-12-16.md)); fora do escopo da Fase 2
   - Efeito colateral: a suíte com cobertura em subprocesso leva ~4min40s (antes ~2min20s); `uv run pytest --no-cov` / `make test-quick` para rodadas rápidas
 - [ ] Fase 3 — `--upgrade` confiável (achados da validação de 15/12 + teste de upgrade duplo)
-  - [ ] Upgrade não idempotente (16/12/2026): todo upgrade marca `.git-hooks/pre-commit.secrets` como `updated` e recria o `.copilot-rules-<projeto>.md` depois da consolidação; teste `xfail` estrito em `tests/test_flow_upgrade_ramos.py::test_segundo_upgrade_diz_que_esta_atualizado` ([BUG](bugs/BUG-upgrade-project-falhas-de-borda.md), item 5). Diagnóstico em 16/12/2026 ([BUG](bugs/BUG-upgrade-nao-idempotente.md)): ✅ corrigidos issue templates reescritos a cada upgrade, `pre-commit.secrets` sempre `updated` (e sem `+x` na criação) e a mensagem final que só contava `created`; ⏳ consolidação do `.copilot-rules` (cresce a cada upgrade), `updated_at`, `specify init`, padrões amplos no `.gitignore` e `PROFILE-GUIDE` só no upgrade aguardam o [questionário](planning/QUESTIONARIO-FASE3-UPGRADE-IDEMPOTENTE-2026-12-16.md) D1–D5
+  - [x] Upgrade não idempotente (16/12/2026): todo upgrade marca `.git-hooks/pre-commit.secrets` como `updated` e recria o `.copilot-rules-<projeto>.md` depois da consolidação; teste `xfail` estrito em `tests/test_flow_upgrade_ramos.py::test_segundo_upgrade_diz_que_esta_atualizado` ([BUG](bugs/BUG-upgrade-project-falhas-de-borda.md), item 5). Diagnóstico em 16/12/2026 ([BUG](bugs/BUG-upgrade-nao-idempotente.md)): ✅ corrigidos issue templates reescritos a cada upgrade, `pre-commit.secrets` sempre `updated` (e sem `+x` na criação) e a mensagem final que só contava `created`; ⏳ consolidação do `.copilot-rules` (cresce a cada upgrade), `updated_at`, `specify init`, padrões amplos no `.gitignore` e `PROFILE-GUIDE` só no upgrade aguardam o [questionário](planning/QUESTIONARIO-FASE3-UPGRADE-IDEMPOTENTE-2026-12-16.md) D1–D5. ✅ 17/12/2026: [questionário](planning/QUESTIONARIO-FASE3-UPGRADE-IDEMPOTENTE-2026-12-16.md) respondido (opções recomendadas; D4 com as variantes do vault). Parte 2 corrigida: os dois arquivos de regras com migração dos já consolidados, `updated_at` só com mudança (em America/Sao_Paulo), manifesto do SpecKit restaurado quando só muda o `installed_at`, `.gitignore` sem padrões amplos e igual entre criação e upgrade, guia de perfis na criação e `paths.target_dir` estável. O xfail virou teste normal, e três upgrades reais seguidos não mudam nenhum arquivo
 - [ ] Fase 4 — core `ocs` e Obsidian (update-core validado, ADR-009, nomes `ocs-*`, aviso de core, registro do projeto no Obsidian, graphify)
 - [ ] Fase 5 — release v2.0.0
 - [ ] Fase 6 — operacional fora do repositório

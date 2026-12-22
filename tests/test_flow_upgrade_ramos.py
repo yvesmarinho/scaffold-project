@@ -3,7 +3,7 @@
 NOME: test_flow_upgrade_ramos.py
 TITULO: flow_upgrade — divergência de path, --force com drift e resumo final
 DATA: 16/12/2026 15:53
-MODIFICADO: 16/12/2026 15:54
+MODIFICADO: 17/12/2026 09:02
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -264,14 +264,6 @@ def test_json_com_drift_e_erro(
     assert len(saida["drift_files"]) == 2
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "upgrade não idempotente (fase 3 do plano): a consolidação recria o "
-        ".copilot-rules-<projeto>.md e o specify init reporta created; "
-        "aguarda docs/planning/QUESTIONARIO-FASE3-UPGRADE-IDEMPOTENTE-2026-12-16.md"
-    ),
-)
 def test_segundo_upgrade_diz_que_esta_atualizado(
     proj: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
