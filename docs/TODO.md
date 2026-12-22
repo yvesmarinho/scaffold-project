@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 17/12/2026 15:12 — Fase 4, item 7: prioridade e contexto do projeto
+**Last Updated**: 17/12/2026 15:23 — Fase 4, item 5: cadastro do projeto no vault
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -27,7 +27,8 @@
   - [x] Itens restantes (17/12/2026): SpecKit do Copilot com `--skills` e agents `speckit.*` órfãos arquivados em `.github/agents.bak-*` (achado 4); `.backups/`, `.github/prompts.bak-*` e `.github/agents.bak-*` no `.gitignore` (D4 do plano); `scaffold_version` = `SCAFFOLD_VERSION`; validador sem falso positivo em projetos TypeScript (achado 7)
 - [ ] Fase 4 — core `ocs` e Obsidian (update-core validado, ADR-009, nomes `ocs-*`, aviso de core, registro do projeto no Obsidian, graphify)
   - [x] ~~Item 7 — prioridade do projeto~~: ✅ 17/12/2026 — decisões D1–D4 do [questionário](planning/QUESTIONARIO-FASE4-REGISTRO-OBSIDIAN-2026-12-17.md) (todas as recomendadas); a criação pergunta prioridade (`alta`/`media`/`baixa`) e contexto (`pessoal`/`cliente:<nome>`, regra do core), flags `--prioridade`/`--contexto`, gravados no `.scaffold-state.yaml` só quando conhecidos (projetos antigos não ganham valores); `objetivo-init` grava a prioridade como informação; `--with-code-profile`/`--compose` preservam os valores
-  - [ ] Item 5 — cadastrar o projeto no vault na criação (`ocs projeto cadastrar`, status `ativo`); vault fora do ar só avisa; `--ci` não cadastra; `--upgrade` só avisa com o comando pronto quando a nota não existe
+  - [x] ~~Item 5 — cadastrar o projeto no vault na criação (`ocs projeto cadastrar`, status `ativo`); vault fora do ar só avisa; `--ci` não cadastra; `--upgrade` só avisa com o comando pronto quando a nota não existe~~: ✅ 17/12/2026 — `scripts/lib/vault_registro.py`; o core não tem consulta, então (D5) a criação grava a marca `vault` no state e o `--upgrade` sem a marca avisa para rodar `--upgrade --registrar-vault` (idempotente, aceita `--prioridade`/`--contexto`)
+  - Fase 4 implementada em 17/12/2026; falta o merge dos PRs empilhados #125 → #133
 - [ ] Fase 5 — release v2.0.0
 - [ ] Fase 6 — operacional fora do repositório
 

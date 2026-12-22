@@ -1,5 +1,5 @@
 <!-- Criado em: 15/05/2026 12:53 -->
-<!-- Modificado em: 17/12/2026 14:52 -->
+<!-- Modificado em: 17/12/2026 15:23 -->
 
 # Guia de Upgrade de Templates
 
@@ -199,6 +199,20 @@ tag fixada em `scaffold/core-version` e mostra **uma linha** quando ele precisa 
 - **Nunca instala** nem usa a rede: compara só com as tags do clone dedicado.
 - Fica em silêncio com o core em dia, à frente, não instalado ou sem clone (ex.: CI).
 - Com `--json`, o texto vem no campo `aviso_core` (ausente quando não há aviso).
+
+### Cadastro no vault Obsidian
+
+A criação interativa cadastra o projeto no vault com `ocs projeto cadastrar`, usando status `ativo`, a prioridade e o contexto escolhidos e a descrição. Um cadastro bem-sucedido grava a marca `vault` no `.scaffold-state.yaml`. O `--ci` não cadastra.
+
+O `--upgrade` **não cadastra sozinho**. Quando o state não tem a marca (projeto criado com `--ci` ou antes dessa versão), ele mostra uma linha de aviso; com `--json`, o texto vem no campo `aviso_vault`. Para cadastrar:
+
+```bash
+scaffold --upgrade --registrar-vault --prioridade alta --contexto cliente:<nome>
+```
+
+- `--prioridade` e `--contexto` são opcionais: sem eles, valem os do state ou os padrões `media` e `pessoal`. Quando informados, também ficam gravados no state.
+- O cadastro é idempotente: uma nota que já existe não é duplicada, e o upgrade só grava a marca. O aviso some depois disso.
+- `ocs` ausente, vault fora do ar ou recusa do core só geram aviso, sem marca.
 
 ### graphify
 

@@ -1,9 +1,9 @@
 <!-- Criado em: 17/12/2026 12:56 -->
-<!-- Modificado em: 17/12/2026 15:12 -->
+<!-- Modificado em: 17/12/2026 15:23 -->
 
 # Questionário: registro do projeto no Obsidian e prioridade (Fase 4, itens 5 e 7)
 
-✅ Respondido em 17/12/2026: D1–D4 na opção recomendada. Item 7 implementado em 17/12/2026; item 5 em seguida.
+✅ Respondido em 17/12/2026: D1–D5 na opção recomendada (D5 respondida no chat). Itens 7 e 5 implementados em 17/12/2026.
 
 **Origem**: [PLANO-ACAO-CONCLUSAO-2026-12-16.md](PLANO-ACAO-CONCLUSAO-2026-12-16.md), seção 3, Fase 4, itens 5 e 7.
 
@@ -15,6 +15,7 @@
 | D2 | Contexto do projeto (`pessoal` ou `cliente:<nome>`) | Item 5 |
 | D3 | Status inicial e descrição da nota | Item 5 |
 | D4 | O `--upgrade` também cadastra? | Item 5 |
+| D5 | Como o `--upgrade` sabe se a nota existe (acrescentada em 17/12/2026) | Item 5 (só o aviso do upgrade) |
 
 ---
 
@@ -72,6 +73,18 @@
 - [x] 1. Só na criação, como no plano. No `--upgrade`, uma linha de aviso se a nota não existir, com o comando `ocs projeto cadastrar …` pronto para copiar. **(recomendado)**
 - [ ] 2. O `--upgrade` também cadastra, com os padrões, quando a nota não existe
 - [ ] 3. Só na criação, sem aviso no `--upgrade`
+
+**Observações:**
+
+---
+
+## D5. Como o `--upgrade` sabe que a nota não existe (acrescentada em 17/12/2026 15:13)
+
+**Contexto**: a D4 pede um aviso no `--upgrade` "se a nota não existir". Só que o core v0.5.0 não tem comando de consulta: `ocs projeto` oferece apenas `cadastrar` (que grava), sem `--dry-run`. Ler o vault direto pelo scaffold duplicaria a configuração e a chave da API do core.
+
+- [x] 1. **Marca no state + opt-in**. Na criação, um cadastro bem-sucedido grava `vault.cadastrado_em` no `.scaffold-state.yaml`. No `--upgrade`, sem a marca, aparece uma linha: "projeto sem registro conhecido no vault: rode `scaffold --upgrade --registrar-vault`". Essa flag roda o `cadastrar`, que é idempotente: se a nota já existe, só grava a marca. Assim o aviso some depois da primeira vez. **(recomendado)**
+- [ ] 2. Pedir ao core um `ocs projeto consultar` (issue no obsidian-claude-system). Até ele existir, o upgrade não avisa.
+- [ ] 3. Sem aviso no `--upgrade` (D4 opção 3).
 
 **Observações:**
 
