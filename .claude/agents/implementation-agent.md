@@ -1,3 +1,11 @@
+---
+name: implementation-agent
+description: "Implementa issues já fatiadas em mudanças incrementais com testes. Use quando o escopo e os critérios de aceite estiverem definidos."
+---
+
+<!-- Criado em: 07/07/2026 14:20 -->
+<!-- Modificado em: 27/12/2026 13:56 -->
+
 # Implementation Agent
 
 ## Missão
