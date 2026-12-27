@@ -1,8 +1,8 @@
 # 📑 Project Index - Scaffold Project Template
 
 **Last Updated**: 2026-07-02 — Agent objetivo-init agnóstico + session-end ✅
-**Project Status**: 🟢 Production — v1.7.1 Released + Objetivo-Init Evolution + Test Suite + Memory System
-**Version**: 1.7.1
+**Project Status**: 🟢 Production — v2.0.0 + Objetivo-Init Evolution + Test Suite + Memory System
+**Version**: 2.0.0 ([migração desde a v1.7.1](guides/MIGRATION-GUIDE.md#9-migrando-de-v171-para-v200))
 **Last Session**: 2026-07-02 — ✅ Agent objetivo-init + documentação de encerramento
 
 ---

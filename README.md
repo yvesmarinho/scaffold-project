@@ -1,5 +1,5 @@
 <!-- Criado em: 27/01/2026 15:13 -->
-<!-- Modificado em: 15/12/2026 12:02 -->
+<!-- Modificado em: 27/12/2026 15:39 -->
 
 # 🚀 Scaffold Project Template
 
@@ -987,6 +987,14 @@ npm run test:coverage
 - **setup-branch-protection.py**: Automação de proteção de branches via API
 
 ## 📅 Version History
+
+### v2.0.0 (2026-12-27)
+- ⚠️ Versão com quebras de compatibilidade: veja o [guia de migração](docs/guides/MIGRATION-GUIDE.md#9-migrando-de-v171-para-v200)
+- ✅ Suporte ao Claude Code (`--ai-assistant`) e comando `adopt` para projetos legados
+- ✅ `--upgrade` idempotente: repetir o comando não muda nenhum arquivo
+- ✅ Integração com o core global `ocs`, o vault Obsidian e o graphify
+- ✅ SpecKit pelo instalador oficial e ruff como único formatador e linter
+- ✅ Cobertura de testes acima de 90% em `scripts/lib/`, verificada no CI
 
 ### v1.3.0 (2026-03-01)
 - ✅ `scripts/scaffold.py` implementado — PEP 723, `uv run`, 9 módulos em `scripts/lib/`
