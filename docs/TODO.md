@@ -1,10 +1,14 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 17/12/2026 15:23 — Fase 4, item 5: cadastro do projeto no vault
+**Last Updated**: 27/12/2026 15:27 — Fase 4 concluída; próxima: Fase 5 (release v2.0.0)
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
 ---
+
+## Adições
+
+- [ ] Revisar processo de segurança no CI para não utilizar serviços externos, por não ter assinatura. (2026-12-17)
 
 ## 🎯 Próxima Sessão (2026-12-16+)
 
@@ -25,10 +29,10 @@
   - [x] Upgrade não idempotente (16/12/2026): todo upgrade marca `.git-hooks/pre-commit.secrets` como `updated` e recria o `.copilot-rules-<projeto>.md` depois da consolidação; teste `xfail` estrito em `tests/test_flow_upgrade_ramos.py::test_segundo_upgrade_diz_que_esta_atualizado` ([BUG](bugs/BUG-upgrade-project-falhas-de-borda.md), item 5). Diagnóstico em 16/12/2026 ([BUG](bugs/BUG-upgrade-nao-idempotente.md)): ✅ corrigidos issue templates reescritos a cada upgrade, `pre-commit.secrets` sempre `updated` (e sem `+x` na criação) e a mensagem final que só contava `created`; ⏳ consolidação do `.copilot-rules` (cresce a cada upgrade), `updated_at`, `specify init`, padrões amplos no `.gitignore` e `PROFILE-GUIDE` só no upgrade aguardam o [questionário](planning/QUESTIONARIO-FASE3-UPGRADE-IDEMPOTENTE-2026-12-16.md) D1–D5. ✅ 17/12/2026: [questionário](planning/QUESTIONARIO-FASE3-UPGRADE-IDEMPOTENTE-2026-12-16.md) respondido (opções recomendadas; D4 com as variantes do vault). Parte 2 corrigida: os dois arquivos de regras com migração dos já consolidados, `updated_at` só com mudança (em America/Sao_Paulo), manifesto do SpecKit restaurado quando só muda o `installed_at`, `.gitignore` sem padrões amplos e igual entre criação e upgrade, guia de perfis na criação e `paths.target_dir` estável. O xfail virou teste normal, e três upgrades reais seguidos não mudam nenhum arquivo
   - [x] Troca de IA no upgrade (17/12/2026): `--upgrade --ai-assistant <ia>` aplica a IA nova, grava no state e lista (sem apagar) os arquivos da IA anterior (`scripts/lib/ai/switch.py`, `AIPlugin.owned_paths`). Antes, a opção era ignorada sem aviso
   - [x] Itens restantes (17/12/2026): SpecKit do Copilot com `--skills` e agents `speckit.*` órfãos arquivados em `.github/agents.bak-*` (achado 4); `.backups/`, `.github/prompts.bak-*` e `.github/agents.bak-*` no `.gitignore` (D4 do plano); `scaffold_version` = `SCAFFOLD_VERSION`; validador sem falso positivo em projetos TypeScript (achado 7)
-- [ ] Fase 4 — core `ocs` e Obsidian (update-core validado, ADR-009, nomes `ocs-*`, aviso de core, registro do projeto no Obsidian, graphify)
+- [x] Fase 4 — core `ocs` e Obsidian (update-core validado, ADR-009, nomes `ocs-*`, aviso de core, registro do projeto no Obsidian, graphify). ✅ 22/12/2026: concluída com o merge dos PRs #125 a #133 na `main`
   - [x] ~~Item 7 — prioridade do projeto~~: ✅ 17/12/2026 — decisões D1–D4 do [questionário](planning/QUESTIONARIO-FASE4-REGISTRO-OBSIDIAN-2026-12-17.md) (todas as recomendadas); a criação pergunta prioridade (`alta`/`media`/`baixa`) e contexto (`pessoal`/`cliente:<nome>`, regra do core), flags `--prioridade`/`--contexto`, gravados no `.scaffold-state.yaml` só quando conhecidos (projetos antigos não ganham valores); `objetivo-init` grava a prioridade como informação; `--with-code-profile`/`--compose` preservam os valores
   - [x] ~~Item 5 — cadastrar o projeto no vault na criação (`ocs projeto cadastrar`, status `ativo`); vault fora do ar só avisa; `--ci` não cadastra; `--upgrade` só avisa com o comando pronto quando a nota não existe~~: ✅ 17/12/2026 — `scripts/lib/vault_registro.py`; o core não tem consulta, então (D5) a criação grava a marca `vault` no state e o `--upgrade` sem a marca avisa para rodar `--upgrade --registrar-vault` (idempotente, aceita `--prioridade`/`--contexto`)
-  - Fase 4 implementada em 17/12/2026; falta o merge dos PRs empilhados #125 → #133
+  - [x] ~~Fase 4 implementada em 17/12/2026; falta o merge dos PRs empilhados #125 → #133~~: ✅ 22/12/2026 — os 9 PRs mesclados em ordem, com a CI verde
 - [ ] Fase 5 — release v2.0.0
 - [ ] Fase 6 — operacional fora do repositório
 
