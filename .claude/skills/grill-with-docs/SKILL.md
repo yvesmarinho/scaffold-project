@@ -1,3 +1,11 @@
+---
+name: grill-with-docs
+description: "Interroga a demanda até remover ambiguidades críticas, cruzando o pedido com CONTEXT.md, ADRs e docs. Use no início de toda demanda nova ou quando o pedido estiver ambíguo, antes de escrever PRD ou código."
+---
+
+<!-- Criado em: 07/07/2026 14:20 -->
+<!-- Modificado em: 27/12/2026 13:56 -->
+
 # Skill: grill-with-docs
 **Versão:** 1.0.0
 

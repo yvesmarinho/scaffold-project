@@ -3,8 +3,7 @@
     "allow": [
       "Bash(python3 -c ' *)",
       "Bash(gh pr merge:*)",
-      "Bash(git push origin --delete:*)",
-      "Bash(gh api -X POST:*"
+      "Bash(git push origin --delete:*)"
     ]
   }
 }

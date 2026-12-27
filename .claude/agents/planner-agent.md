@@ -1,3 +1,11 @@
+---
+name: planner-agent
+description: "Transforma demanda bruta em escopo executável, com critérios de aceite testáveis, riscos e dependências. Use antes de implementar uma demanda nova."
+---
+
+<!-- Criado em: 07/07/2026 14:20 -->
+<!-- Modificado em: 27/12/2026 13:56 -->
+
 # Planner Agent
 
 ## Missão
