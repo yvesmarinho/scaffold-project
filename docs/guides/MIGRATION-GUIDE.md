@@ -1,5 +1,5 @@
 <!-- Criado em: 16/05/2026 17:19 -->
-<!-- Modificado em: 17/12/2026 09:07 -->
+<!-- Modificado em: 27/12/2026 15:43 -->
 
 # Migration Guide — Scaffold Project Template
 
@@ -19,6 +19,7 @@
 6. [Migrando de v1.3.0 para a próxima versão](#6-migrando-de-v130-para-a-próxima-versão)
 7. [Referência rápida de comandos](#7-referência-rápida-de-comandos)
 8. [Solução de problemas](#8-solução-de-problemas)
+9. [Migrando de v1.7.1 para v2.0.0](#9-migrando-de-v171-para-v200)
 
 ---
 
@@ -250,6 +251,8 @@ O `--upgrade` irá:
 ## 6. Migrando de v1.3.0 para a próxima versão
 
 > Esta secção será preenchida com as notas específicas quando a próxima versão for lançada via `make release`.
+>
+> **27/12/2026:** para a v2.0.0, veja a [seção 9](#9-migrando-de-v171-para-v200).
 
 ### Template de notas por versão futura
 
@@ -371,3 +374,78 @@ LAST_TESTED_DATE: "2026-03-14"   # actualizado após validação
 **Causa**: Os perfis têm `excludes_with` mútuo — são alternativos, não complementares.
 
 **Solução**: Escolha apenas um dos perfis core. Consulte a [Matriz de Compatibilidade](COMPATIBILITY-MATRIX.md) para combinações válidas.
+
+---
+
+## 9. Migrando de v1.7.1 para v2.0.0
+
+A v2.0.0 reúne sete meses de mudanças, e algumas quebram compatibilidade. A lista completa está no [CHANGELOG](../../CHANGELOG.md).
+
+### O que quebra e o que fazer
+
+| Mudança | Quem é afetado | O que fazer |
+|---|---|---|
+| Sessão local removida (ADR-007) | Quem usa os comandos `session-*` do projeto | Usar o core global: `make update-core`, no scaffold |
+| `.copilot-shared` removido (ADR-003) | Scripts com `--shared-dir` ou `check`; código que usa `ProjectConfig.shared_dir` | Tirar a opção e o comando, que hoje só avisam; remover o uso do atributo |
+| SpecKit só pelo instalador oficial (ADR-006) | Scripts com `--check-templates` ou `--diff-template <nome>` | Usar `--upgrade`; os comandos saem com código 2 |
+| Prompts do Copilot viraram skills (ADR-005) | Projetos com prompts próprios em `.github/prompts/` | Recuperá-los de `.github/prompts.bak-<data>` e convertê-los em skills |
+| Projetos novos nascem em `dev` (ADR-004) | Automações que esperam a `main` depois da criação | Trocar de branch, ou ajustar a automação |
+| `--repo` configura o GitHub (ADR-004) | Quem cria projeto com `gh` autenticado | Usar `--no-github-setup` para não publicar nem proteger branches |
+| `--upgrade --dry-run` recusado | Scripts que simulavam o upgrade | Rodar o upgrade em uma branch e revisar o `git diff` |
+| `--ci --extra-profiles` valida os nomes | Pipelines com nome de perfil errado | Corrigir o nome; `--list-profiles` mostra os válidos |
+| ruff no lugar de black, flake8 e isort | Projetos Python com essas ferramentas no VS Code | Revisar `.vscode/` depois do upgrade; arquivos JSON com comentários precisam de ajuste manual |
+| Servidor MCP `obsidian` no lugar de `obsidian-rest` (ADR-008) | Projetos com `obsidian-rest` no `.vscode/mcp.json` | Trocar o servidor à mão; o `--upgrade` não remove o antigo |
+| Tarball só com o gerador | Quem usava os testes ou o Makefile do pacote | Clonar o repositório |
+
+### Passo a passo
+
+1. **No scaffold**, vá para a versão nova:
+
+   ```bash
+   cd ~/caminho/do/scaffold-project
+   git fetch --tags
+   git switch --detach v2.0.0
+   uv run scripts/scaffold.py --version
+   ```
+
+   Resultado esperado: `scaffold.py 2.0.0`.
+
+2. **No projeto**, crie uma branch com a árvore limpa:
+
+   ```bash
+   cd ~/caminho/do/projeto
+   git status --short
+   git switch -c chore-upgrade-scaffold-v2
+   ```
+
+   O `git status` não deve listar nada. Se listar, faça commit ou stash antes.
+
+3. **No scaffold**, rode o upgrade:
+
+   ```bash
+   uv run scripts/scaffold.py --upgrade --target-dir ~/caminho/do/projeto
+   ```
+
+   Arquivos editados por você são preservados. Evite o `--force` nesta primeira rodada.
+
+4. **No projeto**, revise e teste:
+
+   ```bash
+   git status
+   git diff
+   make test
+   ```
+
+   Espere ver os arquivos de sessão removidos e `.github/prompts/` arquivado. Para desistir, use `git restore .` e confira com `git clean -nd` o que sobrou.
+
+5. **No scaffold**, rode o mesmo upgrade outra vez. O resultado esperado é o `git status` do projeto não mudar.
+
+   O aviso de drift do `mcp-questions.yaml` continua aparecendo: o upgrade nunca sobrescreve esse arquivo, nem com `--force`. Se quiser atualizá-lo, compare com `scaffold/templates/docs/mcp-questions-template.yaml`.
+
+6. **No projeto**, faça o commit e abra o PR.
+
+### Opcional
+
+- Cadastrar o projeto no vault Obsidian: `--upgrade --registrar-vault --prioridade media --contexto pessoal`.
+- Atualizar arquivos de perfil já existentes (`src/main.py`, `Dockerfile`...), com backup: `--upgrade --update-profile-files`.
+- Trocar a IA do projeto: `--upgrade --ai-assistant claude`. Os arquivos da IA anterior são listados, não apagados.

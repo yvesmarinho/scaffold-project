@@ -376,13 +376,7 @@ def flow_upgrade(args: argparse.Namespace) -> int:
                 "    1. [cyan]--force ativado[/cyan]: arquivos serão backupados (.backup) e sobrescritos"
             )
             console.print(
-                "    2. [cyan]Verificar manualmente[/cyan]: uv run scripts/scaffold.py --check-templates"
-            )
-            console.print(
-                "    3. [cyan]Diff assistido[/cyan]: uv run scripts/scaffold.py --diff-template <arquivo>"
-            )
-            console.print(
-                "    4. [cyan]Merge 3-way[/cyan]: uv run scripts/scaffold.py --merge-template <arquivo>"
+                "    2. [cyan]Revisar depois[/cyan]: git diff no projeto, ou compare com os .backup"
             )
             console.print()
             console.print(
@@ -618,24 +612,16 @@ def flow_upgrade(args: argparse.Namespace) -> int:
             "    [bold cyan]Opção 1 — Sobrescrever tudo (com backup):[/bold cyan]"
         )
         console.print("      uv run scripts/scaffold.py --upgrade --force")
+        console.print("      Rode em uma branch e revise com git diff.")
         console.print()
-        console.print("    [bold cyan]Opção 2 — Verificar manualmente:[/bold cyan]")
-        console.print("      uv run scripts/scaffold.py --check-templates")
-        console.print()
-        console.print("    [bold cyan]Opção 3 — Diff individual:[/bold cyan]")
-        console.print(
-            "      uv run scripts/scaffold.py --diff-template .github/agents/debug.agent.md"
-        )
+        console.print("    [bold cyan]Opção 2 — Atualizar à mão:[/bold cyan]")
+        console.print("      Compare com o modelo em scaffold/templates/, no scaffold.")
         console.print()
         console.print(
-            "    [bold cyan]Opção 4 — Merge 3-way (preserva customizações):[/bold cyan]"
+            "  [dim]Nota: Arquivos com drift NÃO foram modificados. O mcp-questions.yaml[/dim]"
         )
         console.print(
-            "      uv run scripts/scaffold.py --merge-template .github/agents/debug.agent.md"
-        )
-        console.print()
-        console.print(
-            "  [dim]Nota: Arquivos com drift NÃO foram modificados (use --force ou merge manual)[/dim]"
+            "  [dim]não é sobrescrito nem com --force: atualize-o à mão.[/dim]"
         )
         console.print()
         return 0

@@ -1,5 +1,5 @@
 <!-- Criado em: 16/12/2026 11:44 -->
-<!-- Modificado em: 17/12/2026 15:23 -->
+<!-- Modificado em: 27/12/2026 15:43 -->
 
 # Plano de ação para concluir o Scaffold Project Template
 
@@ -106,7 +106,7 @@ Depende do core `obsidian-claude-system`: o comando `ocs` de cadastro de projeto
 1. Fechar o `[Unreleased]` como `[2.0.0] — <data>`, com uma seção **"Quebras e migração"** que aponta para o `MIGRATION-GUIDE.md`.
 2. `SCAFFOLD_VERSION = "2.0.0"` e as versões que dependem dela (testes e perfis).
 3. Atualizar README, QUICKSTART e MIGRATION-GUIDE, acrescentando sem apagar o conteúdo anterior.
-4. `--publish`: gerar o tarball, extrair e criar um projeto a partir dele → `uv run --frozen scripts/scaffold.py --list-profiles` funciona dentro do pacote.
+4. `--publish`: gerar o tarball, extrair e criar um projeto a partir dele → `uv run --frozen scripts/scaffold.py --list-profiles` funciona dentro do pacote. ✅ 27/12/2026, sem o `--frozen`: com o uv 0.14.0 ele falha, por falta de um lockfile próprio do script (PEP 723). Valem `uv run scripts/scaffold.py` e `uv run --frozen python scripts/scaffold.py`.
 5. Tag `v2.0.0` e GitHub Release → a release aparece com o tarball anexado.
 
 ### Fase 6: fora do repositório (operacional, em paralelo)

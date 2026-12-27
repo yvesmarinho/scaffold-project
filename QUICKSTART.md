@@ -1,5 +1,5 @@
 <!-- Criado em: 14/03/2026 11:40 -->
-<!-- Modificado em: 17/12/2026 12:34 -->
+<!-- Modificado em: 27/12/2026 15:39 -->
 
 # QUICKSTART — Scaffold Project Template
 
@@ -407,6 +407,9 @@ Para forçar sobrescrita de arquivos com divergência:
 ```bash
 python /caminho/para/scaffold-project/scripts/scaffold.py --upgrade --force
 ```
+
+> **Vindo da v1.7.1 ou anterior?** A v2.0.0 tem quebras de compatibilidade. Siga o
+> [guia de migração](docs/guides/MIGRATION-GUIDE.md#9-migrando-de-v171-para-v200) antes do upgrade.
 
 ---
 

@@ -1,6 +1,6 @@
 # ✅ TODO - Scaffold Project Template
 
-**Last Updated**: 27/12/2026 15:27 — Fase 4 concluída; próxima: Fase 5 (release v2.0.0)
+**Last Updated**: 27/12/2026 15:39 — Fase 5: release v2.0.0 preparada
 **Project**: Scaffold Project Template
 **Status**: 🟢 Active Development
 
@@ -34,6 +34,10 @@
   - [x] ~~Item 5 — cadastrar o projeto no vault na criação (`ocs projeto cadastrar`, status `ativo`); vault fora do ar só avisa; `--ci` não cadastra; `--upgrade` só avisa com o comando pronto quando a nota não existe~~: ✅ 17/12/2026 — `scripts/lib/vault_registro.py`; o core não tem consulta, então (D5) a criação grava a marca `vault` no state e o `--upgrade` sem a marca avisa para rodar `--upgrade --registrar-vault` (idempotente, aceita `--prioridade`/`--contexto`)
   - [x] ~~Fase 4 implementada em 17/12/2026; falta o merge dos PRs empilhados #125 → #133~~: ✅ 22/12/2026 — os 9 PRs mesclados em ordem, com a CI verde
 - [ ] Fase 5 — release v2.0.0
+  - [x] Passos 1 a 4 (27/12/2026): CHANGELOG fechado com "Quebras e migração", `SCAFFOLD_VERSION` 2.0.0, README/QUICKSTART/MIGRATION-GUIDE/INDEX e tarball testado
+  - [ ] Passo 5: depois do merge, tag `v2.0.0` na `main` e GitHub Release com o tarball
+  - [ ] `mcp-questions.yaml` da v1.7.1 fica em drift permanente: `setup_project_docs` não recebe o `--force` e a versão antiga não é reconhecida (achado em 27/12/2026 na validação da v2.0.0). Decidir se o arquivo é do usuário (parar de avisar) ou do template (atualizar com backup). Ver [bug](bugs/BUG-upgrade-sugere-comandos-obsoletos.md)
+  - [ ] `make release` cria a tag antes do commit do CHANGELOG e do `config.py`, então ela aponta para o commit errado no fluxo com PR (achado em 27/12/2026; contornado na v2.0.0 com a tag manual depois do merge)
 - [ ] Fase 6 — operacional fora do repositório
 
 #### Backlog pós-2.0 (decisão D8, 16/12/2026)

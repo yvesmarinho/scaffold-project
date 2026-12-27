@@ -9,8 +9,36 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [2.0.0] — 2026-12-27
+
+### Quebras e migração
+
+Passo a passo em [MIGRATION-GUIDE, seção 9](docs/guides/MIGRATION-GUIDE.md#9-migrando-de-v171-para-v200).
+
+- **Sessão local removida (ADR-007):** o scaffold não gera mais comandos, scripts nem agente de sessão, e o `--upgrade` apaga os que existirem.
+- **`.copilot-shared` removido (ADR-003):** `--shared-dir` e o comando `check` ainda são aceitos, mas não fazem nada. `ProjectConfig.shared_dir` e os ganchos `collect_config`/`get_config_defaults` dos plugins de IA não existem mais.
+- **SpecKit só pelo instalador oficial (ADR-006):** `--check-templates` e `--diff-template <nome>` de templates do SpecKit saem com código 2; a atualização é feita pelo `--upgrade`.
+- **Copilot usa skills no lugar de prompts (ADR-005):** o `--upgrade` move `.github/prompts/` para `.github/prompts.bak-<data>`.
+- **Projetos novos nascem na branch `dev` (ADR-004):** com `--repo` do GitHub e `gh` autenticado, a criação também publica as branches e protege a `main`. `--no-github-setup` pula essa etapa.
+- **`--upgrade --dry-run` é recusado** com código 2; antes, aplicava o upgrade de verdade.
+- **`--ci --extra-profiles` falha** com nome de perfil desconhecido; antes, ignorava.
+- **ruff no lugar de black, flake8 e isort** nos projetos gerados e nos atualizados.
+- **MCP do vault:** projetos gerados usam o servidor `obsidian` no lugar de `obsidian-rest` (ADR-008).
+- **Tarball do `--publish` mais enxuto:** leva só o gerador (`scripts/`, `scaffold/`, `pyproject.toml`, `uv.lock` e `README.md`), sem testes, Makefile, CHANGELOG e `.github/`.
+
 ### Added
 
+- **Suporte ao Claude Code e escolha da IA:** `--ai-assistant claude|copilot|both|none` (padrão `both` na criação), em plugins separados. No `--upgrade`, a opção troca a IA do projeto e lista, sem apagar, os arquivos da anterior.
+- **`adopt`:** traz para o scaffold um projeto criado fora dele, detectando linguagem e domínio e preservando os arquivos existentes.
+- **Cadastro no vault Obsidian:** a criação interativa cadastra o projeto com `ocs projeto cadastrar`; `--upgrade --registrar-vault` faz o mesmo em projetos existentes. Vault ou `ocs` fora do ar só gera aviso, e `--ci` não cadastra.
+- **Prioridade e contexto do projeto:** `--prioridade` e `--contexto`, perguntados na criação e gravados no `.scaffold-state.yaml`.
+- **graphify:** a criação interativa extrai o grafo inicial e inclui a seção `## graphify` no `CLAUDE.md`; o `--upgrade` acrescenta a seção e um item no TODO, sem extrair.
+- **Aviso de core atrasado** no fim do `--upgrade` (campo `aviso_core` no `--json`), sem instalar nada.
+- **`--update-profile-files`:** atualiza arquivos de perfil já existentes, com backup. `--force` não altera esses arquivos.
+- **Varredura local de segredos com gitleaks**, sem GitGuardian, e agentes de verificação `scaffold-verifier`, `security-auditor`, `docs-structure-validator` e `adr-reviewer`.
+- **Projetos gerados:** pastas `docs/bugs` e `docs/implementations`, shell integration do terminal no VS Code e seções de Arquitetura e Nomenclatura no `objetivo.yaml` v2.
 - **update-core (issue #98, ADR-009):** `make update-core` / `scripts/bin/update-core` instalam ou atualizam o core global da sessão (obsidian-claude-system) na tag fixada em `scaffold/core-version` (`v0.4.0`), a partir de um clone dedicado em `~/.local/share/obsidian-claude-system/src` (só `git -C`, `checkout --detach`), chamando `uv run --frozen ocs-instalar --tudo` e repassando a saída (0/1/2). Para sem instalar quando falta `<clone>/.secrets/obsidian.json`. `--dry-run` compara o commit instalado com o da tag (em dia, atrasada, à frente, divergente). Código em `scripts/lib/core_update/` (só biblioteca padrão).
 
 ### Changed
@@ -31,8 +59,16 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/).
 
 ### Fixed
 
+- **`--upgrade` sugeria comandos obsoletos:** com drift, a mensagem indicava `--check-templates`, `--diff-template` e `--merge-template`, que falham desde o ADR-006. Agora cita só o `--force` e a atualização à mão. Ver `docs/bugs/BUG-upgrade-sugere-comandos-obsoletos.md`.
+- **`--upgrade` idempotente (fase 3 do plano de conclusão):** um segundo upgrade seguido não muda nenhum arquivo, verificado em cópias de 4 projetos reais. `updated_at` só muda quando algo mudou, o `.gitignore` perde os padrões amplos `*secret*`, `*password*` e `*token*`, os backups do upgrade passam a ser ignorados e o SpecKit do Copilot deixa de recriar `.github/prompts/`. Ver `docs/bugs/BUG-upgrade-nao-idempotente.md`.
+- **`scaffold_version` no `.scaffold-state.yaml`** grava a versão real do scaffold; antes era sempre `1.0.0`.
+- **Relatório do `sanitize` não exibe mais o valor dos segredos encontrados.** Ver `docs/bugs/BUG-sanitize-report-vaza-secrets.md`.
+- **Tarball do `--publish` saía incompleto** e não executava depois de extraído. Ver `docs/bugs/BUG-publish-tarball-incompleto.md`.
+- **Constitution do SpecKit nunca era preenchida.** Ver `docs/bugs/BUG-constitution-nunca-preenchida.md`.
+- **Template `typescript-next`** gera projeto que passa em `tsc`, jest, lint e build.
+- **Datas geradas em America/Sao_Paulo**, em ISO 8601 com offset.
 - **Kit `.claude/` deste repositório volta a carregar** (27/12/2026): as 6 skills do fluxo passam para `<nome>/SKILL.md`, os 6 agentes ganham `name` e `description`, e saem os 14 comandos `speckit.*..md` vazios e a regra de permissão malformada `gh api -X POST`. Não afeta projetos gerados. Teste: `tests/test_kit_claude_carregavel.py`; relatório: `docs/bugs/BUG-kit-claude-nao-carrega.md`.
-- **`--upgrade` não idempotente — parte 1 (fase 3 do plano de conclusão):** todo upgrade reescrevia `.github/ISSUE_TEMPLATE/*.md` e criava um backup novo, mesmo sem mudança, e regravava `.git-hooks/pre-commit.secrets`, reportando-o como atualizado. Na criação, esse hook saía sem permissão de execução. A mensagem final contava só arquivos criados e dizia "já está atualizado" depois de reescrever arquivos. Os pontos restantes (consolidação do `.copilot-rules`, `updated_at`, `specify init`, `.gitignore`, `PROFILE-GUIDE`) aguardam decisão. Ver `docs/bugs/BUG-upgrade-nao-idempotente.md`.
+- **`--upgrade` não idempotente — parte 1 (fase 3 do plano de conclusão):** todo upgrade reescrevia `.github/ISSUE_TEMPLATE/*.md` e criava um backup novo, mesmo sem mudança, e regravava `.git-hooks/pre-commit.secrets`, reportando-o como atualizado. Na criação, esse hook saía sem permissão de execução. A mensagem final contava só arquivos criados e dizia "já está atualizado" depois de reescrever arquivos. Os pontos restantes (consolidação do `.copilot-rules`, `updated_at`, `specify init`, `.gitignore`, `PROFILE-GUIDE`) foram resolvidos na parte 2, descrita acima. Ver `docs/bugs/BUG-upgrade-nao-idempotente.md`.
 - **Wizard do objetivo-init: resposta da pergunta q9 (equipe e papéis) era descartada** (decisão D1 de 16/12/2026): o placeholder `{{PROFILE_ROLE_1}}` não existia no template. O template ganhou a seção `## 1️⃣2️⃣ Equipe e Papéis` com vagas numeradas, e cada papel informado vira um item; um teste de contrato garante que toda pergunta do wizard tem destino no template. Catraca de cobertura 90 → 91 (91,02%).
 - **`--list-profiles`, `--dry-run` e `--new-profile` (fase 2 do plano de conclusão):** `--list-profiles --json` com um descritor ilegível imprimia o aviso no stdout antes do JSON (agora vai para o stderr); `--dry-run --json` com entrada inválida respondia em texto (agora JSON com `error`); o manifesto do `--dry-run` listava `.session-docs/` (removido no ADR-007) e `pyproject.toml`/`package.json`/`go.mod`, que o gerador não cria; no `--new-profile` interativo, a opção "1 — core" gravava `layer: 1`, que o composer e o validator tratam como layer2 (agora grava `core`); fora da raiz do scaffold, o `--new-profile` quebrava com `ValueError` depois de gravar os arquivos; EOF/Ctrl+C nos prompts davam traceback (agora cancela e indica o `--ci`); `last_tested` usa a data de America/Sao_Paulo. Cobertura total 89,62% → 90,97%; catraca 89 → 90 (meta da fase 2). Ver `docs/bugs/BUG-flows-perfis-e-dry-run.md`.
 - **`diff-template` dizia "idênticos" para arquivos diferentes (fase 2 do plano de conclusão):** o diff unificado saía com os cabeçalhos `---`/`+++`/`@@` colados na primeira linha de mudança (que sumia das estatísticas) e com a última linha sem quebra colada na seguinte; linhas de conteúdo que começam com `--`/`++` — como o `---` do frontmatter — eram tratadas como cabeçalho, então um frontmatter removido dava 0 mudanças e o `diff-template` respondia "No differences found". Agora cada linha do diff fica em sua linha, com o marcador `\ No newline at end of file`, e só é cabeçalho o que vem antes do primeiro `@@`. `--release v1.1.0` mostrava "release vv1.1.0". Testes de `flows/release.py` (60% → 100%) e `template_diff.py` (→ 100%); total 89,62%. Ver `docs/bugs/BUG-template-diff-cabecalho-colado-e-frontmatter.md`.
@@ -754,7 +790,8 @@ Impact:
 
 ---
 
-[Unreleased]: https://github.com/yvesmarinho/scaffold-project/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/yvesmarinho/scaffold-project/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/yvesmarinho/scaffold-project/compare/v1.7.1...v2.0.0
 [1.3.0]: https://github.com/yvesmarinho/scaffold-project/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yvesmarinho/scaffold-project/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/yvesmarinho/scaffold-project/compare/v1.0.0...v1.1.0

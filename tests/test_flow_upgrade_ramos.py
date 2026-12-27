@@ -3,7 +3,7 @@
 NOME: test_flow_upgrade_ramos.py
 TITULO: flow_upgrade — divergência de path, --force com drift e resumo final
 DATA: 16/12/2026 15:53
-MODIFICADO: 17/12/2026 09:02
+MODIFICADO: 27/12/2026 15:43
 VERSÃO: 1.0.0
 DEPEND: pytest
 STATUS: DEV
@@ -164,6 +164,12 @@ def test_divergencia_sem_terminal_cancela_e_sugere_ci(
     assert _state(proj)["paths"]["target_dir"] == "/caminho/antigo"
 
 
+def _assert_so_sugere_comandos_validos(saida: str) -> None:
+    """Estes comandos saem com erro desde o ADR-006 e não podem ser sugeridos."""
+    for obsoleto in ("--check-templates", "--diff-template", "--merge-template"):
+        assert obsoleto not in saida
+
+
 # ---------------------------------------------------------------------------
 # Entrada inválida
 # ---------------------------------------------------------------------------
@@ -204,6 +210,7 @@ def test_force_com_drift_avisa_e_espera_antes_de_sobrescrever(
     assert esperas == [3]
     assert "DRIFT DETECTADO EM ARQUIVOS DO TEMPLATE" in saida
     assert ("e mais 2 arquivo(s)" in saida) is (n_drift > 10)
+    _assert_so_sugere_comandos_validos(saida)
 
 
 def test_force_sem_drift_nao_espera(
@@ -247,6 +254,8 @@ def test_drift_sem_force_lista_e_orienta(
     assert "arquivo-0.md" in saida
     assert ("e mais 2 arquivo(s)" in saida) is (n_drift > 15)
     assert "NÃO foram modificados" in saida
+    assert "--upgrade --force" in saida
+    _assert_so_sugere_comandos_validos(saida)
 
 
 def test_json_com_drift_e_erro(
